@@ -6,7 +6,7 @@
   const GS = global.GS = global.GS || {};
 
   const SAVE_KEY = 'little-mercenary-survival-save';
-  const SAVE_VER = 1;
+  const SAVE_VER = 2;
   const ROOT = { bone: 0, claw: 0, stone: 0 };
 
   let uidSeq = 1;
@@ -43,9 +43,16 @@
       const d = GS.ITEMS[g.defId];
       if (d) def += Math.round(d.def * (1 + 0.12 * g.lvl));
     });
+    const perm = (GS.state && GS.state.perm) || {};
+    const pk = unit.core ? base.id : null;
+    const hpMul = 1 + ((perm.allHp || 0) + (pk ? (perm[pk + 'Hp'] || 0) : 0)) / 100;
+    if (pk) {
+      atk = Math.round(atk * (1 + (perm[pk + 'Atk'] || 0) / 100));
+      def = Math.round(def * (1 + (perm[pk + 'Def'] || 0) / 100));
+    }
     return {
-      maxHp: Math.round(base.hp * (1 + 0.10 * (lvl - 1))),
-      atk: atk, def: def, aspd: base.aspd, range: base.range, spd: base.spd,
+      maxHp: Math.round(base.hp * (1 + 0.10 * (lvl - 1)) * hpMul),
+      atk: atk, def: def, aspd: base.aspd, range: base.range + (pk && (GS.state.engrave || {})[pk] === 'wolfFang' ? 35 : 0), spd: base.spd,
       size: base.size, color: base.color, accent: base.accent,
       name: GS.unitName(unit), role: base.role || '', cls: base.cls || unit.base,
       lines: base.lines || [], core: !!unit.core, key: base.key || unit.base,
@@ -85,6 +92,12 @@
       reroll: { date: '', count: 0 },
       hiredCand: { date: '', ids: [] },
       introSeen: false,
+      formation: 'ironwall',
+      barracks: { date: '', drill: 0, drills: 0, digs: 0, line: 0 },
+      meals: { jjambap: 0, ration: 0, feast: 0 },
+      camp: {}, campDebuff: 0,
+      parts: {}, engrave: { goma: null, auden: null, sophie: null },
+      perm: { allHp: 0, gomaHp: 0, gomaAtk: 0, gomaDef: 0, audenHp: 0, audenAtk: 0, audenDef: 0, sophieHp: 0, sophieAtk: 0, sophieDef: 0 },
       settings: { auto: false, speed: 1 },
       created: Date.now(), playSec: 0,
       winCount: 0, loseCount: 0
@@ -133,6 +146,18 @@
     st.reroll = Object.assign({ date: '', count: 0 }, st.reroll || {});
     st.hiredCand = Object.assign({ date: '', ids: [] }, st.hiredCand || {});
     st.settings = Object.assign({ auto: false, speed: 1 }, st.settings || {});
+    st.formation = GS.FORMATIONS[st.formation] ? st.formation : 'ironwall';
+    st.barracks = Object.assign({ date: '', drill: 0, drills: 0, digs: 0, line: 0 }, st.barracks || {});
+    st.barracks.drill = Math.max(0, Math.min(100, Number(st.barracks.drill) || 0));
+    st.meals = Object.assign({}, base.meals, st.meals || {});
+    st.camp = st.camp && typeof st.camp === 'object' ? st.camp : {};
+    st.pendingCamp = (GS.CAMP_STAGES.indexOf(Number(st.pendingCamp)) >= 0 && st.cleared[st.pendingCamp] && !st.camp[st.pendingCamp]) ? Number(st.pendingCamp) : 0;
+    st.campDebuff = Number(st.campDebuff) || 0;
+    st.parts = st.parts && typeof st.parts === 'object' ? st.parts : {};
+    Object.keys(st.parts).forEach(function (k) { if (!GS.BOSS_PARTS[k]) delete st.parts[k]; else st.parts[k] = Math.max(0, Number(st.parts[k]) || 0); });
+    st.engrave = Object.assign({ goma: null, auden: null, sophie: null }, st.engrave || {});
+    Object.keys(st.engrave).forEach(function (k) { if (st.engrave[k] && !GS.BOSS_PARTS[st.engrave[k]]) st.engrave[k] = null; });
+    st.perm = Object.assign({}, base.perm, st.perm || {});
     st.medals = Number(st.medals) || 0;
     st.rank = Math.min(GS.RANKS.length - 1, Math.max(0, Number(st.rank) || 0));
     return st;
@@ -420,8 +445,11 @@
     });
     st.cleared[no] = true;
     st.winCount = (st.winCount || 0) + 1;
+    const part = GS.partDrop(no);
+    const camp = GS.CAMP_STAGES.indexOf(no) >= 0 && !st.camp[no];
+    if (camp) st.pendingCamp = no;
     GS.save();
-    return { reward: rw, levelUps: ups };
+    return { reward: rw, levelUps: ups, part: part, camp: camp };
   };
 
   GS.failStage = function () {
@@ -477,6 +505,166 @@
     GS.addMats({ stone: stone, claw: 2 });
     GS.save();
     return { ok: true, gold: gold, stone: stone };
+  };
+
+  /* ============================================================
+     v3 — 병영 (말년병장의 군대 짬바)
+     ============================================================ */
+  GS.barracksToday = function () {
+    const st = GS.state, today = GS.todayKey();
+    if (!st.barracks || st.barracks.date !== today) {
+      st.barracks = { date: today, drill: (st.barracks && st.barracks.drill) || 0, drills: 0, digs: 0, line: (st.barracks && st.barracks.line) || 0 };
+    }
+    return st.barracks;
+  };
+  GS.drillLeft = function () { return Math.max(0, GS.BARRACKS.drillMax - GS.barracksToday().drills); };
+  GS.drillCost = function () { const b = GS.barracksToday(); return 60 + b.drills * 45; };
+  GS.drill = function () {
+    const b = GS.barracksToday();
+    if (b.drills >= GS.BARRACKS.drillMax) return { ok: false, msg: '오늘 점호는 다 섰습니다. 내일 다시!' };
+    if (b.drill >= 100) return { ok: false, msg: '훈련도가 이미 100입니다.' };
+    const cost = GS.drillCost();
+    if (GS.state.gold < cost) return { ok: false, msg: '골드가 부족합니다.' };
+    GS.state.gold -= cost;
+    b.drills += 1;
+    b.drill = Math.min(100, b.drill + GS.BARRACKS.drillStep);
+    b.line = (b.line || 0) + 1;
+    GS.save();
+    const line = GS.BARRACKS.drillLines[b.line % GS.BARRACKS.drillLines.length];
+    return { ok: true, line: line, drill: b.drill };
+  };
+  GS.digLeft = function () { const b = GS.barracksToday(); return Math.max(0, GS.BARRACKS.digStep - b.digs); };
+  GS.digReward = function () { return Math.round(GS.BARRACKS.digBase + GS.maxCleared() * GS.BARRACKS.digPerStage + GS.state.rank * 40); };
+  GS.dig = function () {
+    const b = GS.barracksToday();
+    if (b.digs >= GS.BARRACKS.digStep) return { ok: false, msg: '오늘 삽질은 끝났습니다. 허리가…' };
+    b.digs += 1;
+    const gold = GS.digReward();
+    GS.state.gold += gold;
+    GS.save();
+    return { ok: true, gold: gold, left: GS.digLeft() };
+  };
+  GS.cook = function (mealId) {
+    const m = GS.MEALS[mealId];
+    if (!m) return { ok: false, msg: '없는 요리입니다.' };
+    if (!GS.hasMats(m.mats)) return { ok: false, msg: '전리품 재료가 부족합니다.' };
+    if (GS.state.gold < m.gold) return { ok: false, msg: '골드가 부족합니다.' };
+    GS.spendMats(m.mats);
+    GS.state.gold -= m.gold;
+    GS.state.meals[mealId] = (GS.state.meals[mealId] || 0) + 1;
+    GS.save();
+    return { ok: true };
+  };
+
+  /* ---------- 진형 ---------- */
+  GS.setFormation = function (key) {
+    if (!GS.FORMATIONS[key]) return false;
+    GS.state.formation = key;
+    GS.save();
+    return true;
+  };
+
+  /* ---------- 전투 버프 합산 ---------- */
+  GS.battleBuffs = function (mealId) {
+    const st = GS.state;
+    const f = GS.FORMATIONS[st.formation] || GS.FORMATIONS.ironwall;
+    const drill = GS.barracksToday().drill || 0;
+    const out = {
+      atk: 1 + drill * 0.003, def: 1, aspd: 1 + drill * 0.0012, spd: 1,
+      crit: 0.14, rearDamage: 0, frontAtk: 1, shieldPct: 0, meal: null, formation: f.key, drill: drill
+    };
+    if (f.buffs.def) out.def += f.buffs.def;
+    if (f.buffs.aspd) out.aspd += f.buffs.aspd;
+    if (f.buffs.spd) out.spd += f.buffs.spd;
+    if (f.buffs.crit) out.crit += f.buffs.crit;
+    if (f.buffs.rearDamage) out.rearDamage += f.buffs.rearDamage;
+    if (f.buffs.frontAtk) out.frontAtk = 1 + f.buffs.frontAtk;
+    if (st.campDebuff) out.atk *= (1 - 0.15);
+    const meal = GS.MEALS[mealId];
+    if (meal) {
+      out.meal = meal.id;
+      if (meal.buff.atk) out.atk += meal.buff.atk;
+      if (meal.buff.def) out.def += meal.buff.def;
+      if (meal.buff.shield) out.shieldPct += meal.buff.shield;
+    }
+    return out;
+  };
+
+  /* ---------- 모닥불 야영 ---------- */
+  GS.campPending = function () { return GS.state.pendingCamp || 0; };
+  GS.campAvailable = function (no) {
+    return GS.CAMP_STAGES.indexOf(no) >= 0 && !GS.state.camp[no] && !!GS.state.cleared[no];
+  };
+  GS.campChoose = function (no, key) {
+    const st = GS.state;
+    if (!GS.campAvailable(no)) return { ok: false, msg: '야영 이벤트가 없습니다.' };
+    const out = { ok: true, key: key };
+    if (key === 'armwrestle') {
+      st.perm.audenHp = (st.perm.audenHp || 0) + 10;
+      st.perm.audenAtk = (st.perm.audenAtk || 0) + 6;
+      out.title = '어든 각성!'; out.emoji = '💪';
+      out.body = '어든 최대 체력 +10%, 공격력 +6% (영구)가 적용됐습니다.';
+    } else if (key === 'cook') {
+      if (Math.random() < 0.62) {
+        st.perm.allHp = (st.perm.allHp || 0) + 4;
+        GS.state.gold += 520;
+        out.title = '소피의 대박 요리!'; out.emoji = '🍲';
+        out.body = '전군 최대 체력 +4% (영구) · 골드 +520';
+      } else {
+        st.campDebuff = 1;
+        out.title = '배탈…'; out.emoji = '🤢';
+        out.body = '강고마가 밤새 화장실을 들락거렸습니다. 다음 전투 전군 공격력 -15%';
+      }
+    } else if (key === 'merchant') {
+      out.title = '떠돌이 암상인'; out.emoji = '🧳';
+      out.body = '할인 상품을 골라 보세요.';
+      out.shop = true;
+    } else return { ok: false, msg: '알 수 없는 선택입니다.' };
+    st.camp[no] = key;
+    st.pendingCamp = 0;
+    GS.save();
+    return out;
+  };
+  GS.merchantBuy = function (offerId) {
+    const o = GS.MERCHANT_OFFERS.find(function (x) { return x.id === offerId; });
+    if (!o) return { ok: false, msg: '없는 상품입니다.' };
+    if (GS.state.gold < o.price) return { ok: false, msg: '골드가 부족합니다.' };
+    GS.state.gold -= o.price;
+    if (o.mats) GS.addMats(o.mats);
+    if (o.gear) {
+      GS.state.gear.push({ uid: uid('g'), defId: o.gear, lvl: o.lvl || 0, equipped: null });
+    }
+    GS.save();
+    return { ok: true };
+  };
+
+  /* ---------- 보스 파츠 & 마석 각인 ---------- */
+  GS.partDrop = function (stageNo) {
+    const def = GS.PART_ORDER.map(function (k) { return GS.BOSS_PARTS[k]; }).find(function (p) { return p.stage === stageNo; });
+    if (!def) return null;
+    const first = !GS.state.parts[def.id];
+    if (!first && Math.random() > 0.35) return null;
+    GS.state.parts[def.id] = (GS.state.parts[def.id] || 0) + 1;
+    GS.save();
+    return def;
+  };
+  GS.engravePart = function (partId) {
+    const p = GS.BOSS_PARTS[partId];
+    if (!p) return { ok: false, msg: '없는 파츠입니다.' };
+    if ((GS.state.parts[partId] || 0) <= 0) return { ok: false, msg: '보유한 파츠가 없습니다.' };
+    if (GS.state.engrave[p.owner] === partId) return { ok: false, msg: '이미 각인되어 있습니다.' };
+    GS.state.parts[partId] -= 1;
+    GS.state.engrave[p.owner] = partId;
+    GS.save();
+    return { ok: true, part: p };
+  };
+  GS.unengrave = function (heroId) {
+    const partId = GS.state.engrave[heroId];
+    if (!partId) return { ok: false };
+    GS.state.engrave[heroId] = null;
+    GS.state.parts[partId] = (GS.state.parts[partId] || 0) + 1;
+    GS.save();
+    return { ok: true };
   };
 
   /* ---------------- 기타 ---------------- */

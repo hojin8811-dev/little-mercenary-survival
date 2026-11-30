@@ -35,7 +35,7 @@
     $$('.screen').forEach(function (s) { s.classList.toggle('active', s.id === id); });
     current = id;
     const tb = $('#topbar');
-    tb.hidden = !(id === 'scr-town' || id === 'scr-castle' || id === 'scr-guild' || id === 'scr-tavern' || id === 'scr-forge' || id === 'scr-shop' || id === 'scr-stages');
+    tb.hidden = !(id === 'scr-town' || id === 'scr-castle' || id === 'scr-guild' || id === 'scr-tavern' || id === 'scr-forge' || id === 'scr-shop' || id === 'scr-stages' || id === 'scr-barracks');
     if (!tb.hidden) UI.renderTop();
     UI.render(id);
     const sc = $('#' + id + ' .scroll-body');
@@ -72,6 +72,7 @@
     else if (id === 'scr-forge') UI.renderForge();
     else if (id === 'scr-shop') UI.renderShop();
     else if (id === 'scr-stages') UI.renderStages();
+    else if (id === 'scr-barracks') UI.renderBarracks();
     else if (id === 'scr-battle' || id === 'scr-title' || id === 'scr-intro') { /* 별도 처리 */ }
     UI.renderTop();
   };
@@ -94,6 +95,9 @@
       '일일 현상수배는 하루 한 번, 골드와 마석을 줍니다.',
       '사제를 넣으면 난타전에서 버티는 힘이 달라집니다.'
     ];
+    const bk = GS.barracksToday();
+    const dot = $('#dotBarracks');
+    if (dot) dot.hidden = !(GS.drillLeft() > 0 || GS.digLeft() > 0);
     $('#townNote').textContent = '💡 ' + tips[GS.maxCleared() % tips.length];
     const rank = GS.RANKS[st.rank];
     $('#townNote').dataset.rank = rank.key;
@@ -267,6 +271,38 @@
     }
 
     // 장착
+    const eg = $('#engraveBox');
+    if (eg) {
+      const st2 = GS.state;
+      const heroIds = ['goma', 'auden', 'sophie'];
+      const partRow = GS.PART_ORDER.map(function (k) {
+        const p = GS.BOSS_PARTS[k];
+        const n = st2.parts[k] || 0;
+        return '<span class="part-chip' + (n ? '' : ' empty') + '">' + p.icon + ' ' + esc(p.name) + ' <b>×' + n + '</b></span>';
+      }).join('');
+      const cards = heroIds.map(function (hid) {
+        const core = GS.CORE.find(function (c) { return c.id === hid; });
+        const cur = st2.engrave[hid] ? GS.BOSS_PARTS[st2.engrave[hid]] : null;
+        const mine = GS.PART_ORDER.map(function (k) { return GS.BOSS_PARTS[k]; }).filter(function (p) { return p.owner === hid; });
+        const opts = mine.map(function (p) {
+          const have = st2.parts[p.id] || 0;
+          const on = st2.engrave[hid] === p.id;
+          return '<button class="chip' + (on ? ' on' : '') + '" data-act="engrave" data-a="' + p.id + '"' + (on || !have ? ' disabled' : '') + '>' +
+            p.icon + ' ' + esc(p.effect) + ' <span class="muted">×' + have + '</span>' + (on ? ' ✓' : '') + '</button>';
+        }).join('');
+        return '<div class="engrave-unit"><div class="equip-unit-top">' +
+          '<span style="display:flex;align-items:center;gap:7px"><img class="slot-face" src="' + core.portrait + '" alt=""><b>' + esc(core.name) + '</b></span>' +
+          '<small>' + (cur ? cur.icon + ' ' + esc(cur.effect) : '각인 없음') + '</small></div>' +
+          '<p class="small muted" style="margin:2px 0 6px">' + esc(cur ? cur.desc : (mine[0] ? mine[0].desc : '')) + '</p>' +
+          '<div class="equip-row">' + opts + '</div>' +
+          (cur ? '<button class="chip" data-act="unengrave" data-a="' + hid + '">각인 해제</button>' : '') +
+          '</div>';
+      }).join('');
+      eg.innerHTML = '<div class="part-row">' + partRow + '</div>' +
+        '<p class="small muted" style="margin:8px 0">보스(5·10·15·20)를 처치하면 전용 파츠를 얻습니다. 파츠를 모아 코어 3인방에게 각인하면 전투에서 고유 효과가 발동합니다.</p>' +
+        '<div class="list">' + cards + '</div>';
+    }
+
     const units = GS.squadUnits();
     $('#equipBox').innerHTML = units.map(function (u) {
       const s = GS.statsOf(u);
@@ -292,6 +328,63 @@
         '<small>보유 ' + owned + '개</small></div>' +
         '<button class="btn btn-primary btn-mini" data-act="buy" data-a="' + it.id + '">' + GS.fmt(it.price) + '💰</button></div>';
     }).join('');
+  };
+
+  /* ---------------- 병영 (말년병장의 군대 짬바) ---------------- */
+  UI.renderBarracks = function () {
+    const st = GS.state;
+    const b = GS.barracksToday();
+    const drill = b.drill || 0;
+    const line = $('#drillLine');
+    if (line) line.textContent = '“' + GS.BARRACKS.drillLines[(b.line || 0) % GS.BARRACKS.drillLines.length] + '”';
+    const fill = $('#drillFill');
+    if (fill) fill.style.width = drill + '%';
+    const pct = $('#drillPct');
+    if (pct) pct.textContent = drill + '%';
+    const buff = GS.battleBuffs(null);
+    const dl = $('#drillBuff');
+    if (dl) dl.innerHTML = '다음 전투 전군 <b>공격력 +' + Math.round((buff.atk - 1) * 100) + '%</b> · 사기(공속) +' + Math.round((buff.aspd - 1) * 100) + '%';
+    const btn = $('#btnDrill');
+    if (btn) {
+      const left = GS.drillLeft();
+      btn.disabled = left <= 0 || drill >= 100 || st.gold < GS.drillCost();
+      btn.innerHTML = drill >= 100 ? '훈련도 MAX' : ('🪖 점호 + 각개전투 (' + GS.fmt(GS.drillCost()) + '💰) <span class="cnt">오늘 ' + left + '회 남음</span>');
+    }
+    const digLeft = GS.digLeft();
+    const digB = $('#btnDig');
+    if (digB) {
+      digB.disabled = digLeft <= 0;
+      digB.innerHTML = digLeft > 0 ? ('⛏️ 삽질해서 <b>' + GS.fmt(GS.digReward()) + '💰</b> 받기 <span class="cnt">오늘 ' + digLeft + '회 남음</span>') : '오늘 삽질 완료 (내일 다시)';
+    }
+    const cook = $('#cookList');
+    if (cook) {
+      cook.innerHTML = GS.MEAL_ORDER.map(function (k) {
+        const m = GS.MEALS[k];
+        const mats = Object.keys(m.mats).map(function (mk) {
+          const have = st.mats[mk] || 0;
+          return '<span class="' + (have >= m.mats[mk] ? 'enough' : 'lack') + '">' +
+            ({ bone: '🦴', claw: '🐾', stone: '💎' })[mk] + ' ' + m.mats[mk] + '(' + have + ')</span>';
+        }).join(' ');
+        const ok = GS.hasMats(m.mats) && st.gold >= m.gold;
+        return '<div class="panel cook-card"><div class="cook-ico">' + m.icon + '</div>' +
+          '<div class="cook-main"><b>' + esc(m.name) + '</b><p>' + esc(m.desc) + '</p>' +
+          '<div class="craft-cost">' + mats + '<span class="' + (st.gold >= m.gold ? 'enough' : 'lack') + '">💰 ' + m.gold + '</span></div>' +
+          '<small class="muted">보유 ' + (st.meals[k] || 0) + '개</small></div>' +
+          '<button class="btn btn-mini ' + (ok ? 'btn-primary' : '') + '" data-act="cook" data-a="' + k + '"' + (ok ? '' : ' disabled') + '>조리</button></div>';
+      }).join('');
+    }
+    const bag = $('#mealBag');
+    if (bag) {
+      const owned = GS.MEAL_ORDER.filter(function (k) { return (st.meals[k] || 0) > 0; });
+      bag.innerHTML = owned.length
+        ? owned.map(function (k) {
+          const m = GS.MEALS[k];
+          return '<span class="meal-chip">' + m.icon + ' ' + esc(m.name) + ' <b>×' + st.meals[k] + '</b></span>';
+        }).join('')
+        : '<span class="muted small">보유한 보급식이 없습니다. 위에서 조리해 보세요.</span>';
+    }
+    const nb = $('#barracksNote');
+    if (nb) nb.textContent = '야전삽 하나로 버는 비상금. 오늘 ' + (GS.BARRACKS.digStep - b.digs) + '번 남았습니다.';
   };
 
   /* ---------------- 스테이지 ---------------- */
@@ -332,12 +425,36 @@
       const s = GS.statsOf(u);
       return '<span class="chip prep-chip"><img src="' + (s.portrait || s.img) + '" alt="">' + esc(s.name) + '</span>';
     }).join('');
+    const form = UI.prep.form || st.formation;
+    const formRow = GS.FORMATION_ORDER.map(function (k) {
+      const f = GS.FORMATIONS[k];
+      return '<button class="form-btn' + (k === form ? ' on' : '') + '" data-act="prep-form" data-a="' + k + '">' +
+        '<span class="form-ico">' + f.icon + '</span><b>' + f.name + '</b><small>' + f.tag + '</small></button>';
+    }).join('');
+    const mealIds = GS.MEAL_ORDER.filter(function (k) { return (st.meals[k] || 0) > 0; });
+    const mealNone = '<button class="meal-opt' + (UI.prep.meal ? '' : ' on') + '" data-act="prep-meal" data-a="none">🚫 사용 안 함</button>';
+    const mealRows = mealIds.map(function (k) {
+      const m = GS.MEALS[k];
+      return '<button class="meal-opt' + (UI.prep.meal === k ? ' on' : '') + '" data-act="prep-meal" data-a="' + k + '" title="' + esc(m.desc) + '">' +
+        m.icon + ' ' + esc(m.name) + ' ×' + st.meals[k] + '</button>';
+    }).join('');
+    const drill = GS.barracksToday().drill || 0;
+    const buff = GS.battleBuffs(UI.prep.meal);
+    const buffTxt = '공격 ×' + buff.atk.toFixed(2) + ' · 방어 ×' + buff.def.toFixed(2) +
+      (buff.aspd > 1 ? ' · 공속 ×' + buff.aspd.toFixed(2) : '') + (buff.spd > 1 ? ' · 이동 ×' + buff.spd.toFixed(2) : '') +
+      (buff.shieldPct ? ' · 보호막 ' + Math.round(buff.shieldPct * 100) + '%' : '');
     const html = '<div class="ov-title">' + (isBounty ? '🔎 일일 현상수배' : '🗺️ 스테이지 ' + no + ' · ' + esc(stage.name)) + '</div>' +
       '<p class="ov-sub">' + esc(isBounty ? GS.bountyToday().def.desc : stage.desc) + '</p>' +
       '<div class="panel" style="background:rgba(0,0,0,.2)"><b style="font-size:13px">출진 부대 ' + units.length + '/10</b>' +
       (empty > 0 ? '<span class="muted small"> · 빈 자리 ' + empty + '</span>' : '') +
       '<div class="equip-row" style="margin-top:8px">' + (nameList || '<span class="muted small">출진 부대가 없습니다.</span>') + '</div>' +
       '<div class="squad-power" style="margin-top:8px"><span class="small muted">전투력</span><b>' + GS.fmt(GS.squadPower()) + '</b></div></div>' +
+      '<h3 class="sec-title" style="margin-top:14px">10부대 진형</h3>' +
+      '<div class="form-row">' + formRow + '</div>' +
+      '<p class="small muted" id="prepFormDesc" style="margin-top:6px">' + esc(GS.FORMATIONS[form].desc) + '</p>' +
+      '<h3 class="sec-title" style="margin-top:12px">취사반 보급식</h3>' +
+      '<div class="meal-pick">' + mealNone + mealRows + '</div>' +
+      '<p class="small muted" id="prepMealDesc" style="margin-top:5px">' + esc(UI.prep.meal ? GS.MEALS[UI.prep.meal].desc : '보급식을 먹이면 다음 전투에 버프가 적용됩니다.') + '</p>' +
       '<h3 class="sec-title" style="margin-top:14px">출전 준비물</h3>' +
       '<div class="ov-list">' +
       '<button class="pick-row" data-act="prep-tent" id="prepTent"><span>⛺ 야영 장비 <small>최대 체력 18% 보호막 · 보유 ' + (st.items.tent || 0) + '개</small></span><span id="prepTentMark">' + (st.items.tent > 0 ? '사용' : '없음') + '</span></button>' +
@@ -346,10 +463,11 @@
         return '<button class="pick-row" data-act="prep-scroll" data-a="' + k + '"><span>' + scrollInfo[k][0] + ' ' + scrollInfo[k][1] + '<small>보유 ' + st.items[k] + '개</small></span><span>선택</span></button>';
       }).join('') +
       '</div>' +
-      '<p class="small muted" style="margin-top:10px">🧪 회복 물약 ' + (st.items.potion || 0) + '개는 전투 중에 쓸 수 있습니다.</p>' +
+      '<div class="buff-summary">💪 훈련도 ' + drill + '% · ' + buffTxt + '</div>' +
+      '<p class="small muted" style="margin-top:8px">🧪 회복 물약 ' + (st.items.potion || 0) + '개는 전투 중에 쓸 수 있습니다.</p>' +
       '<div class="ov-actions"><button class="btn btn-ghost" data-act="ov-close">취소</button>' +
       '<button class="btn btn-primary" data-act="prep-start" data-a="' + no + '"' + (units.length ? '' : ' disabled') + '>⚔️ 출전</button></div>';
-    UI.prep = { tent: false, scroll: 'none', isBounty: !!isBounty };
+    UI.prep.isBounty = !!isBounty;
     UI.overlay(html);
     UI.markPrep();
   };
@@ -363,12 +481,31 @@
     $$('[data-act="prep-scroll"]').forEach(function (b) {
       b.classList.toggle('on', b.dataset.a === UI.prep.scroll);
     });
+    $$('[data-act="prep-form"]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.a === UI.prep.form);
+    });
+    $$('[data-act="prep-meal"]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.a === (UI.prep.meal || 'none'));
+    });
+    const fd = $('#prepFormDesc');
+    if (fd && GS.FORMATIONS[UI.prep.form]) fd.textContent = GS.FORMATIONS[UI.prep.form].desc;
+    const md = $('#prepMealDesc');
+    if (md) md.textContent = UI.prep.meal ? GS.MEALS[UI.prep.meal].desc : '보급식을 먹이면 다음 전투에 버프가 적용됩니다.';
+    const bs = document.querySelector('.buff-summary');
+    if (bs) {
+      const buff = GS.battleBuffs(UI.prep.meal);
+      const drill = GS.barracksToday().drill || 0;
+      bs.textContent = '💪 훈련도 ' + drill + '% · 공격 ×' + buff.atk.toFixed(2) + ' · 방어 ×' + buff.def.toFixed(2) +
+        (buff.aspd > 1 ? ' · 공속 ×' + buff.aspd.toFixed(2) : '') + (buff.spd > 1 ? ' · 이동 ×' + buff.spd.toFixed(2) : '') +
+        (buff.shieldPct ? ' · 보호막 ' + Math.round(buff.shieldPct * 100) + '%' : '');
+    }
   };
 
   /* ---------------- 보상/결과 ---------------- */
   UI.showResult = function (res) {
     const r = res.reward || {};
     const lvl = (res.levelUps || []).map(function (u) { return u.name + ' → Lv.' + u.lvl; }).join('<br>');
+    const part = res.part ? '<p class="part-drop">' + res.part.icon + ' 보스 파츠 획득! <b>' + esc(res.part.name) + '</b></p>' : '';
     UI.overlay('<div class="result-hero win"><div class="rh-emoji">🏆</div><h3>승리!</h3>' +
       '<p class="muted small">' + esc(res.stageName) + '</p></div>' +
       '<div class="reward-grid">' +
@@ -378,7 +515,9 @@
       '<div class="reward-cell"><b>💎 ' + (r.stone || 0) + '</b><small>마석</small></div>' +
       '</div>' +
       (r.first ? '<p class="small" style="color:#ffd98a;text-align:center">첫 클리어 보너스 포함!</p>' : '') +
+      part +
       (lvl ? '<p class="lvlup-line" style="text-align:center">🎉 레벨 업!<br>' + lvl + '</p>' : '') +
+      (res.camp ? '<p class="small" style="color:#ffc46b;text-align:center">⛺ 모닥불 야영 이벤트가 기다립니다!</p>' : '') +
       '<div class="ov-actions"><button class="btn btn-ghost" data-act="ov-close">마을로</button>' +
       (res.next && res.next <= 20 ? '<button class="btn btn-primary" data-act="nextstage" data-a="' + res.next + '">다음 스테이지 ▶</button>' : '') +
       '</div>');
@@ -424,6 +563,43 @@
       '<p class="ov-sub">보유 장비 중에서 고르세요.</p>' +
       '<div class="ov-list">' + (rows || '<div class="empty-note">장착할 ' + (slot === 'weapon' ? '무기' : '방어구') + '가 없습니다.<br>대장간에서 제작하세요.</div>') + '</div>' +
       '<div class="ov-actions"><button class="btn btn-ghost" data-act="ov-close">닫기</button></div>');
+  };
+
+  /* ---------------- 모닥불 야영 이벤트 ---------------- */
+  UI.campfire = function (no) {
+    const cards = ['armwrestle', 'cook', 'merchant'].map(function (k) {
+      const c = GS.CAMP[k];
+      return '<button class="camp-card" data-act="camp" data-a="' + k + '" data-b="' + no + '">' +
+        '<span class="camp-ico">' + c.icon + '</span>' +
+        '<span class="camp-main"><b>' + esc(c.name) + '</b><small>' + esc(c.desc) + '</small>' +
+        '<em>' + esc(c.lines[0]) + '</em></span><span class="camp-go">▶</span></button>';
+    }).join('');
+    UI.overlay('<div class="camp-hero"><span class="camp-fire">🔥</span><span class="camp-tent">⛺</span>' +
+      '<span class="camp-spark s1">✦</span><span class="camp-spark s2">✦</span><span class="camp-spark s3">✦</span></div>' +
+      '<div class="ov-title" style="text-align:center">모닥불 야영</div>' +
+      '<p class="ov-sub" style="text-align:center">스테이지 ' + no + ' 클리어! 불을 피우고 잠시 쉬어 갑니다.<br>무엇을 할까요?</p>' +
+      '<div class="camp-list">' + cards + '</div>');
+  };
+
+  UI.campResult = function (r, no) {
+    UI.overlay('<div class="result-hero win"><div class="rh-emoji">' + r.emoji + '</div><h3>' + esc(r.title) + '</h3></div>' +
+      '<p class="small" style="text-align:center;line-height:1.7;color:#dbe6ff">' + esc(r.body) + '</p>' +
+      '<div class="ov-actions"><button class="btn btn-primary" data-act="camp-done">마을로</button></div>');
+  };
+
+  UI.merchant = function (no) {
+    const rows = GS.MERCHANT_OFFERS.map(function (o) {
+      const mats = o.mats ? Object.keys(o.mats).map(function (k) { return ({ bone: '🦴', claw: '🐾', stone: '💎' })[k] + ' ' + o.mats[k]; }).join(' ') : '장비 1개';
+      const ok = GS.state.gold >= o.price;
+      return '<div class="panel merchant-row"><div class="shop-ico">' + o.icon + '</div>' +
+        '<div class="shop-main"><b>' + esc(o.name) + '</b><p>' + mats + '</p>' +
+        '<small class="muted"><s>' + GS.fmt(o.was) + '</s> → <b style="color:#ffd98a">' + GS.fmt(o.price) + '💰</b></small></div>' +
+        '<button class="btn btn-mini ' + (ok ? 'btn-primary' : '') + '" data-act="merchant-buy" data-a="' + o.id + '" data-b="' + (no || 0) + '"' + (ok ? '' : ' disabled') + '>구매</button></div>';
+    }).join('');
+    UI.overlay('<div class="ov-title">🧳 떠돌이 암상인</div>' +
+      '<p class="ov-sub">“쉿… 왕국에 알리지 말아 주시죠. 오늘만 이 가격입니다.”</p>' +
+      '<div class="list">' + rows + '</div>' +
+      '<div class="ov-actions"><button class="btn btn-ghost" data-act="camp-done">그냥 보낸다</button></div>');
   };
 
   /* ---------------- 타이틀 도움말 ---------------- */

@@ -72,7 +72,9 @@
     wolfWhite:   { key: 'wolfWhite', img: 'assets/portraits/wolfWhite.png', name: '흰늑대', hp: 225, atk: 15, def: 6, aspd: 1.1, range: 22, spd: 100, size: 17, color: '#cfd8e6', exp: 16, gold: 10, loot: { claw: 2 } },
     wolfShaman:  { key: 'wolfShaman', img: 'assets/portraits/wolfShaman.png', name: '늑대 주술사', hp: 180, atk: 10, def: 4, aspd: 0.9, range: 150, spd: 58, size: 14, color: '#9a7ac8', exp: 15, gold: 10, loot: { stone: 1 } },
     bossGoblin:  { key: 'bossGoblin', img: 'assets/portraits/bossGoblin.png', name: '고블린 두목', hp: 1350, atk: 21, def: 10, aspd: 0.85, range: 32, spd: 46, size: 28, color: '#3f7a2c', exp: 70, gold: 90, loot: { bone: 6, stone: 2 }, boss: true },
-    bossWolf:    { key: 'bossWolf', img: 'assets/portraits/bossWolf.png', name: '늑대 왕', hp: 1850, atk: 27, def: 9, aspd: 1.05, range: 30, spd: 82, size: 32, color: '#9aa7b8', exp: 110, gold: 150, loot: { claw: 8, stone: 3 }, boss: true }
+    bossWolf:    { key: 'bossWolf', img: 'assets/portraits/bossWolf.png', name: '늑대 왕', hp: 1850, atk: 27, def: 9, aspd: 1.05, range: 30, spd: 82, size: 32, color: '#9aa7b8', exp: 110, gold: 150, loot: { claw: 8, stone: 3 }, boss: true },
+    bossGolem:   { key: 'bossGolem', img: 'assets/portraits/bossGolem.png', name: '바위 골렘', hp: 1900, atk: 28, def: 20, aspd: 0.7, range: 38, spd: 40, size: 34, color: '#8a8f9a', exp: 150, gold: 210, loot: { stone: 6, bone: 4 }, boss: true },
+    bossDragon:  { key: 'bossDragon', img: 'assets/portraits/bossDragon.png', name: '화룡', hp: 1950, atk: 30, def: 13, aspd: 0.9, range: 92, spd: 62, size: 34, color: '#d8542a', exp: 200, gold: 300, loot: { claw: 6, stone: 8 }, boss: true }
   };
 
   /* ---------- 스테이지 1~20 ---------- */
@@ -91,12 +93,12 @@
     ['붉은 달 아래', '붉은 달이 뜨면 늑대가 미쳐 날뛴다.'],
     ['얼어붙은 개울', '얼음 위는 미끄럽다. 늑대는 상관없어 보인다.'],
     ['늑대 굴', '늑대 굴 앞. 새끼를 지키는 무리가 덤벼든다.'],
-    ['무리의 습격', '무리 전체가 몰려온다. 늑대 왕의 그림자.'],
+    ['바위 골렘의 계곡', '숲 안쪽 거대 바위 계곡. 잠들어 있던 골렘이 깨어난다.'],
     ['안개 낀 수렵지', '사냥꾼의 흔적이 남은 수렵지. 주술사가 기다린다.'],
     ['버려진 오두막', '주인이 떠난 오두막. 벽을 등지고 싸운다.'],
     ['달빛 바위', '달빛이 내리쬐는 거대 바위. 흰늑대의 영역.'],
-    ['늑대 왕의 둥지', '둥지 앞. 늑대 왕의 숨소리가 들린다.'],
-    ['늑대 왕', '늑대 숲의 왕. 변경백령의 마지막 시험.']
+    ['잿더미 언덕', '불에 탄 숲의 끝자락. 재 속에서 화룡의 그림자가 움직인다.'],
+    ['화룡의 둥지', '숲을 태워 온 화룡. 변경백령의 마지막 시험.']
   ];
 
   GS.STAGES = STAGE_INFO.map(function (info, i) {
@@ -121,7 +123,8 @@
     for (let w = 0; w < stage.waves; w++) {
       const last = w === stage.waves - 1;
       if (boss && last) {
-        list.push({ type: no <= 10 ? 'bossGoblin' : 'bossWolf', side: 300, y: 0.5, delay: 0.2 });
+        const BOSS = { 5: 'bossGoblin', 10: 'bossWolf', 15: 'bossGolem', 20: 'bossDragon' };
+        list.push({ type: BOSS[no] || (no <= 10 ? 'bossGoblin' : 'bossWolf'), side: 300, y: 0.5, delay: 0.2 });
         const adds = no <= 10 ? 'goblinBrute' : 'wolfWhite';
         for (let k = 0; k < 3; k++) list.push({ type: adds, y: 0.2 + k * 0.3, delay: 0.9 + k * 0.4 });
       } else {
@@ -229,8 +232,125 @@
     { id: 3, name: '일제 사격', short: '일제 사격', icon: '🏹', cd: 16, desc: '원거리 부대가 3연속 화살비를 퍼붓는다' }
   ];
 
+  /* ============================================================
+     v3 — 4대 킬러 콘텐츠 데이터
+     ============================================================ */
+
+  /* ---------- 10부대 진형(Formation) 3종 ---------- */
+  GS.FORMATIONS = {
+    ironwall: {
+      key: 'ironwall', name: '철벽 진형', icon: '🛡️', tag: '방어형',
+      desc: '방패병·탱커를 전열에 세우고 원거리는 후열에 붙인다. 후열 피해 -25%, 전군 방어 +15%.',
+      buffs: { def: 0.15, rearDamage: -0.25 }
+    },
+    wing: {
+      key: 'wing', name: '학익진', icon: '🪽', tag: '포위형',
+      desc: '기병·원거리를 좌우 날개로 펼친다. 공격속도 +18%, 치명타 +12%.',
+      buffs: { aspd: 0.18, crit: 0.12 }
+    },
+    spear: {
+      key: 'spear', name: '송곳 진형', icon: '🔺', tag: '돌파형',
+      desc: '강고마를 선봉 중앙에 세워 돌파한다. 이동속도 +30%, 선봉 공격력 +35%.',
+      buffs: { spd: 0.30, frontAtk: 0.35 }
+    }
+  };
+  GS.FORMATION_ORDER = ['ironwall', 'wing', 'spear'];
+
+  /* ---------- 취사반 보급 요리 ---------- */
+  GS.MEALS = {
+    jjambap: {
+      id: 'jjambap', name: '부대 짬밥', icon: '🍚', gold: 40, mats: { bone: 2, claw: 1 },
+      desc: '다음 전투 전군 공격력 +20%', buff: { atk: 0.20 }
+    },
+    ration: {
+      id: 'ration', name: '전투식량', icon: '🍫', gold: 70, mats: { claw: 2, stone: 1 },
+      desc: '다음 전투 전군 방어 +25% · 보호막 12%', buff: { def: 0.25, shield: 0.12 }
+    },
+    feast: {
+      id: 'feast', name: '원기회복 특식', icon: '🍲', gold: 150, mats: { bone: 4, claw: 3, stone: 2 },
+      desc: '다음 전투 공격 +15% · 방어 +15% · 보호막 20%', buff: { atk: 0.15, def: 0.15, shield: 0.20 }
+    }
+  };
+  GS.MEAL_ORDER = ['jjambap', 'ration', 'feast'];
+
+  /* ---------- 보스 파츠 & 마석 각인 ---------- */
+  GS.BOSS_PARTS = {
+    goblinHorn: {
+      id: 'goblinHorn', name: '고블린 왕의 뿔', icon: '🦬', stage: 5, boss: 'bossGoblin',
+      owner: 'goma', ownerName: '강고마',
+      effect: '일섬 화염 참격',
+      desc: '강고마의 참격이 3회마다 화염 참격으로 터진다. 주변 적에게 45% 피해.'
+    },
+    wolfFang: {
+      id: 'wolfFang', name: '늑대 왕의 송곳니', icon: '🦷', stage: 10, boss: 'bossWolf',
+      owner: 'sophie', ownerName: '소피',
+      effect: '관통 사격',
+      desc: '소피의 사거리 +35, 화살이 뒤쪽 적 1명을 관통해 60% 피해.'
+    },
+    golemCore: {
+      id: 'golemCore', name: '골렘 마석 코어', icon: '💠', stage: 15, boss: 'bossGolem',
+      owner: 'auden', ownerName: '어든',
+      effect: '스톤 쉴드',
+      desc: '어든이 10초마다 최대 체력 15%의 마석 보호막을 두른다.'
+    },
+    dragonTooth: {
+      id: 'dragonTooth', name: '화룡의 이빨', icon: '🔥', stage: 20, boss: 'bossDragon',
+      owner: 'sophie', ownerName: '소피',
+      effect: '화염 일제사격',
+      desc: '소피의 화살비·일제 사격 피해 +50%, 화살이 착탄점에서 화염 폭발을 일으킨다.'
+    }
+  };
+  GS.PART_ORDER = ['goblinHorn', 'wolfFang', 'golemCore', 'dragonTooth'];
+
+  /* ---------- 모닥불 야영 이벤트 (5·10·15·20) ---------- */
+  GS.CAMP_STAGES = [5, 10, 15, 20];
+  GS.CAMP = {
+    armwrestle: {
+      key: 'armwrestle', name: '어든과 팔씨름', icon: '💪',
+      desc: '어든의 신력이 각성한다. 어든 최대 체력 +10%, 공격력 +6% (영구)',
+      lines: ['어든: "단장, 한 번 붙어 볼까요?"', '강고마: "말년병장한테 팔씨름을? ㅋ"']
+    },
+    cook: {
+      key: 'cook', name: '소피의 요리', icon: '🍳',
+      desc: '소피표 야영 요리. 대박 버프(전군 체력 +4% 영구) 아니면 배탈(다음 전투 공격 -15%)',
+      lines: ['소피: "불 조절은 자신 있어요."', '강고마: "이번엔… 설마?"']
+    },
+    merchant: {
+      key: 'merchant', name: '떠돌이 암상인 조우', icon: '🧳',
+      desc: '희귀 재료를 시장가 40% 할인에 판다. 필요한 것만 골라 사자.',
+      lines: ['암상인: "쉿… 왕국에 알리지 말아 주시죠."']
+    }
+  };
+
+  /* 암상인 할인 상품 */
+  GS.MERCHANT_OFFERS = [
+    { id: 'mStone', name: '마석 꾸러미', icon: '💎', mats: { stone: 6 }, price: 320, was: 540 },
+    { id: 'mBone', name: '뼈 무더기', icon: '🦴', mats: { bone: 12 }, price: 200, was: 340 },
+    { id: 'mClaw', name: '늑대 발톱 자루', icon: '🐾', mats: { claw: 10 }, price: 260, was: 430 },
+    { id: 'mGear', name: '강철 대검 +2', icon: '⚔️', gear: 'steelBlade', lvl: 2, price: 700, was: 1150 }
+  ];
+
+  /* ---------- 병영 (말년병장의 군대 짬바) ---------- */
+  GS.BARRACKS = {
+    drillStep: 25,
+    drillMax: 3,
+    drillLines: [
+      '야, 줄 똑바로 안 서냐? 군기가 빠졌어!',
+      '머리! 손목! 허리! 이게 기본이야!',
+      '삽도 못 들고 뭘 할 거야! 각개전투 나간다!',
+      '말년병장 5년차의 노하우, 눈으로 훔쳐가라 ㅋ',
+      '점호 끝! 다음은 진지공사다, 삽 들어!' 
+    ],
+    digStep: 3,
+    digBase: 130,
+    digPerStage: 12
+  };
+
   GS.TIPS = [
     '어든이 앞에서 버티고, 소피가 뒤에서 쏜다. 강고마는 일섬으로 마무리.',
+    '병영에서 점호로 훈련도를 올려 두면 다음 전투 전군이 강해진다.',
+    '진형을 바꾸면 전장 10부대의 시작 위치와 버프가 함께 바뀐다.',
+    '5·10·15·20 보스를 잡으면 보스 파츠가 떨어진다. 대장간 마석 각인에 쓰자.',
     '사제를 한 부대 넣으면 난타전 생존율이 확 올라간다.',
     '대장간 장비는 강화할수록 효과가 커진다. +5까지 가능.',
     '물약은 전투 중 오른쪽 아래 버튼으로 쓴다.',

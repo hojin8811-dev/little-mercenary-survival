@@ -73,7 +73,7 @@
 
   /* ---------------- 준비 ---------------- */
   function prepStage(no, isBounty) {
-    UI.prep = { tent: (GS.state.items.tent || 0) > 0, scroll: 'none', isBounty: !!isBounty };
+    UI.prep = { tent: (GS.state.items.tent || 0) > 0, scroll: 'none', form: GS.state.formation, meal: null, isBounty: !!isBounty };
     UI.stagePrep(no, !!isBounty);
   }
 
@@ -85,7 +85,9 @@
       stageNo: stageNo,
       isBounty: !!p.isBounty,
       tent: !!p.tent,
-      scroll: p.scroll || 'none'
+      scroll: p.scroll || 'none',
+      formation: p.form || GS.state.formation,
+      meal: p.meal || null
     });
   }
 
@@ -242,6 +244,72 @@
         UI.markPrep();
         break;
       }
+      case 'prep-form': {
+        if (a === 'none') break;
+        UI.prep.form = a;
+        GS.setFormation(a);
+        UI.markPrep();
+        break;
+      }
+      case 'prep-meal': {
+        if (a !== 'none' && (GS.state.meals[a] || 0) <= 0) { UI.toast('보급식이 없습니다. 병영에서 조리하세요.'); break; }
+        UI.prep.meal = a === 'none' ? null : a;
+        UI.markPrep();
+        break;
+      }
+      case 'drill': {
+        const r = GS.drill();
+        if (r.ok) {
+          UI.refresh();
+          UI.overlay('<div class="speech-card"><div class="speech-face"><img src="assets/portraits/goma.png" alt=""></div>' +
+            '<div class="speech-body"><b>강고마</b><p>' + UI.esc(r.line) + '</p>' +
+            '<small class="muted">훈련도 ' + r.drill + '% · 다음 전투 전군 공격력 +' + Math.round(r.drill * 0.3) + '%</small></div></div>' +
+            '<div class="ov-actions"><button class="btn btn-primary" data-act="ov-close">계속 훈련</button></div>');
+        } else UI.toast(r.msg);
+        break;
+      }
+      case 'dig': {
+        const r = GS.dig();
+        if (r.ok) { UI.toast('진지공사 완료! +' + GS.fmt(r.gold) + '골드'); UI.refresh(); }
+        else UI.toast(r.msg);
+        break;
+      }
+      case 'cook': {
+        const r = GS.cook(a);
+        if (r.ok) { UI.toast(GS.MEALS[a].name + ' 조리 완료!'); UI.refresh(); }
+        else UI.toast(r.msg);
+        break;
+      }
+      case 'camp': {
+        const r = GS.campChoose(Number(b), a);
+        if (!r.ok) { UI.toast(r.msg); break; }
+        if (r.shop) { UI.merchant(Number(b)); break; }
+        UI.campResult(r, Number(b));
+        break;
+      }
+      case 'camp-done': {
+        UI.closeOverlay();
+        UI.show('scr-town', { noStack: true });
+        UI.refresh();
+        break;
+      }
+      case 'merchant-buy': {
+        const r = GS.merchantBuy(a);
+        if (r.ok) { UI.toast('암상인에게서 구매했습니다.'); UI.merchant(Number(b)); UI.renderTop(); }
+        else UI.toast(r.msg);
+        break;
+      }
+      case 'engrave': {
+        const r = GS.engravePart(a);
+        if (r.ok) { UI.toast(r.part.icon + ' ' + r.part.name + ' 각인 완료!'); UI.refresh(); }
+        else UI.toast(r.msg);
+        break;
+      }
+      case 'unengrave': {
+        const r = GS.unengrave(a);
+        if (r.ok) { UI.toast('각인을 해제했습니다.'); UI.refresh(); }
+        break;
+      }
       case 'prep-start': {
         UI.stagePrepNo = Number(a);
         startBattle();
@@ -250,6 +318,10 @@
       case 'ov-close':
         UI.closeOverlay();
         if (UI.current() === 'scr-battle') { Battle.stop(); UI.show('scr-town', { noStack: true }); }
+        {
+          const pc = GS.campPending();
+          if (pc) { UI.show('scr-town', { noStack: true }); UI.refresh(); UI.campfire(pc); }
+        }
         break;
       case 'nextstage': {
         const no = Number(a);

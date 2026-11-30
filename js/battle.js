@@ -18,58 +18,8 @@
   const dist = function (a, b) { const dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); };
   const esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
   const INK = '#191b2c';
-  /* 부대장·몬스터도 같은 16프레임 캐시로 그린다 (해상도만 크게) */
-  const UNIT_FRAMES = {};
-  function unitFrames(key, isWolf, scalePx) {
-    const ck = 'U|' + key + '|' + (isWolf ? 'w' : 'h');
-    if (UNIT_FRAMES[ck]) return UNIT_FRAMES[ck];
-    const g = isWolf ? (GEAR[key] || GEAR.wolf) : (GEAR[key] || GEAR.infantry);
-    const S = scalePx * 1.4;
-    const W2 = Math.ceil(118 * S), H2 = Math.ceil(92 * S);
-    const ox = 54 * S, oy = 78 * S;
-    const list = [];
-    const render = function (opts) {
-      const c = document.createElement('canvas');
-      c.width = Math.ceil(W2 * DPR); c.height = Math.ceil(H2 * DPR);
-      const g2 = c.getContext('2d');
-      g2.setTransform(DPR, 0, 0, DPR, 0, 0);
-      g2.translate(ox, oy); g2.scale(S, S);
-      const prev = ctx; ctx = g2; setFlash(0);
-      if (isWolf) rigWolf(g, opts); else rigUnit(g, opts);
-      ctx = prev;
-      return c;
-    };
-    const kind = isWolf ? 'bite' : (g.weapon || 'sword');
-    for (let i = 0; i < MC.walk; i++) list.push(render({ t: i * 0.31, walk: i / MC.walk * TAU, moving: true, atk: null, kind: kind, ph: 0 }));
-    for (let i = 0; i < MC.atk; i++) list.push(render({ t: 0.7, walk: 0, moving: false, atk: (i + 1) / (MC.atk + 1), kind: kind, ph: 0 }));
-    list.push(render({ t: 0, walk: 0, moving: false, atk: null, kind: kind, ph: 0 }));
-    list.push(render({ t: 1.7, walk: 0, moving: false, atk: null, kind: kind, ph: 0 }));
-    list.meta = { w: W2, h: H2, ox: ox, oy: oy, S: S };
-    UNIT_FRAMES[ck] = list;
-    return list;
-  }
-
-  function drawUnitSprite(key, isWolf, scalePx, flip, pose, x, y, ds, flash) {
-    const fr = unitFrames(key, isWolf, scalePx);
-    let idx;
-    if (pose.atk != null) idx = MC.walk + Math.min(MC.atk - 1, Math.floor(pose.atk * MC.atk));
-    else if (pose.moving) idx = Math.floor((((pose.walk % TAU) + TAU) % TAU) / TAU * MC.walk) % MC.walk;
-    else idx = MC.walk + MC.atk + (Math.floor(pose.t * 1.4) % 2);
-    const m = fr.meta, k = ds;
-    ctx.save();
-    if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); x = 0; }
-    ctx.drawImage(fr[idx], x - m.ox * k, y - m.oy * k, m.w * k, m.h * k);
-    if (flash > 0.05) {
-      ctx.globalAlpha = Math.min(0.75, flash);
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.ellipse(x + 2, y - m.h * k * 0.42, m.w * k * 0.22, m.h * k * 0.30, 0, 0, TAU);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-    ctx.restore();
-  }
-
+  /* v3 — 캐릭터는 PNG 일러스트(영웅)와 2등신 SD 카툰(병사)으로 그린다.
+     v2의 파츠 리그 스프라이트 캐시는 폐기. */
   let FLASH = 0;
   function setFlash(v) { FLASH = v; }
 
@@ -182,6 +132,7 @@
   /* ============================================================
      무기·방패·머리 파츠 그리기
      ============================================================ */
+  /* --- v2 레거시 파츠 리그(참고용, 전장 미사용) --- */
   function shape(fn, fill, shade, lw) {
     ctx.beginPath(); fn();
     ctx.fillStyle = fill; ctx.fill();
@@ -1039,170 +990,148 @@
   }
 
   function paintScene(g, theme) {
-    const GY = H * 0.30;
-    const grad = g.createLinearGradient(0, 0, 0, GY + 24);
-    let layers;
+    /* 하늘은 화면의 16%만, 나머지 84%는 넓고 밝은 평야 전장 */
+    const GY = H * 0.165;
+    let sky, layers;
     if (theme === 'meadow') {
-      grad.addColorStop(0, '#6fc4ee'); grad.addColorStop(0.55, '#a8e2f7'); grad.addColorStop(1, '#e9f7cf');
-      layers = { hill: '#8fc98a', hill2: '#6fb26b', ground: ['#95d165', '#4f9440'], path: 'rgba(226,205,150,.32)' };
+      sky = ['#63c2ef', '#a6e4f8', '#e8f8d6'];
+      layers = { far: '#a9d8a0', far2: '#82c07c', ground: ['#a6dd72', '#5aa348'], path: 'rgba(232,212,158,.38)', tuft: 'rgba(52,120,44,.5)' };
     } else if (theme === 'fort') {
-      grad.addColorStop(0, '#6a6fb8'); grad.addColorStop(0.45, '#ff9f66'); grad.addColorStop(1, '#ffe1a4');
-      layers = { hill: '#b07a5a', hill2: '#8a5a44', ground: ['#c2a068', '#7a5c38'], path: 'rgba(240,220,180,.26)' };
+      sky = ['#6a6fc0', '#ffab6a', '#ffe4a8'];
+      layers = { far: '#c08a66', far2: '#96654c', ground: ['#cbab74', '#82643c'], path: 'rgba(246,226,182,.3)', tuft: 'rgba(110,80,40,.45)' };
     } else if (theme === 'forest') {
-      grad.addColorStop(0, '#8ed3dd'); grad.addColorStop(0.5, '#d7edc4'); grad.addColorStop(1, '#f0f7d6');
-      layers = { hill: '#79b06a', hill2: '#4f8a52', ground: ['#82c05a', '#37682f'], path: 'rgba(214,198,150,.28)' };
+      sky = ['#8ad6e2', '#cdecc6', '#f2f8da'];
+      layers = { far: '#8bbd7a', far2: '#5e9a58', ground: ['#8ecb60', '#3f7734'], path: 'rgba(220,204,156,.3)', tuft: 'rgba(40,104,40,.5)' };
     } else {
-      grad.addColorStop(0, '#7fb3d8'); grad.addColorStop(0.45, '#ffd48a'); grad.addColorStop(1, '#fff0c0');
-      layers = { hill: '#a8a14e', hill2: '#7d7a38', ground: ['#b3bd58', '#5f7a34'], path: 'rgba(238,222,170,.3)' };
+      sky = ['#7cb8dd', '#ffd88c', '#fff2c8'];
+      layers = { far: '#b8b258', far2: '#8b8840', ground: ['#bcc75c', '#6b8338'], path: 'rgba(242,226,174,.32)', tuft: 'rgba(96,110,30,.45)' };
     }
-    g.fillStyle = grad; g.fillRect(0, 0, W, GY + 24);
+    const sg = g.createLinearGradient(0, 0, 0, GY + 8);
+    sg.addColorStop(0, sky[0]); sg.addColorStop(0.62, sky[1]); sg.addColorStop(1, sky[2]);
+    g.fillStyle = sg; g.fillRect(0, 0, W, GY + 8);
 
-    // 해 / 햇빛
-    const sx = theme === 'fort' ? W * 0.24 : W * 0.78;
-    const sy = theme === 'fort' ? GY * 0.86 : GY * 0.30;
-    const sun = g.createRadialGradient(sx, sy, 0, sx, sy, theme === 'fort' ? 70 : 52);
-    sun.addColorStop(0, 'rgba(255,255,240,1)');
-    sun.addColorStop(0.28, theme === 'fort' ? 'rgba(255,200,120,.95)' : 'rgba(255,250,220,.92)');
-    sun.addColorStop(1, 'rgba(255,240,180,0)');
-    g.fillStyle = sun; g.beginPath(); g.arc(sx, sy, theme === 'fort' ? 70 : 52, 0, TAU); g.fill();
-    g.fillStyle = theme === 'fort' ? '#fff2c8' : '#fffdf0';
-    g.beginPath(); g.arc(sx, sy, theme === 'fort' ? 20 : 15, 0, TAU); g.fill();
+    // 해
+    const sx = theme === 'fort' ? W * 0.2 : W * 0.82;
+    const sy = theme === 'fort' ? GY * 0.95 : GY * 0.34;
+    const sun = g.createRadialGradient(sx, sy, 0, sx, sy, GY * 0.9);
+    sun.addColorStop(0, 'rgba(255,255,245,1)');
+    sun.addColorStop(0.3, theme === 'fort' ? 'rgba(255,206,132,.9)' : 'rgba(255,250,222,.85)');
+    sun.addColorStop(1, 'rgba(255,244,190,0)');
+    g.fillStyle = sun; g.beginPath(); g.arc(sx, sy, GY * 0.9, 0, TAU); g.fill();
+    g.fillStyle = theme === 'fort' ? '#fff4d2' : '#fffef4';
+    g.beginPath(); g.arc(sx, sy, GY * 0.16, 0, TAU); g.fill();
 
-    // 구름
+    // 구름 (납작하게)
     function cloud(cx, cy, s, a) {
       g.fillStyle = 'rgba(255,255,255,' + a + ')';
       g.beginPath();
-      g.arc(cx, cy, 10 * s, 0, TAU);
-      g.arc(cx + 12 * s, cy + 2 * s, 7.5 * s, 0, TAU);
-      g.arc(cx - 12 * s, cy + 3 * s, 6.5 * s, 0, TAU);
-      g.arc(cx + 24 * s, cy + 4 * s, 5 * s, 0, TAU);
+      g.arc(cx, cy, 7 * s, 0, TAU);
+      g.arc(cx + 9 * s, cy + 1 * s, 5.5 * s, 0, TAU);
+      g.arc(cx - 9 * s, cy + 1.5 * s, 4.6 * s, 0, TAU);
+      g.arc(cx + 17 * s, cy + 2 * s, 3.6 * s, 0, TAU);
       g.fill();
     }
-    cloud(W * 0.18, GY * 0.28, 1.15, theme === 'fort' ? 0.55 : 0.85);
-    cloud(W * 0.62, GY * 0.16, 0.85, theme === 'fort' ? 0.45 : 0.7);
-    cloud(W * 0.88, GY * 0.36, 0.7, 0.6);
+    cloud(W * 0.16, GY * 0.3, 1.0, 0.8);
+    cloud(W * 0.58, GY * 0.18, 0.8, 0.62);
+    cloud(W * 0.9, GY * 0.42, 0.62, 0.55);
 
-    // 원경 산 / 나무
-    if (theme === 'forest' || theme === 'gold') {
-      g.fillStyle = layers.hill2;
-      for (let i = 0; i < 7; i++) {
-        const x = i * (W / 6) - 12, h = 42 + ((i * 53) % 34);
-        g.beginPath();
-        g.moveTo(x - 16, GY + 4); g.lineTo(x + 6, GY - h); g.lineTo(x + 28, GY + 4); g.closePath(); g.fill();
-      }
-      // 큰 나무 기둥
-      for (let i = 0; i < 4; i++) {
-        const x = 22 + i * (W / 3.4), wd = 17 + (i % 2) * 7;
-        g.fillStyle = '#4d3626';
-        g.beginPath(); g.moveTo(x - wd / 2, GY + 6); g.lineTo(x - wd / 2 + 3, GY - 110);
-        g.lineTo(x + wd / 2 - 3, GY - 110); g.lineTo(x + wd / 2, GY + 6); g.closePath(); g.fill();
-        g.fillStyle = 'rgba(0,0,0,.16)';
-        g.fillRect(x + wd * 0.12, GY - 106, wd * 0.28, 112);
-      }
-      // 캐노피
-      g.fillStyle = theme === 'gold' ? '#7aa03e' : '#4f9450';
-      for (let i = 0; i < 9; i++) {
-        const x = (i * 47) % W, y = GY - 100 + ((i * 31) % 26);
-        g.beginPath(); g.arc(x, y, 26 + (i % 3) * 9, 0, TAU); g.fill();
-      }
-      g.fillStyle = theme === 'gold' ? 'rgba(255,225,120,.35)' : 'rgba(190,235,150,.3)';
-      for (let i = 0; i < 9; i++) {
-        const x = (i * 47 + 12) % W, y = GY - 106 + ((i * 31) % 26);
-        g.beginPath(); g.arc(x, y - 6, 16 + (i % 3) * 6, 0, TAU); g.fill();
-      }
-    } else {
-      // 언덕
-      g.fillStyle = layers.hill;
-      g.beginPath();
-      g.moveTo(0, GY + 6);
-      g.quadraticCurveTo(W * 0.18, GY - 46, W * 0.42, GY - 6);
-      g.quadraticCurveTo(W * 0.62, GY - 52, W * 0.82, GY - 10);
-      g.quadraticCurveTo(W * 0.94, GY - 26, W, GY - 2);
-      g.lineTo(W, GY + 10); g.lineTo(0, GY + 10); g.closePath(); g.fill();
-      g.fillStyle = layers.hill2;
-      g.beginPath();
-      g.moveTo(0, GY + 8);
-      g.quadraticCurveTo(W * 0.3, GY - 24, W * 0.58, GY + 2);
-      g.quadraticCurveTo(W * 0.8, GY - 20, W, GY + 6);
-      g.lineTo(W, GY + 12); g.lineTo(0, GY + 12); g.closePath(); g.fill();
-    }
-
-    // 고블린 요새 / 천막
-    if (theme === 'fort') {
-      g.fillStyle = '#4a3020';
-      for (let i = 0; i < 26; i++) {
-        const x = i * (W / 25);
-        const h = 34 + ((i * 37) % 16);
-        g.beginPath();
-        g.moveTo(x, GY + 4); g.lineTo(x + 2, GY - h); g.lineTo(x + 8, GY - h + 2); g.lineTo(x + 10, GY + 4);
-        g.closePath(); g.fill();
-      }
-      // 망루
-      g.fillStyle = '#5a3a24';
-      g.fillRect(W * 0.62, GY - 74, 34, 78);
-      g.fillRect(W * 0.62 - 5, GY - 80, 44, 10);
-      g.fillStyle = '#2a1c12';
-      g.fillRect(W * 0.645, GY - 64, 12, 16);
-      // 깃발
-      g.strokeStyle = '#2a1c12'; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(W * 0.66, GY - 80); g.lineTo(W * 0.66, GY - 108); g.stroke();
-      g.fillStyle = '#c0392b';
-      g.beginPath(); g.moveTo(W * 0.66, GY - 108); g.lineTo(W * 0.66 + 24, GY - 102); g.lineTo(W * 0.66, GY - 94); g.closePath(); g.fill();
-    } else if (theme === 'meadow') {
-      for (let i = 0; i < 3; i++) {
-        const x = W * (0.56 + i * 0.15), y = GY + 2;
-        g.fillStyle = '#8a4a34';
-        g.beginPath(); g.moveTo(x - 20, y); g.lineTo(x, y - 26); g.lineTo(x + 20, y); g.closePath(); g.fill();
-        g.fillStyle = '#b3603f';
-        g.beginPath(); g.moveTo(x - 15, y); g.lineTo(x, y - 21); g.lineTo(x + 15, y); g.closePath(); g.fill();
-        g.fillStyle = 'rgba(255,214,120,.9)';
-        g.fillRect(x - 2.5, y - 7, 5, 7);
-      }
-    }
-
-    // 땅
-    const gg = g.createLinearGradient(0, GY, 0, H);
-    gg.addColorStop(0, layers.ground[0]); gg.addColorStop(0.55, layers.ground[0]); gg.addColorStop(1, layers.ground[1]);
-    g.fillStyle = gg;
+    // 원경 능선 띠
+    g.fillStyle = layers.far;
     g.beginPath();
     g.moveTo(0, GY + 4);
-    g.quadraticCurveTo(W * 0.5, GY - 6, W, GY + 6);
+    for (let i = 0; i <= 8; i++) {
+      const x = i * (W / 8);
+      g.lineTo(x, GY - 8 - ((i * 37) % 13));
+    }
+    g.lineTo(W, GY + 6); g.lineTo(0, GY + 6); g.closePath(); g.fill();
+    g.fillStyle = layers.far2;
+    g.beginPath();
+    g.moveTo(0, GY + 6);
+    g.quadraticCurveTo(W * 0.22, GY - 18, W * 0.46, GY + 2);
+    g.quadraticCurveTo(W * 0.7, GY - 14, W, GY + 4);
+    g.lineTo(W, GY + 10); g.lineTo(0, GY + 10); g.closePath(); g.fill();
+
+    // 멀리 성곽 · 탑 (테마별)
+    if (theme === 'fort') {
+      g.fillStyle = '#5a3c26';
+      for (let i = 0; i < 22; i++) {
+        const x = i * (W / 21);
+        g.fillRect(x, GY - 16 - ((i * 29) % 8), 6, 20);
+      }
+      g.fillStyle = '#6b4629'; g.fillRect(W * 0.66, GY - 42, 26, 46);
+      g.fillStyle = '#8a5a36'; g.fillRect(W * 0.66 - 4, GY - 48, 34, 8);
+      g.fillStyle = '#c0392b';
+      g.beginPath(); g.moveTo(W * 0.665, GY - 48); g.lineTo(W * 0.665, GY - 66); g.lineTo(W * 0.665 + 18, GY - 60); g.lineTo(W * 0.665, GY - 54); g.closePath(); g.fill();
+    } else {
+      // 성벽 + 탑 실루엣
+      g.fillStyle = 'rgba(238,240,232,.85)';
+      g.fillRect(W * 0.04, GY - 13, W * 0.2, 15);
+      for (let i = 0; i < 6; i++) g.fillRect(W * 0.045 + i * 13, GY - 18, 6, 6);
+      g.fillRect(W * 0.085, GY - 30, 14, 32);
+      g.fillStyle = 'rgba(214,72,64,.9)';
+      g.beginPath(); g.moveTo(W * 0.088, GY - 30); g.lineTo(W * 0.088, GY - 42); g.lineTo(W * 0.088 + 12, GY - 36); g.lineTo(W * 0.088, GY - 31); g.closePath(); g.fill();
+      // 먼 나무
+      for (let i = 0; i < 9; i++) {
+        const x = W * 0.3 + i * (W / 12), hh = 9 + ((i * 23) % 7);
+        g.fillStyle = layers.far2;
+        g.beginPath(); g.arc(x, GY - hh * 0.5, hh * 0.5, 0, TAU); g.fill();
+      }
+    }
+
+    // 평야 (화면의 80%+)
+    const gg = g.createLinearGradient(0, GY, 0, H);
+    gg.addColorStop(0, layers.ground[0]);
+    gg.addColorStop(0.45, layers.ground[0]);
+    gg.addColorStop(1, layers.ground[1]);
+    g.fillStyle = gg;
+    g.beginPath();
+    g.moveTo(0, GY + 2);
+    g.quadraticCurveTo(W * 0.5, GY - 4, W, GY + 3);
     g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
 
-    // 흙길 (부드러운 방사형)
-    const pg = g.createRadialGradient(W * 0.5, H * 0.62, 12, W * 0.5, H * 0.62, W * 0.78);
+    // 밝은 띠 (평야 원근)
+    for (let i = 0; i < 5; i++) {
+      const y = GY + 18 + i * (H - GY) / 5.2;
+      g.fillStyle = 'rgba(255,255,220,' + (0.07 - i * 0.008) + ')';
+      g.beginPath(); g.ellipse(W * 0.5, y, W * (0.62 - i * 0.06), 10 + i * 5, 0, 0, TAU); g.fill();
+    }
+
+    // 흙길
+    const pg = g.createRadialGradient(W * 0.46, H * 0.6, 10, W * 0.46, H * 0.6, W * 0.8);
     pg.addColorStop(0, layers.path);
     pg.addColorStop(1, 'rgba(226,205,150,0)');
     g.fillStyle = pg;
-    g.beginPath();
-    g.ellipse(W * 0.5, H * 0.62, W * 0.78, H * 0.42, 0, 0, TAU);
-    g.fill();
+    g.beginPath(); g.ellipse(W * 0.46, H * 0.62, W * 0.8, H * 0.44, 0, 0, TAU); g.fill();
 
-    // 풀 포기
-    for (let i = 0; i < 70; i++) {
-      const x = (i * 73 + 11) % W;
-      const y = GY + 12 + ((i * 97) % Math.max(20, H - GY - 16));
-      const s = 0.6 + ((i * 31) % 10) / 10 * 0.8;
-      g.strokeStyle = i % 3 ? 'rgba(52,110,44,.55)' : 'rgba(120,180,80,.6)';
-      g.lineWidth = 1.4;
+    // 풀 포기 / 꽃 / 돌
+    for (let i = 0; i < 110; i++) {
+      const x = (i * 61 + 13) % W;
+      const yy = GY + 10 + ((i * 89) % Math.max(20, H - GY - 14));
+      const s = 0.55 + ((i * 31) % 10) / 10 * 0.9;
+      g.strokeStyle = i % 3 ? layers.tuft : 'rgba(140,200,96,.6)';
+      g.lineWidth = 1.3;
       g.beginPath();
-      g.moveTo(x, y); g.lineTo(x - 3 * s, y - 5 * s);
-      g.moveTo(x, y); g.lineTo(x + 1 * s, y - 6.5 * s);
-      g.moveTo(x, y); g.lineTo(x + 4 * s, y - 4 * s);
+      g.moveTo(x, yy); g.lineTo(x - 2.6 * s, yy - 5 * s);
+      g.moveTo(x, yy); g.lineTo(x + 1 * s, yy - 6.4 * s);
+      g.moveTo(x, yy); g.lineTo(x + 3.4 * s, yy - 4 * s);
       g.stroke();
     }
-    // 돌
-    for (let i = 0; i < 12; i++) {
-      const x = (i * 113 + 30) % W, y = GY + 30 + ((i * 61) % Math.max(30, H - GY - 40));
-      g.fillStyle = 'rgba(150,150,140,.55)';
-      g.beginPath(); g.ellipse(x, y, 4 + (i % 3), 2.5 + (i % 2), 0, 0, TAU); g.fill();
+    for (let i = 0; i < 26; i++) {
+      const x = (i * 97 + 27) % W, yy = GY + 16 + ((i * 53) % Math.max(20, H - GY - 20));
+      g.fillStyle = i % 4 ? 'rgba(255,255,235,.85)' : 'rgba(255,214,120,.9)';
+      g.beginPath(); g.arc(x, yy, 1.8, 0, TAU); g.fill();
     }
-    // 화사한 빛 (부드러운 사선 광선)
-    const lg = g.createLinearGradient(W * 0.15, GY, W * 0.5, H);
-    lg.addColorStop(0, 'rgba(255,250,210,.16)');
-    lg.addColorStop(1, 'rgba(255,250,210,0)');
+    for (let i = 0; i < 14; i++) {
+      const x = (i * 113 + 40) % W, yy = GY + 26 + ((i * 71) % Math.max(30, H - GY - 30));
+      g.fillStyle = 'rgba(150,152,142,.5)';
+      g.beginPath(); g.ellipse(x, yy, 3.6 + (i % 3), 2.2 + (i % 2), 0, 0, TAU); g.fill();
+    }
+    // 채광
+    const lg = g.createLinearGradient(W * 0.12, GY, W * 0.55, H);
+    lg.addColorStop(0, 'rgba(255,252,214,.14)');
+    lg.addColorStop(1, 'rgba(255,252,214,0)');
     g.fillStyle = lg;
-    g.beginPath(); g.moveTo(W * 0.16, GY); g.lineTo(W * 0.4, GY); g.lineTo(W * 0.66, H); g.lineTo(W * 0.3, H); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(W * 0.1, GY); g.lineTo(W * 0.34, GY); g.lineTo(W * 0.62, H); g.lineTo(W * 0.26, H); g.closePath(); g.fill();
   }
 
   function buildBackground() {
@@ -1233,16 +1162,25 @@
     const waveData = isBounty ? Battle.buildBountyWaves(cfg.stageNo) : GS.buildWaves(stage);
 
     preloadArt();
+    const formation = GS.FORMATIONS[cfg.formation || st.formation] ? (cfg.formation || st.formation) : 'ironwall';
+    if (GS.FORMATIONS[formation]) GS.setFormation(formation);
+    const mealId = cfg.meal && (st.meals[cfg.meal] || 0) > 0 ? cfg.meal : null;
+    if (mealId) { st.meals[mealId] -= 1; GS.save(); }
+    const buffs = GS.battleBuffs(mealId);
+    const engrave = { goma: null, auden: null, sophie: null };
+    Object.keys(st.engrave || {}).forEach(function (k) { engrave[k] = st.engrave[k]; });
+    st.campDebuff = 0;
     B = {
       stageNo: cfg.stageNo, isBounty: isBounty, stage: stage,
       name: isBounty ? '일일 현상수배' : '스테이지 ' + stage.no + ' · ' + stage.name,
       theme: themeOf(cfg.stageNo, isBounty),
+      formation: formation, buffs: buffs, engrave: engrave, meal: mealId,
       waveGroups: waveData.perWave, totalWaves: waveData.totalWaves, waveIndex: 0,
       allies: [], enemies: [], shots: [], nums: [], fx: [],
       loot: { bone: 0, claw: 0, stone: 0 },
       time: 0, speed: 1, paused: false, auto: !!st.settings.auto,
       over: false, win: false, endT: 0, waveTimer: 0, betweenWaves: false,
-      shake: 0, scroll: scroll, shieldPct: shieldPct, gomaDown: false,
+      shake: 0, scroll: scroll, shieldPct: shieldPct, gomaDown: false, campDebuff: 0,
       cds: { 1: 2.5, 2: 6, 3: 4 }, pending: [], bubbleT: 3, lastHit: 0, lastEnemyDamage: 0,
       potions: st.items.potion || 0, kills: 0, spark: 0, flash: 0
     };
@@ -1285,14 +1223,14 @@
   };
 
   /* ---------------- 아군 편성 ---------------- */
-  function groundTopY() { return H * 0.30; }
-  function groundBotY() { return H - 14; }
+  function groundTopY() { return H * 0.175; }
+  function groundBotY() { return H - 12; }
 
-  /* 부대당 병사 10명 · 2열 × 5명 깔끔한 대열 */
+  /* 부대당 병사 정확히 10명 — 영웅 뒤 3열 종대 대열 */
   const FORM10 = [
-    [-6, -8], [-6, 2], [-6, 11],
-    [-16, -12], [-16, -3], [-16, 6], [-16, 15],
-    [-26, -7], [-26, 2], [-26, 11]
+    [-11, -10], [-11, -3], [-11, 4], [-11, 11],
+    [-21, -14], [-21, -7], [-21, 0], [-21, 7],
+    [-31, -8], [-31, 2]
   ];
   function makeMinis(n, cls, side) {
     const out = [];
@@ -1300,13 +1238,70 @@
       const f = FORM10[i % FORM10.length];
       out.push({
         ox: f[0], oy: f[1],
-        sc: 0.94 + ((i * 7) % 4) * 0.035,
+        sc: 0.92 + ((i * 7) % 5) * 0.035,
         ph: rnd(0, TAU), walkPh: rnd(0, TAU),
         atk: null, kind: 'sword', flash: 0, cls: cls, next: rnd(0.4, 2.4),
         side: side
       });
     }
     return out;
+  }
+
+  /* 진형별 10부대 초기 배치 — 부대가 겹치지 않게 3열 × 계단 대열 */
+  function formationSlots(items) {
+    const top = groundTopY() + 46, bot = groundBotY() - 18;
+    const span = bot - top;
+    const melee = [], mid = [], ranged = [], cav = [];
+    items.forEach(function (it) {
+      if (it.cls === 'cavalry') cav.push(it);
+      else if (it.range >= 140) ranged.push(it);
+      else if (it.range >= 100) mid.push(it);
+      else melee.push(it);
+    });
+    const byDef = function (a, b) { return (b.def || 0) - (a.def || 0); };
+    melee.sort(byDef);
+    const place = function (list, x, y0, y1) {
+      const n = list.length;
+      list.forEach(function (it, i) {
+        it.x = x;
+        it.y = n === 1 ? (y0 + y1) / 2 : y0 + (i / (n - 1)) * (y1 - y0);
+        it.rear = x < W * 0.22;
+      });
+    };
+    const form = B.formation;
+    if (form === 'ironwall') {
+      place(melee.concat(cav), W * 0.315, top, bot);
+      place(mid, W * 0.185, top + 30, bot - 30);
+      place(ranged, W * 0.065, top + 10, bot - 10);
+    } else if (form === 'wing') {
+      place(melee, W * 0.20, top + span * 0.24, top + span * 0.76);
+      const wings = cav.concat(ranged);
+      wings.forEach(function (it, i) {
+        const up = i % 2 === 0;
+        const k = Math.floor(i / 2);
+        it.x = W * (0.31 + (k % 2) * 0.04);
+        it.y = up ? top + 6 + k * 34 : bot - 6 - k * 34;
+        it.rear = false;
+        it.wing = true;
+      });
+      place(mid, W * 0.105, top + 50, bot - 50);
+    } else {
+      const goma = items.find(function (it) { return it.unit && it.unit.base === 'goma'; });
+      const rest = melee.filter(function (it) { return it !== goma; });
+      if (goma) { goma.x = W * 0.325; goma.y = top + span * 0.5; goma.rear = false; goma.front = true; }
+      rest.forEach(function (it, i) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const rank = Math.floor(i / 2);
+        it.x = W * 0.245 - rank * 16;
+        it.y = top + span * 0.5 + side * (span * 0.15 + rank * 34);
+        it.rear = false;
+      });
+      place(cav.concat(ranged).concat(mid), W * 0.075, top + 10, bot - 10);
+    }
+    items.forEach(function (it) {
+      it.x = clamp(it.x + rnd(-2, 2), 24, W * 0.46);
+      it.y = clamp(it.y, top - 10, bot + 8);
+    });
   }
 
   function buildAllies() {
@@ -1316,40 +1311,38 @@
       if (!u) return;
       const s = GS.statsOf(u);
       if (!s) return;
-      items.push({ slot: slot, unit: u, s: s, cls: s.cls, range: s.range });
+      items.push({ slot: slot, unit: u, s: s, cls: s.cls, range: s.range, def: s.def });
     });
-    const top = groundTopY(), bot = groundBotY();
-    const cols = [[], [], [], []];
+    formationSlots(items);
+    const buffs = B.buffs;
     items.forEach(function (it) {
-      const c = it.range >= 140 ? 0 : it.range >= 100 ? 1 : it.range >= 40 ? 2 : 3;
-      cols[c].push(it);
-    });
-    const colX = [W * 0.10, W * 0.195, W * 0.29, W * 0.385];
-    cols.forEach(function (list, ci) {
-      list.sort(function (a, b) { return b.range - a.range; });
-      list.forEach(function (it, j) {
-        const n = list.length;
-        const y = top + 54 + (n === 1 ? 0.4 : j / Math.max(1, n - 1)) * (bot - top - 78);
-        const x = colX[ci] + (j % 2 ? 7 : -5);
-        const s = it.s;
-        const hp = s.maxHp;
-        const gkey = s.core ? (it.unit.base || 'goma') : it.cls;
-        const gear = GEAR[gkey] || GEAR.infantry;
-        const miniCls = s.core ? ({ goma: 'infantry', auden: 'shield', sophie: 'crossbow' })[it.unit.base] || 'infantry' : it.cls;
-        B.allies.push({
-          side: 'ally', uid: it.unit.uid, unit: it.unit, stats: s, core: !!s.core,
-          name: s.name, cls: it.cls, icon: s.icon, gear: gear, gearKey: gkey,
-          portrait: s.portrait || s.img || null,
-          hp: hp, maxHp: hp, shield: Math.round(hp * B.shieldPct),
-          x: x, y: y, homeX: x, homeY: y,
-          range: it.range, atk: s.atk, def: s.def, aspd: s.aspd, spd: s.spd, size: s.size,
-          color: s.color, alive: true, atkTimer: rnd(0.2, 0.9),
-          swing: 0, swingT: 0, swingDur: 0.5, swingKind: 'sword',
-          walk: rnd(0, TAU), moving: false, hit: 0, flash: 0, death: 0, downedAt: 0,
-          buffAtk: 1, buffSpd: 1, buffDef: 1, chargeCd: rnd(4, 8), chargeBuff: 0,
-          bubble: null, lunge: 0, miniCls: miniCls,
-          minis: makeMinis(10, it.cls, 'ally')
-        });
+      const s = it.s;
+      const isFront = !it.rear;
+      const eng = s.core ? (B.engrave[it.unit.base] || null) : null;
+      let atk = Math.round(s.atk * buffs.atk * (isFront ? buffs.frontAtk : 1));
+      let def = Math.round(s.def * buffs.def);
+      let range = s.range;
+
+      const hp = s.maxHp;
+      const gkey = s.core ? (it.unit.base || 'goma') : it.cls;
+      const gear = GEAR[gkey] || GEAR.infantry;
+      const miniCls = s.core ? ({ goma: 'infantry', auden: 'shield', sophie: 'crossbow' })[it.unit.base] || 'infantry' : it.cls;
+      const artPath = s.core ? (GS.CORE.find(function (c) { return c.id === it.unit.base; }) || {}).portrait : (GS.CLASSES[it.cls] || {}).img;
+      B.allies.push({
+        side: 'ally', uid: it.unit.uid, unit: it.unit, stats: s, core: !!s.core,
+        name: s.name, cls: it.cls, icon: s.icon, gear: gear, gearKey: gkey,
+        portrait: s.portrait || s.img || null, artPath: artPath,
+        hp: hp, maxHp: hp, shield: Math.round(hp * (B.shieldPct + buffs.shieldPct)),
+        x: it.x, y: it.y, homeX: it.x, homeY: it.y, rear: !!it.rear, face: 1,
+        range: range, atk: atk, def: def, aspd: s.aspd * buffs.aspd, spd: s.spd * buffs.spd, size: s.size,
+        color: s.color, alive: true, atkTimer: rnd(0.2, 0.9),
+        swing: 0, swingT: 0, swingDur: 0.5, swingKind: 'sword',
+        walk: rnd(0, TAU), moving: false, hit: 0, flash: 0, death: 0, downedAtk: 0,
+        buffAtk: 1, buffSpd: 1, buffDef: 1, chargeCd: rnd(4, 8), chargeBuff: 0,
+        bubble: null, lunge: 0, miniCls: miniCls, engrave: eng,
+        engraveFx: eng === 'goblinHorn' ? '🔥일섬' : eng === 'wolfFang' ? '🎯관통' : eng === 'golemCore' ? '💠쉴드' : eng === 'dragonTooth' ? '🔥화살비' : null,
+        hitCount: 0, stoneT: 8,
+        minis: makeMinis(10, it.cls, 'ally')
       });
     });
     B.goma = B.allies.find(function (a) { return a.core && a.unit && a.unit.base === 'goma'; }) || B.allies[0];
@@ -1396,7 +1389,7 @@
     const hp = Math.round(base.hp * sc.hp);
     const top = groundTopY(), bot = groundBotY();
     const ey = top + 50 + clamp(yPct, 0, 1) * (bot - top - 62);
-    const isWolf = type === 'wolf' || type === 'wolfWhite' || type === 'bossWolf';
+    const isWolf = type === 'wolf' || type === 'wolfWhite';
     const n = base.boss ? 0 : (isWolf ? 4 : 6);
     return {
       side: 'enemy', type: type, name: base.name, wolf: isWolf,
@@ -1429,7 +1422,7 @@
         g.atkDash = { x0: g.x, y0: g.y, x1: t.x - 30, y1: t.y, t: 0, dur: 0.26 };
         g.swing = 0.001; g.swingT = 0.6; g.swingDur = 0.6; g.swingKind = 'greatsword';
         for (let i = 0; i < 6; i++) {
-          B.fx.push({ type: 'ghost', x: g.x - i * 8, y: g.y, t: 0, life: 0.3 + i * 0.03, gear: g.gear, ph: g.walk, i: i });
+          B.fx.push({ type: 'ghost', x: g.x - i * 9, y: g.y, t: 0, life: 0.3 + i * 0.03, art: g.artPath, hpx: heroHpx(g), i: i });
         }
         B.fx.push({ type: 'line', x0: g.x, y0: g.y - 20, x1: t.x, y1: t.y - 20, t: 0, life: 0.35, color: '#fff6c0', w: 7 });
         B.pending.push({ t: 0.22, fn: function () {
@@ -1440,6 +1433,11 @@
           });
           slashArc(t.x, t.y - 16, 46, 1.0, '#fff3b0');
           slashArc(t.x, t.y - 16, 34, -0.8, '#ffd166');
+          if (B.engrave && B.engrave.goma === 'goblinHorn') {
+            B.fx.push({ type: 'boom', x: t.x, y: t.y - 16, t: 0, life: .5, r: 62, color: '#ff8a3c' });
+            B.enemies.forEach(function (e) { if (e.alive && e !== t && dist(e, t) < 74) damage(e, g.atk * 0.8, false, '#ffb26b'); });
+            for (let i = 0; i < 12; i++) spark(t.x + rnd(-30, 30), t.y - 16 + rnd(-22, 22), '#ffc76b');
+          }
           for (let i = 0; i < 14; i++) spark(t.x + rnd(-24, 24), t.y - 16 + rnd(-20, 20));
           B.shake = Math.max(B.shake, 15);
           B.flash = 0.22;
@@ -1477,15 +1475,17 @@
       const shooters = ranged.length ? ranged : B.allies.filter(function (a) { return a.alive; });
       shooters.forEach(function (sh, i) {
         const t = targets[Math.floor(Math.random() * targets.length)];
-        const dmg = Math.max(12, (sh.atk || 20) * 1.15 * (mult || 1));
-        const from = { x: sh.x + rnd(-10, 12), y: sh.y - 30 };
+        const fireShot = sh.engrave === 'dragonTooth';
+        const dmg = Math.max(12, (sh.atk || 20) * 1.15 * (mult || 1) * (fireShot ? 1.5 : 1));
+        const from = { x: sh.x + rnd(-10, 12), y: sh.y - 34 };
         sh.swing = 0.001; sh.swingT = 0.55; sh.swingDur = 0.55; sh.swingKind = 'bow';
         B.pending.push({ t: 0.14 + i * 0.03, fn: function () {
           if (!B) return;
           B.shots.push({
             type: 'arrow', x: from.x, y: from.y, tx: t.x, ty: t.y - 12,
             t: 0, dur: 0.34 + Math.random() * 0.14, target: t, dmg: dmg,
-            aoe: 0, side: 'ally', color: '#ffe8a3', arc: 22
+            aoe: 0, side: 'ally', color: fireShot ? '#ffc46b' : '#ffe8a3', arc: 22,
+            pierce: sh.engrave === 'wolfFang', fire: fireShot
           });
         } });
       });
@@ -1537,10 +1537,34 @@
     B.fx.push({ type: 'slash', x: x, y: y, r: r, t: 0, life: 0.34, color: color || '#fff', rot: dir * 0.5, dir: dir });
   }
 
+  /* 무기별 타격 이펙트 — 캐릭터 앞/옆에서 휘둘러지는 별도 연출 */
+  function weaponFx(a, kind, tx, ty) {
+    const dir = (tx == null ? 1 : Math.sign(tx - a.x) || 1);
+    const px = a.x + dir * 16;
+    const py = a.y - (a.core ? 34 : 20);
+    if (kind === 'mace' || kind === 'club' || kind === 'clubBig') {
+      B.fx.push({ type: 'shock', x: px + dir * 12, y: a.y, t: 0, life: .46, r: 26, color: '#ffe0a0' });
+      for (let i = 0; i < 5; i++) spark(px + dir * 14 + rnd(-6, 6), a.y - 6 + rnd(-8, 8), '#ffe9b0');
+    } else if (kind === 'spear' || kind === 'lance') {
+      B.fx.push({ type: 'line', x0: px, y0: py, x1: px + dir * 54, y1: py + 4, t: 0, life: .22, color: '#fff6d0', w: 5 });
+      B.fx.push({ type: 'muzzle', x: px + dir * 52, y: py + 4, t: 0, life: .22, r: 11, color: '#ffe9b0' });
+    } else if (kind === 'bow' || kind === 'crossbow') {
+      B.fx.push({ type: 'muzzle', x: a.x + dir * 12, y: a.y - (a.core ? 34 : 22), t: 0, life: .24, r: 13, color: '#fff3b0' });
+      B.fx.push({ type: 'ring', x: a.x + dir * 12, y: a.y - (a.core ? 34 : 22), t: 0, life: .26, r: 16, color: '#ffe8a3' });
+    } else if (kind === 'staff' || kind === 'staffBig') {
+      B.fx.push({ type: 'muzzle', x: a.x + dir * 10, y: a.y - (a.core ? 38 : 24), t: 0, life: .32, r: 16, color: '#9fe8ff' });
+    } else {
+      const rr2 = a.core ? 30 : 20;
+      B.fx.push({ type: 'slash', x: px + dir * 10, y: py, r: rr2, t: 0, life: .3, color: '#ffffff', rot: dir > 0 ? 0.35 : -0.35, dir: dir });
+      B.fx.push({ type: 'slash', x: px + dir * 6, y: py + 3, r: rr2 * 0.72, t: 0, life: .26, color: '#ffe9a8', rot: dir > 0 ? 0.55 : -0.55, dir: dir });
+    }
+  }
+
   function damage(t, raw, crit, color) {
     if (!t || !t.alive) return;
     const def = t.side === 'enemy' ? t.def : t.def * (t.buffDef || 1) * (B.shieldBuff > 0 ? 1.5 : 1);
     let dmg = Math.max(3, raw - def * 0.55);
+    if (t.side === 'ally' && t.rear && B.buffs && B.buffs.rearDamage) dmg *= (1 + B.buffs.rearDamage);
     if (crit) dmg = Math.round(dmg * 1.25);
     dmg = Math.round(dmg * rnd(0.9, 1.12));
     if (t.side === 'ally' && t.shield > 0) {
@@ -1639,8 +1663,17 @@
       }
     }
     B.allies.forEach(function (a) { if (a.alive) allyTick(a, dt); else a.death += dt; });
+    // 달릴 때 발밑 먼지
+    B.allies.forEach(function (a) {
+      if (!a.alive || !a.moving) { a.dustT = 0; return; }
+      a.dustT = (a.dustT || 0) - dt;
+      if (a.dustT <= 0 && B.fx.length < 110) {
+        a.dustT = 0.17;
+        B.fx.push({ type: 'dust', x: a.x - 7, y: a.y + 1, t: 0, life: .42, r: rnd(4, 8), color: 'rgba(235,226,190,.85)' });
+      }
+    });
     B.enemies.forEach(function (e) { if (e.alive) enemyTick(e, dt); });
-    separate(B.allies, 34, 33);
+    separate(B.allies, 40, 38);
     separate(B.enemies, 30, 28);
     pushSides();
     tickAnims(dt);
@@ -1662,11 +1695,26 @@
             for (let k = 0; k < 8; k++) spark(s.tx + rnd(-16, 16), s.ty - 10 + rnd(-12, 12), '#ffd28a');
             B.shake = Math.max(B.shake, 3);
           } else {
-            if (s.target && s.target.alive) damage(s.target, s.dmg, false, s.color);
+            let hit = null;
+            if (s.target && s.target.alive) { hit = s.target; damage(s.target, s.dmg, false, s.color); }
             else {
               const cand = B.enemies.filter(function (e) { return e.alive; })
                 .sort(function (a, b) { return dist(a, { x: s.tx, y: s.ty }) - dist(b, { x: s.tx, y: s.ty }); })[0];
-              if (cand && dist(cand, { x: s.tx, y: s.ty }) < 34) damage(cand, s.dmg, false, s.color);
+              if (cand && dist(cand, { x: s.tx, y: s.ty }) < 34) { hit = cand; damage(cand, s.dmg, false, s.color); }
+            }
+            if (hit) {
+              if (s.pierce) {
+                const nxt = B.enemies.filter(function (e) { return e.alive && e !== hit && dist(e, hit) < 56; })[0];
+                if (nxt) {
+                  damage(nxt, s.dmg * 0.6, false, '#c9f0ff');
+                  B.fx.push({ type: 'line', x0: hit.x, y0: hit.y - 20, x1: nxt.x, y1: nxt.y - 20, t: 0, life: .18, color: '#d8f4ff', w: 3 });
+                }
+              }
+              if (s.fire) {
+                B.enemies.forEach(function (e) { if (e.alive && e !== hit && dist(e, hit) < 34) damage(e, s.dmg * 0.4, false, '#ffb26b'); });
+                B.fx.push({ type: 'boom', x: hit.x, y: hit.y - 16, t: 0, life: .34, r: 32, color: '#ff9a3c' });
+                for (let k = 0; k < 5; k++) spark(hit.x + rnd(-12, 12), hit.y - 16 + rnd(-10, 10), '#ffc76b');
+              }
             }
           }
         } else {
@@ -1816,11 +1864,13 @@
     let moved = false;
     if (adx > gap) { a.x += Math.sign(dx) * spd * 0.55 * dt; moved = true; }
     const homeY = a.homeY || a.y;
-    const wantY = Math.abs(t.y - a.y) > 40 ? t.y : clamp(t.y, homeY - 30, homeY + 30);
+    // 부대는 자기 레인을 지킨다 — 적 y를 쫓아가며 한 점에 뭉치지 않게
+    const wantY = clamp(t.y, homeY - 30, homeY + 30);
     const ddy = wantY - a.y;
-    if (Math.abs(ddy) > 4) { a.y += Math.sign(ddy) * Math.min(spd * 0.55 * dt, Math.abs(ddy)); moved = true; }
-    const maxAdvance = a.range >= 100 ? (a.homeX || 60) + 70 : W - 46;
-    a.x = Math.max(16, Math.min(Math.min(W - 46, maxAdvance), a.x));
+    if (Math.abs(ddy) > 4) { a.y += Math.sign(ddy) * Math.min(spd * 0.5 * dt, Math.abs(ddy)); moved = true; }
+    // 아군은 전장 60% 선에서 대열을 유지하고 적이 들어오게 한다
+    const maxAdvance = a.range >= 100 ? (a.homeX || 60) + 46 : W * 0.62;
+    a.x = Math.max(16, Math.min(Math.min(W - 52, maxAdvance), a.x));
     a.y = clamp(a.y, groundTopY() + 42, groundBotY());
     a.moving = moved;
     if (moved) a.walk += dt * 13;
@@ -1837,6 +1887,15 @@
 
   function allyTick(a, dt) {
     const enemies = B.enemies;
+    if (a.engrave === 'golemCore') {
+      a.stoneT -= dt;
+      if (a.stoneT <= 0) {
+        a.stoneT = 10;
+        a.shield = Math.max(a.shield || 0, Math.round(a.maxHp * 0.15));
+        B.fx.push({ type: 'ring', x: a.x, y: a.y - 18, t: 0, life: .55, r: 30, color: '#9fe6ff' });
+        B.fx.push({ type: 'pillar', x: a.x, y: a.y, t: 0, life: .6, r: 16, color: '#a8ecff' });
+      }
+    }
     let target = pickTarget(a, enemies, false);
     a.moving = false;
     if (!target) return;
@@ -1880,27 +1939,39 @@
         const isMage = a.cls === 'mage';
         const isBolt = a.cls === 'crossbow';
         squadStrike(a, target, isMage ? 'staffBig' : 'bow', isMage ? 0.62 : 0.5);
+        weaponFx(a, isMage ? 'staffBig' : 'bow', target.x, target.y);
         later(isMage ? 0.34 : 0.18, function () {
           if (!B || !target.alive) return;
           B.shots.push({
             type: isMage ? 'magic' : 'arrow',
-            x: a.x + rnd(-6, 10), y: a.y - 34, tx: target.x, ty: target.y - 18,
+            x: a.x + rnd(-6, 10), y: a.y - (a.core ? 40 : 26), tx: target.x, ty: target.y - 18,
             t: 0, dur: isMage ? 0.5 : 0.3, target: target, dmg: atk,
             aoe: isMage ? 46 : 0, side: 'ally',
             color: isMage ? '#7fe0ff' : (isBolt ? '#c9b6ff' : '#ffe8a3'),
-            arc: isMage ? 26 : 16
+            arc: isMage ? 26 : 16,
+            pierce: a.engrave === 'wolfFang', fire: a.engrave === 'dragonTooth'
           });
           if (isMage) B.fx.push({ type: 'muzzle', x: a.x, y: a.y - 34, t: 0, life: .3, r: 12, color: '#7fe0ff' });
         });
       } else {
         const kind = a.cls === 'shield' ? 'sword' : a.cls === 'cavalry' ? 'lance' : a.cls === 'spear' ? 'spear' : (a.stats && a.stats.core && a.unit && a.unit.base === 'auden') ? 'mace' : 'sword';
         squadStrike(a, target, kind, 0.48);
+        weaponFx(a, kind, target.x, target.y);
         later(0.2, function () {
           if (!B || !target.alive) return;
-          const crit = Math.random() < 0.14;
+          const crit = Math.random() < (B.buffs ? B.buffs.crit : 0.14);
           damage(target, atk, crit, null);
+          // 마석 각인 — 강고마 일섬 화염 참격 (3회마다)
+          if (a.engrave === 'goblinHorn') {
+            a.hitCount = (a.hitCount || 0) + 1;
+            if (a.hitCount % 3 === 0) {
+              B.enemies.forEach(function (e) { if (e.alive && e !== target && dist(e, target) < 52) damage(e, a.atk * 0.45, false, '#ffb26b'); });
+              B.fx.push({ type: 'boom', x: target.x, y: target.y - 16, t: 0, life: .42, r: 44, color: '#ff9a3c' });
+              for (let i = 0; i < 8; i++) spark(target.x + rnd(-18, 18), target.y - 16 + rnd(-14, 14), '#ffc76b');
+              B.shake = Math.max(B.shake, 4);
+            }
+          }
           if (kind === 'mace') {
-            B.fx.push({ type: 'shock', x: target.x, y: target.y, t: 0, life: .5, r: 26, color: '#ffe0a0' });
             B.shake = Math.max(B.shake, 3.4);
           } else {
             slashArc(target.x, target.y - 20, 20, Math.random() < 0.5 ? 1 : -1, '#ffffff');
@@ -2004,34 +2075,285 @@
     return 0.86 + 0.28 * clamp((y - top) / Math.max(1, bot - top), 0, 1);
   }
 
-  function miniPose(m, u, t) {
-    return {
-      t: t + m.ph, walk: u.moving ? m.walkPh + u.walk : m.walkPh,
-      moving: u.moving, atk: m.swing, kind: m.swingKind || 'sword',
-      ph: m.ph, flash: m.flash
-    };
+  /* ------------------------------------------------------------
+     PNG 오리지널 일러스트 유닛 (영웅 · 보스)
+     호진님 일러스트를 그대로 전장에 세우고, 위치/기울기/스쿼시로
+     살아있는 모션(바운스 · 런지 · 넉백 · 쓰러짐)을 준다.
+     ------------------------------------------------------------ */
+  const SIL = {};
+  function silhouetteCv(path) {
+    if (SIL[path]) return SIL[path];
+    const s = img(path);
+    if (!s || !s.ok) return null;
+    const H0 = 150, W0 = Math.max(1, Math.round(s.el.width * H0 / s.el.height));
+    const c = document.createElement('canvas');
+    c.width = W0; c.height = H0;
+    const g2 = c.getContext('2d');
+    g2.drawImage(s.el, 0, 0, W0, H0);
+    g2.globalCompositeOperation = 'source-in';
+    g2.fillStyle = '#ffffff';
+    g2.fillRect(0, 0, W0, H0);
+    SIL[path] = c;
+    return c;
   }
 
-  const MINI_GEAR = {};
-  function miniGear(cls) {
-    if (MINI_GEAR[cls]) return MINI_GEAR[cls];
-    const g = Object.assign({}, GEAR[cls] || GEAR.infantry, { h: 24 });
-    g.simple = true; g.cape = null;
-    MINI_GEAR[cls] = g;
-    return g;
+  function artUnit(path, x, y, hpx, flip, o) {
+    o = o || {};
+    const s = img(path);
+    const ds = o.ds || 1;
+    const h = hpx;
+    const aspect = s && s.ok ? s.el.width / s.el.height : 0.8;
+    const w = h * aspect;
+    const lift = o.bob || 0;
+    // 그림자 (바운스에 따라 신축)
+    ctx.save();
+    ctx.globalAlpha = (o.shadowAlpha == null ? 0.24 : o.shadowAlpha) * (1 - (o.death || 0) * 0.7);
+    ctx.fillStyle = '#1c2a1a';
+    ctx.beginPath();
+    ctx.ellipse(x + (o.dx || 0) * 0.4, y + 1.5, Math.max(5, w * (0.34 - lift * 0.006)), Math.max(2.4, 3.4 * ds), 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+    if (!s || !s.ok) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(240,230,200,.9)';
+      ctx.beginPath(); ctx.ellipse(x, y - h * 0.4, w * 0.3, h * 0.4, 0, 0, TAU); ctx.fill();
+      ctx.restore();
+      return;
+    }
+    ctx.save();
+    ctx.translate(x + (o.dx || 0), y - lift + (o.dy || 0));
+    const rot = (o.tilt || 0) + (o.rot || 0);
+    if (rot) ctx.rotate(rot);
+    if (o.squash && o.squash !== 1) ctx.scale(1 / o.squash, o.squash);
+    ctx.scale(flip ? -1 : 1, 1);
+    ctx.globalAlpha = o.alpha == null ? 1 : o.alpha;
+    ctx.drawImage(s.el, -w / 2, -h, w, h);
+    if (o.flash > 0.05) {
+      const sil = silhouetteCv(path);
+      if (sil) {
+        ctx.globalAlpha = Math.min(0.88, o.flash);
+        ctx.drawImage(sil, -w / 2, -h, w, h);
+      }
+    }
+    ctx.restore();
   }
 
   /* ------------------------------------------------------------
-     병사 스프라이트 캐시 — 8(보행) + 6(공격) + 2(대기) 프레임
-     매 프레임 수백 개의 벡터를 다시 그리지 않고 drawImage 로 처리
+     병사·일반 몬스터 — 통통 2등신 SD 카툰 (굵은 검정 외곽선)
      ------------------------------------------------------------ */
-  const MC = { w: 96, h: 84, ox: 48, oy: 74, s: 1.0, walk: 8, atk: 6, dpr: 1.5 };
+  const CHIBI_THEME = {
+    infantry: { helm: 'cap', weapon: 'sword', shield: 'round' },
+    spear: { helm: 'cap', weapon: 'spear', shield: null },
+    crossbow: { helm: 'hood', weapon: 'crossbow', shield: null },
+    shield: { helm: 'cap', weapon: 'sword', shield: 'tower' },
+    priest: { helm: 'hood', weapon: 'staff', shield: null },
+    mage: { helm: 'hat', weapon: 'staff', shield: null },
+    cavalry: { helm: 'cap', weapon: 'lance', shield: null, mount: true },
+    goblin: { helm: 'none', weapon: 'club', shield: null, goblin: true },
+    goblinBow: { helm: 'none', weapon: 'bow', shield: null, goblin: true },
+    goblinBrute: { helm: 'none', weapon: 'clubBig', shield: null, goblin: true, big: true },
+    wolfShaman: { helm: 'wolf', weapon: 'staff', shield: null, wolfHead: true }
+  };
+
+  function chibiTheme(cls) { return CHIBI_THEME[cls] || CHIBI_THEME.infantry; }
+
+  function ink(fn, fill, lw) {
+    ctx.beginPath();
+    fn();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    ctx.lineWidth = lw == null ? 4.2 : lw;
+    ctx.strokeStyle = INK;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
+  function chibiBody(g, theme, p) {
+    const wk = p.walk || 0;
+    const moving = !!p.moving;
+    const atk = p.atk;
+    const bob = moving ? Math.abs(Math.sin(wk)) * 5 : Math.sin((p.t || 0) * 2.2 + (p.ph || 0)) * 1.6;
+    ctx.save();
+    ctx.translate(0, -bob);
+    const lean = atk != null ? Math.sin(atk * PI) * 0.16 : moving ? Math.sin(wk * 2) * 0.05 : 0;
+    ctx.translate(0, -34); ctx.rotate(lean); ctx.translate(0, 34);
+
+    const legA = moving ? Math.sin(wk) * 0.55 : 0;
+    const legB = moving ? -Math.sin(wk) * 0.55 : 0;
+    const limb = function (x0, y0, ang, len, w, col) {
+      ctx.save(); ctx.translate(x0, y0); ctx.rotate(ang);
+      ink(function () { rr(-w / 2, 0, w, len, w * 0.45); }, col);
+      ctx.restore();
+    };
+    // 다리 (짧고 통통)
+    const legCol = g.boot || '#5e3a1e';
+    limb(-9, -18, legA, 20, 12, legCol);
+    limb(9, -18, legB, 20, 12, legCol);
+
+    // 몸통 (동글동글)
+    ink(function () { rr(-20, -56, 40, 40, 15); }, g.cloth);
+    ink(function () { ctx.ellipse(0, -34, 19, 9, 0, 0, TAU); }, g.clothShade);
+    ink(function () { rr(-21, -34, 42, 8, 3.4); }, g.trim || '#5a3a1e', 3.2);
+    ink(function () { rr(-6, -34, 12, 8, 3); }, '#e8c262', 2.6);
+
+    // 어깨 (금속)
+    if (g.metal) {
+      ink(function () { ctx.arc(-18, -52, 7.4, 0, TAU); }, g.metal, 3.4);
+      ink(function () { ctx.arc(18, -52, 7.4, 0, TAU); }, g.metal, 3.4);
+    }
+
+    // 머리 (2등신 큰 머리)
+    const hy = -84, hr = 25;
+    if (theme.wolfHead) {
+      ink(function () { ctx.arc(0, hy, hr, 0, TAU); }, g.skin, 4.4);
+      ink(function () { ctx.moveTo(-19, hy - 16); ctx.lineTo(-23, hy - 34); ctx.lineTo(-6, hy - 24); ctx.closePath(); }, g.skin, 3.6);
+      ink(function () { ctx.moveTo(19, hy - 16); ctx.lineTo(23, hy - 34); ctx.lineTo(6, hy - 24); ctx.closePath(); }, g.skin, 3.6);
+      ink(function () { ctx.ellipse(10, hy + 9, 13, 9, 0, 0, TAU); }, g.skinShade, 3.4);
+      ink(function () { ctx.moveTo(4, hy + 13); ctx.lineTo(8, hy + 19); ctx.lineTo(13, hy + 13); ctx.closePath(); }, '#fff', 2.4);
+    } else {
+      ink(function () { ctx.arc(0, hy, hr, 0, TAU); }, g.skin, 4.4);
+      if (theme.goblin) {
+        ink(function () { ctx.moveTo(-22, hy - 4); ctx.lineTo(-40, hy - 16); ctx.lineTo(-22, hy + 8); ctx.closePath(); }, g.skin, 3.4);
+        ink(function () { ctx.moveTo(22, hy - 4); ctx.lineTo(40, hy - 16); ctx.lineTo(22, hy + 8); ctx.closePath(); }, g.skin, 3.4);
+      }
+      // 헬멧/모자
+      if (theme.helm === 'cap') {
+        ink(function () { ctx.arc(0, hy - 3, hr + 1.5, PI * 1.03, PI * 1.97); ctx.closePath(); }, g.clothShade || '#9c6624', 3.6);
+        ink(function () { rr(-hr - 3, hy - 5, hr * 2 + 6, 5.4, 2.6); }, g.metal || '#c9d4e8', 2.8);
+      } else if (theme.helm === 'hood') {
+        ink(function () { ctx.arc(0, hy, hr + 2.5, PI * 0.92, PI * 2.08); ctx.closePath(); }, g.cloth, 3.8);
+      } else if (theme.helm === 'hat') {
+        ink(function () { ctx.moveTo(-27, hy - 12); ctx.lineTo(0, hy - 52); ctx.lineTo(27, hy - 12); ctx.closePath(); }, g.cloth, 3.8);
+        ink(function () { rr(-30, hy - 13, 60, 7, 3); }, g.clothShade, 3);
+        ink(function () { ctx.arc(0, hy - 30, 4.4, 0, TAU); }, '#ffe36e', 2.4);
+      } else if (theme.helm === 'wolf') {
+        ink(function () { ctx.arc(0, hy - 2, hr + 3, PI * 0.95, PI * 2.05); ctx.closePath(); }, g.cloth, 3.8);
+        ink(function () { ctx.moveTo(-20, hy - 18); ctx.lineTo(-27, hy - 40); ctx.lineTo(-8, hy - 26); ctx.closePath(); }, g.skin, 3.2);
+        ink(function () { ctx.moveTo(20, hy - 18); ctx.lineTo(27, hy - 40); ctx.lineTo(8, hy - 26); ctx.closePath(); }, g.skin, 3.2);
+      } else if (!theme.goblin && g.hair) {
+        ink(function () { ctx.arc(0, hy - 4, hr + 1, PI * 1.04, PI * 1.96); ctx.closePath(); }, g.hair, 3.2);
+      }
+      // 눈 (큰 점)
+      ink(function () { ctx.ellipse(-9, hy + 1, 4.6, 5.4, 0, 0, TAU); }, '#1b1d2a', 1.6);
+      ink(function () { ctx.ellipse(9, hy + 1, 4.6, 5.4, 0, 0, TAU); }, '#1b1d2a', 1.6);
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.beginPath(); ctx.arc(-10.4, hy - 0.8, 1.5, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(7.6, hy - 0.8, 1.5, 0, TAU); ctx.fill();
+      // 입
+      ctx.strokeStyle = 'rgba(60,30,20,.8)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, hy + 11, 6, 0.25, PI - 0.25); ctx.stroke();
+    }
+
+    // 팔 + 무기
+    const armAng = atk != null ? (-1.15 + atk * 2.5) : (moving ? Math.sin(wk + PI) * 0.35 : -0.12);
+    ctx.save();
+    ctx.translate(16, -50);
+    ctx.rotate(armAng);
+    ink(function () { rr(-7, 0, 14, 26, 6); }, g.cloth);
+    ink(function () { ctx.arc(0, 27, 6.4, 0, TAU); }, g.skin, 3.2);
+    drawChibiWeapon(g, theme.weapon, 0, 26);
+    ctx.restore();
+
+    // 반대팔 + 방패
+    ctx.save();
+    ctx.translate(-17, -50);
+    ctx.rotate(moving ? -Math.sin(wk + PI) * 0.3 : 0.12);
+    ink(function () { rr(-6, 0, 12, 24, 5.4); }, g.clothShade);
+    ctx.restore();
+    if (theme.shield === 'tower') {
+      ink(function () { rr(-34, -58, 24, 44, 7); }, '#8fa4bd', 4);
+      ink(function () { rr(-30, -54, 16, 36, 4); }, '#d9e4f2', 2.6);
+      ink(function () { ctx.arc(-22, -36, 6, 0, TAU); }, '#e8c262', 2.6);
+    } else if (theme.shield === 'round') {
+      ink(function () { ctx.arc(-26, -40, 15, 0, TAU); }, '#b4803c', 4);
+      ink(function () { ctx.arc(-26, -40, 8, 0, TAU); }, '#e0c68a', 2.6);
+    }
+    ctx.restore();
+  }
+
+  function drawChibiWeapon(g, kind, hx, hy) {
+    const metal = g.metal || '#cdd8ea';
+    if (kind === 'spear' || kind === 'lance') {
+      ink(function () { rr(-2.6, -6, 5.2, 76, 2.4); }, '#8a5a30', 3);
+      ink(function () { ctx.moveTo(0, -34); ctx.lineTo(-7, -12); ctx.lineTo(7, -12); ctx.closePath(); }, metal, 3);
+      if (kind === 'lance') ink(function () { ctx.moveTo(2, -26); ctx.lineTo(20, -20); ctx.lineTo(2, -14); ctx.closePath(); }, g.trim || '#c0392b', 2.4);
+    } else if (kind === 'sword') {
+      ink(function () { rr(-3.4, -34, 6.8, 34, 2.6); }, metal, 3);
+      ink(function () { rr(-9, -4, 18, 5, 2.4); }, '#e8c262', 2.6);
+      ink(function () { rr(-2.6, 1, 5.2, 10, 2.4); }, '#6b4526', 2.6);
+    } else if (kind === 'crossbow') {
+      ink(function () { rr(-8, -6, 30, 9, 3.4); }, '#8a5a30', 3);
+      ctx.strokeStyle = INK; ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.arc(-4, -1, 15, -1.9, 1.9); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-4, -14); ctx.lineTo(-4, 12); ctx.stroke();
+    } else if (kind === 'staff') {
+      ink(function () { rr(-2.4, -30, 4.8, 62, 2.2); }, '#7a5230', 3);
+      ink(function () { ctx.arc(0, -36, 8.4, 0, TAU); }, g.trim === '#4a3f8e' ? '#7fe0ff' : '#ffe36e', 3);
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = g.trim === '#4a3f8e' ? '#7fe0ff' : '#fff3b0';
+      ctx.beginPath(); ctx.arc(0, -36, 13, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+    } else if (kind === 'bow') {
+      ctx.strokeStyle = '#8a5a30'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(6, -2, 20, -1.9, 1.9); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(-3, -20); ctx.lineTo(-3, 16); ctx.stroke();
+    } else if (kind === 'club' || kind === 'clubBig') {
+      const k = kind === 'clubBig' ? 1.35 : 1;
+      ink(function () { rr(-2.4, -6, 4.8, 30 * k, 2.2); }, '#6b4526', 3);
+      ink(function () { ctx.ellipse(0, -16 * k, 11 * k, 14 * k, 0, 0, TAU); }, '#7a5a3a', 3.6);
+      for (let i = 0; i < 4; i++) {
+        const a = -0.9 + i * 0.6;
+        ink(function () { ctx.moveTo(Math.cos(a) * 9 * k, -16 * k + Math.sin(a) * 11 * k); ctx.lineTo(Math.cos(a) * 16 * k, -16 * k + Math.sin(a) * 18 * k); }, null, 2.6);
+      }
+    } else if (kind === 'mace') {
+      ink(function () { rr(-2.4, -6, 4.8, 28, 2.2); }, '#6b4526', 3);
+      ink(function () { ctx.arc(0, -18, 10, 0, TAU); }, metal, 3.4);
+    }
+  }
+
+  /* 사족보행 (늑대) 통통 SD */
+  function chibiWolf(g, p) {
+    const wk = p.walk || 0;
+    const moving = !!p.moving;
+    const atk = p.atk;
+    const bob = moving ? Math.abs(Math.sin(wk * 1.6)) * 4 : Math.sin((p.t || 0) * 2.4) * 1.4;
+    ctx.save();
+    ctx.translate(0, -bob);
+    const body = g.skin, shade = g.skinShade;
+    const leg = function (x, ang, col) {
+      ctx.save(); ctx.translate(x, -20); ctx.rotate(ang);
+      ink(function () { rr(-5, 0, 10, 20, 4.6); }, col);
+      ctx.restore();
+    };
+    const la = moving ? Math.sin(wk) * 0.6 : 0;
+    leg(-16, la, shade); leg(-6, -la, shade); leg(10, -la, shade); leg(20, la, shade);
+    ink(function () { ctx.ellipse(0, -34, 32, 22, 0, 0, TAU); }, body, 4.4);
+    ink(function () { ctx.moveTo(-30, -38); ctx.quadraticCurveTo(-52, -54, -46, -26); ctx.quadraticCurveTo(-42, -30, -34, -26); ctx.closePath(); }, body, 3.6);
+    // 머리
+    const hx = 26, hy = -50;
+    ink(function () { ctx.arc(hx, hy, 21, 0, TAU); }, body, 4.4);
+    ink(function () { ctx.ellipse(hx + 15, hy + 7, 13, 10, 0, 0, TAU); }, shade, 3.4);
+    ink(function () { ctx.moveTo(hx - 8, hy - 15); ctx.lineTo(hx - 13, hy - 33); ctx.lineTo(hx + 2, hy - 22); ctx.closePath(); }, body, 3.4);
+    ink(function () { ctx.moveTo(hx + 9, hy - 16); ctx.lineTo(hx + 13, hy - 33); ctx.lineTo(hx + 21, hy - 20); ctx.closePath(); }, body, 3.4);
+    ink(function () { ctx.ellipse(hx + 8, hy - 2, 3.6, 4.4, 0, 0, TAU); }, '#1b1d2a', 1.4);
+    ink(function () { ctx.moveTo(hx + 22, hy + 10); ctx.lineTo(hx + 27, hy + 16); ctx.lineTo(hx + 33, hy + 9); ctx.closePath(); }, '#fff', 2);
+    const open = atk != null ? Math.sin(atk * PI) * 9 : 0;
+    if (open > 1) ink(function () { ctx.ellipse(hx + 20, hy + 16, 7, open * 0.7, 0.2, 0, TAU); }, '#7a2222', 2.4);
+    ctx.restore();
+  }
+
+  /* ------------------------------------------------------------
+     카툰 스프라이트 캐시 (병과/몬스터별 6보행 + 5공격 + 2대기)
+     ------------------------------------------------------------ */
+  const MC = { w: 76, h: 82, ox: 38, oy: 66, s: 0.34, walk: 6, atk: 5, dpr: 2, design: 100 };
   const MINI_FRAMES = {};
 
   function miniFrames(cls, wolf) {
     const key = (wolf ? 'W|' : 'M|') + cls;
     if (MINI_FRAMES[key]) return MINI_FRAMES[key];
-    const g = wolf ? (GEAR[cls] || GEAR.wolf) : miniGear(cls);
+    const g = GEAR[cls] || GEAR.infantry;
+    const theme = chibiTheme(cls);
     const list = [];
     const render = function (opts) {
       const c = document.createElement('canvas');
@@ -2042,16 +2364,15 @@
       g2.scale(MC.s, MC.s);
       const prev = ctx; ctx = g2;
       setFlash(0);
-      if (wolf) rigWolf(g, opts); else rigUnit(g, opts);
+      if (wolf) chibiWolf(g, opts); else chibiBody(g, theme, opts);
       ctx = prev;
       return c;
     };
-    const kind = wolf ? 'bite' : (g.weapon || 'sword');
-    for (let i = 0; i < MC.walk; i++) list.push(render({ t: i * 0.31, walk: i / MC.walk * TAU, moving: true, atk: null, kind: kind, ph: 0 }));
-    for (let i = 0; i < MC.atk; i++) list.push(render({ t: 0.7, walk: 0, moving: false, atk: (i + 1) / (MC.atk + 1), kind: kind, ph: 0 }));
-    list.push(render({ t: 0, walk: 0, moving: false, atk: null, kind: kind, ph: 0 }));
-    list.push(render({ t: 1.7, walk: 0, moving: false, atk: null, kind: kind, ph: 0 }));
-    list.design = wolf ? 44 : 60;
+    for (let i = 0; i < MC.walk; i++) list.push(render({ t: i * 0.3, walk: i / MC.walk * TAU, moving: true, atk: null, ph: 0 }));
+    for (let i = 0; i < MC.atk; i++) list.push(render({ t: 0.7, walk: 0, moving: false, atk: (i + 1) / (MC.atk + 1), ph: 0 }));
+    list.push(render({ t: 0, walk: 0, moving: false, atk: null, ph: 0 }));
+    list.push(render({ t: 1.8, walk: 0, moving: false, atk: null, ph: 0 }));
+    list.meta = { design: MC.design };
     MINI_FRAMES[key] = list;
     return list;
   }
@@ -2062,92 +2383,138 @@
     if (m.swing != null) idx = MC.walk + Math.min(MC.atk - 1, Math.floor(m.swing * MC.atk));
     else if (u.moving) idx = Math.floor((((m.walkPh + u.walk) % TAU + TAU) % TAU) / TAU * MC.walk) % MC.walk;
     else idx = MC.walk + MC.atk + (Math.floor(t * 1.4 + m.ph) % 2);
-    const k = hpx / (fr.design * MC.s);
+    const k = hpx / (MC.design * MC.s);
     ctx.save();
     if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); x = 0; }
     ctx.drawImage(fr[idx], x - MC.ox * k, y - MC.oy * k, MC.w * k, MC.h * k);
     ctx.restore();
   }
 
+  function heroHpx(u) {
+    return (u.core ? 54 : 46) * (u.bossScale || 1);
+  }
+
   function drawSquadAlly(a, t) {
     const ds = depthScale(a.y);
     const g = a.gear;
-    // 대열: 병사 10명 + 부대장(영웅)을 y순으로 함께 그린다
+    const moving = a.moving;
+    const walk = a.walk || 0;
+    const bob = moving ? Math.abs(Math.sin(walk)) * 3.4 : Math.sin(t * 2.2 + (a.ph || 0)) * 0.9;
+    const tilt = moving ? Math.sin(walk * 2) * 0.05 : 0;
+    const atk = a.swingT > 0 ? a.swing : 0;
+    const lunge = atk ? Math.sin(atk * PI) * 9 * a.face : 0;
+    const shake = a.hit > 0 ? Math.sin(t * 80) * 2.6 * (a.hit / 0.16) : 0;
+    const d = a.death || 0;
+    const deathP = a.alive ? 0 : clamp(d / 1.1, 0, 1);
+    const hpx = heroHpx(a) * ds;
+
+    // 대열: 병사 10명 + 영웅을 y순으로
     const items = a.minis.map(function (m) {
       return { m: m, x: a.x + m.ox * ds, y: a.y + m.oy * ds, oy: m.oy };
     });
     items.push({ leader: true, x: a.x, y: a.y, oy: 0 });
-    items.sort(function (p, q) { return p.y - q.y; });
+    items.sort(function (p, q) { return (p.leader ? 1 : 0) - (q.leader ? 1 : 0) || p.y - q.y; });
     items.forEach(function (it) {
       if (!it.leader) {
-        drawMiniSprite(a.miniCls, false, it.m, a, t, it.x, it.y, 22.5 * it.m.sc * ds, false);
+        drawMiniSprite(a.miniCls, false, it.m, a, t, it.x, it.y, 19.5 * it.m.sc * ds, false);
         return;
       }
-      const pose = {
-        t: t + (a.unit ? 0.7 : 0), walk: a.walk, moving: a.moving,
-        atk: a.swingT > 0 ? a.swing : null, kind: a.swingKind, ph: 0
-      };
-      drawUnitSprite(a.gearKey, false, g.h / 60, false, pose, a.x, a.y, ds, a.flash);
-      // 발밑 링
-      ctx.strokeStyle = a.core ? 'rgba(255,214,110,.85)' : 'rgba(130,190,255,.45)';
-      ctx.lineWidth = a.core ? 1.9 : 1.1;
-      ctx.beginPath(); ctx.ellipse(a.x, a.y + 1, (a.core ? 17 : 14) * ds, 4.6 * ds, 0, 0, TAU); ctx.stroke();
+      artUnit(a.artPath, a.x + lunge + shake * 0.5, a.y, hpx, false, {
+        ds: ds, bob: bob, tilt: tilt, flash: a.flash,
+        rot: -deathP * 1.25, alpha: 1 - deathP * 0.55, death: deathP,
+        dy: deathP * 3
+      });
+      // 발밑 링 (영웅 표시)
+      ctx.save();
+      ctx.strokeStyle = a.core ? 'rgba(255,214,110,.9)' : 'rgba(150,205,255,.5)';
+      ctx.lineWidth = a.core ? 2 : 1.2;
+      ctx.beginPath(); ctx.ellipse(a.x + lunge, a.y + 1, (a.core ? 18 : 14) * ds, 4.6 * ds, 0, 0, TAU); ctx.stroke();
+      ctx.restore();
     });
-    // 초상 배지 + 체력바
-    const br = a.core ? 9.4 : 6.2;
-    const topY = a.y - (g.h * 1.12 + 12 + br * 2) * ds;
+
+    // 이름 + 얇은 체력바 (초상 배지 없음)
+    const topY = a.y - hpx - 9 * ds;
     a.badgeX = a.x; a.badgeY = topY;
-    drawBadge(a.portrait, a.badgeX, a.badgeY, br, a.core);
-    hpBar(a, a.badgeY + br + 2.4, a.core ? 30 : 21);
     if (a.core) {
-      ctx.font = '700 7.5px "Jua", sans-serif';
+      ctx.save();
+      ctx.font = '700 9px "Jua", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(28,22,10,.92)';
-      ctx.fillText(a.name, a.badgeX, a.badgeY - br - 2.6);
+      ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(20,16,10,.85)';
+      ctx.strokeText(a.name, a.x, topY - 5);
       ctx.fillStyle = '#fff6d0';
-      ctx.fillText(a.name, a.badgeX, a.badgeY - br - 3.6);
+      ctx.fillText(a.name, a.x, topY - 5);
+      ctx.restore();
     }
-    // 돌격 배너
-    if (a.chargeBuff > 0 && a.alive) {
+    hpBar(a, topY, a.core ? 30 : 22);
+    // 각인 표시 (체력바 아래 작게)
+    if (a.engraveFx) {
+      ctx.save();
       ctx.globalAlpha = 0.92;
-      ctx.fillStyle = '#e8524a';
-      rr(a.badgeX - 12, a.badgeY + 14, 24, 7.5, 3); ctx.fill();
+      ctx.font = '700 7.5px "Jua", sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(30,20,10,.7)';
+      ctx.strokeText(a.engraveFx, a.x, topY + 12);
+      ctx.fillStyle = '#ffe08a';
+      ctx.fillText(a.engraveFx, a.x, topY + 12);
+      ctx.restore();
+    }
+    if (a.chargeBuff > 0 && a.alive) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(232,82,74,.92)';
+      rr(a.x - 11, topY + 8, 22, 7, 3); ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.font = '700 6px "Jua", sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('돌격', a.badgeX, a.badgeY + 19.8);
-      ctx.globalAlpha = 1;
+      ctx.fillText('돌격', a.x, topY + 13.6);
+      ctx.restore();
     }
   }
 
   function drawSquadEnemy(e, t) {
     const ds = depthScale(e.y);
-    const g = e.gear;
-    const sizeK = e.boss ? 1.3 : 1;
+    const moving = e.moving;
+    const walk = e.walk || 0;
+    const bob = moving ? Math.abs(Math.sin(walk)) * (e.boss ? 2.4 : 3) : Math.sin(t * 2 + 1) * 1.2;
+    const tilt = moving ? Math.sin(walk * 2) * 0.04 : 0;
+    const atk = e.swingT > 0 ? e.swing : 0;
+    const lunge = atk ? Math.sin(atk * PI) * 9 * -1 : 0;
+    const shake = e.hit > 0 ? Math.sin(t * 80) * 2.4 * (e.hit / 0.16) : 0;
+    const d = e.death || 0;
+    const deathP = e.alive ? 0 : clamp(d / 1.1, 0, 1);
+    const hpx = (e.boss ? (e.type === 'bossDragon' ? 112 : 104) : 30) * (e.bossScale || 1) * ds;
+
     const items = e.minis.map(function (m) {
-      return { m: m, x: e.x - m.ox * ds * 0.92, y: e.y + m.oy * ds };
+      return { m: m, x: e.x - m.ox * ds * 0.85, y: e.y + m.oy * ds };
     });
     items.push({ leader: true, x: e.x, y: e.y });
     items.sort(function (p, q) { return p.y - q.y; });
     items.forEach(function (it) {
       if (!it.leader) {
-        drawMiniSprite(e.type, e.wolf, it.m, e, t, it.x, it.y, (e.wolf ? 27 : 22) * it.m.sc * ds, true);
+        drawMiniSprite(e.type, !!e.wolf, it.m, e, t, it.x, it.y, (e.wolf ? 26 : 21) * it.m.sc * ds, true);
         return;
       }
-      const pose = {
-        t: t + 0.4, walk: e.walk, moving: e.moving,
-        atk: e.swingT > 0 ? e.swing : null, kind: e.wolf ? 'bite' : (e.gear.weapon || 'club'), ph: 0.6
-      };
-      drawUnitSprite(e.type, e.wolf, e.wolf ? sizeK : (g.h / 60) * sizeK, true, pose, e.x, e.y, ds, e.flash);
-      ctx.strokeStyle = e.boss ? 'rgba(255,120,110,.85)' : 'rgba(255,120,110,.28)';
-      ctx.lineWidth = e.boss ? 2 : 1;
-      ctx.beginPath(); ctx.ellipse(e.x, e.y + 1, (e.boss ? 28 : 14) * ds, (e.boss ? 6 : 4.2) * ds, 0, 0, TAU); ctx.stroke();
+      if (e.boss) {
+        artUnit(e.img, e.x + lunge + shake * 0.5, e.y, hpx, true, {
+          ds: ds, bob: bob, tilt: tilt, flash: e.flash,
+          rot: deathP * 1.2, alpha: 1 - deathP * 0.6, death: deathP, dy: deathP * 3
+        });
+      } else {
+        const cls = e.type;
+        ctx.save();
+        const flipX = e.x + lunge + shake * 0.5;
+        // 카툰 몬스터도 프레임 캐시 사용 (부대장 1명)
+        drawMiniSprite(cls, !!e.wolf, { swing: e.swingT > 0 ? e.swing : null, walkPh: 0, ph: 0.6, sc: 1 },
+          e, t, flipX, e.y, (e.wolf ? 30 : 26) * ds, true);
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.strokeStyle = e.boss ? 'rgba(255,120,110,.9)' : 'rgba(255,120,110,.3)';
+      ctx.lineWidth = e.boss ? 2.2 : 1;
+      ctx.beginPath(); ctx.ellipse(e.x, e.y + 1, (e.boss ? 34 : 15) * ds, (e.boss ? 7 : 4.2) * ds, 0, 0, TAU); ctx.stroke();
+      ctx.restore();
     });
-    const topY = e.y - (g.h * sizeK * 1.12 + 10 + (e.boss ? 26 : 14)) * ds;
+    const topY = e.y - hpx - 8 * ds;
     e.badgeX = e.x; e.badgeY = topY;
-    if (e.boss) drawBadge(e.img, e.x, topY, 13, true);
-    hpBar(e, topY + (e.boss ? 15 : 3), e.boss ? 50 : 24);
+    hpBar(e, topY, e.boss ? 54 : 24);
   }
-
   /* --- 배지/체력바/말풍선 --- */
   function drawBadge(path, x, y, r, gold) {
     const s = img(path);
@@ -2170,10 +2537,15 @@
   function hpBar(u, y, w) {
     const pct = clamp(u.hp / u.maxHp, 0, 1);
     const ww = w || Math.max(24, u.size * 2.1);
-    ctx.fillStyle = 'rgba(20,26,30,.55)';
-    rr(u.x - ww / 2 - 1.2, y - 1.2, ww + 2.4, 6.4, 3); ctx.fill();
+    ctx.fillStyle = 'rgba(16,22,26,.5)';
+    rr(u.x - ww / 2 - 1, y - 1, ww + 2, 5, 2.5); ctx.fill();
     ctx.fillStyle = u.side === 'ally' ? (pct > 0.5 ? '#5ee08a' : pct > 0.25 ? '#f4c95d' : '#ef5b5b') : '#ff6b6b';
-    rr(u.x - ww / 2, y, Math.max(0.5, ww * pct), 4, 2); ctx.fill();
+    rr(u.x - ww / 2, y, Math.max(0.5, ww * pct), 3, 1.5); ctx.fill();
+    if (u.shield > 0) {
+      const sp = clamp(u.shield / u.maxHp, 0, 1);
+      ctx.fillStyle = 'rgba(150,230,255,.95)';
+      rr(u.x - ww / 2, y + 3.6, Math.max(0.5, ww * sp), 2, 1); ctx.fill();
+    }
   }
 
   function drawBubble(u) {
@@ -2196,14 +2568,11 @@
   }
 
   function drawDowned(a) {
-    if (a.death > 1.5) return;
-    const p = a.death / 1.5;
-    ctx.save();
-    ctx.globalAlpha = 0.6 * (1 - p);
-    ctx.translate(a.x, a.y);
-    ctx.rotate(p * 1.2);
-    drawUnitSprite(a.gearKey, false, a.gear.h / 60, false, { t: 0, walk: 0, moving: false, atk: null, kind: 'sword', ph: 0 }, 0, 0, 0.9);
-    ctx.restore();
+    if (a.death > 1.4) return;
+    const p = clamp(a.death / 1.1, 0, 1);
+    artUnit(a.artPath, a.x, a.y, heroHpx(a) * depthScale(a.y), false, {
+      ds: depthScale(a.y), rot: -p * 1.25, alpha: 0.9 - p * 0.75, death: p, dy: p * 3
+    });
   }
 
   /* --- 탄환 --- */
@@ -2313,10 +2682,8 @@
       ctx.fillStyle = grd; ctx.globalAlpha = 1 - p;
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.6 + p), 0, TAU); ctx.fill();
     } else if (f.type === 'ghost') {
-      ctx.globalAlpha = (1 - p) * 0.3;
-      ctx.save(); ctx.translate(f.x, f.y); ctx.scale(0.9, 0.9);
-      rigHumanoid(f.gear, { t: 0, walk: f.ph, moving: true, atk: null, kind: 'sword', ph: 0 });
-      ctx.restore();
+      ctx.globalAlpha = 1;
+      artUnit(f.art, f.x, f.y, f.hpx || 46, false, { ds: 1, bob: 0, tilt: 0, alpha: (1 - p) * 0.35, flash: 0.35 * (1 - p) });
     }
     ctx.restore();
   }
@@ -2390,7 +2757,9 @@
           stageName: stageName,
           reward: Object.assign({}, res.reward, { stone: res.reward.stone }),
           levelUps: res.levelUps,
-          next: B.stageNo + 1
+          next: B.stageNo + 1,
+          part: res.part || null,
+          camp: !!res.camp
         });
       }
     } else {
@@ -2433,7 +2802,7 @@
 
   /* 검증용 훅 — 캐릭터 시트 렌더(Pose Sheet)에서 사용 */
   Battle._rig = {
-    human: rigHumanoid, unit: rigUnit, wolf: rigWolf, gear: GEAR,
+    chibi: chibiBody, wolf: chibiWolf, art: artUnit, gear: GEAR, state: function () { return B; },
     setCtx: function (c) { ctx = c; },
     setFlash: setFlash
   };

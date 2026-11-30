@@ -221,7 +221,7 @@ p { margin: 0; }
   box-shadow: 0 4px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.06);
 }
 .facility:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.3); }
-.facility:nth-child(5) { grid-column: 1 / -1; }
+.facility:nth-child(7) { grid-column: 1 / -1; }
 .fac-ico { font-size: 26px; }
 .facility b { font-size: 16px; color: #fdf6e6; }
 .facility small { font-size: 11px; color: var(--muted); }
@@ -524,3 +524,132 @@ p { margin: 0; }
   color: #ffe3a1; text-shadow: 0 3px 0 #7a3d0f, 0 6px 12px rgba(0,0,0,.6);
 }
 .cutin-txt span { display: block; margin-top: 4px; font-size: 12px; color: #cfe0ff; text-shadow: 0 2px 4px rgba(0,0,0,.7); }
+
+
+/* ============================================================
+   v3 — 병영 · 진형 · 모닥불 야영 · 마석 각인
+   ============================================================ */
+/* 상단 바 자원 칸이 좁아지지 않게 */
+#topbar .tb-right { gap: 6px; }
+
+/* --- 병영 --- */
+.drill-panel { background: linear-gradient(160deg, #2b3358, #232b4a); }
+.drill-top { display: flex; gap: 10px; align-items: flex-start; }
+.drill-top b { font-size: 15px; color: #fdf6e6; }
+.drill-ico { font-size: 26px; line-height: 1; }
+.gauge {
+  position: relative; height: 22px; margin: 12px 0 8px;
+  background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 11px; overflow: hidden;
+}
+.gauge-fill {
+  height: 100%; width: 0%; border-radius: 11px;
+  background: linear-gradient(90deg, #ffd873, #f08a3c);
+  box-shadow: 0 0 12px rgba(255,200,100,.55);
+  transition: width .35s ease;
+}
+.gauge-txt {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: "Jua", sans-serif; font-size: 12px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7);
+}
+.buff-line { font-size: 12px; color: #ffd98a; margin-bottom: 10px; }
+.goma-line {
+  margin-top: 10px; padding: 9px 11px; border-radius: 12px;
+  background: rgba(255,255,255,.06); border: 1px dashed rgba(255,255,255,.18);
+  font-size: 12.5px; color: #ffeab8; line-height: 1.45;
+}
+.cook-card { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.cook-ico { font-size: 26px; width: 34px; text-align: center; }
+.cook-main { flex: 1; min-width: 0; }
+.cook-main b { font-size: 14px; }
+.cook-main p { font-size: 11.5px; color: var(--muted); margin: 2px 0 4px; }
+.cook-main .craft-cost { display: flex; gap: 8px; font-size: 11px; flex-wrap: wrap; }
+.meal-bag { display: flex; flex-wrap: wrap; gap: 6px; }
+.meal-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px;
+  border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 12px;
+}
+.meal-chip b { color: #ffd98a; }
+.cnt { font-size: 11px; opacity: .8; margin-left: 4px; }
+.btn .cnt { font-family: "Gowun Dodum", sans-serif; }
+
+/* --- 진형 선택 --- */
+.form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.form-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 9px 4px; border-radius: 12px; background: var(--panel);
+  border: 1.5px solid var(--line); color: var(--ink); font-size: 11px;
+}
+.form-btn .form-ico { font-size: 19px; }
+.form-btn b { font-size: 12px; }
+.form-btn small { color: var(--muted); font-size: 10px; }
+.form-btn.on {
+  border-color: #ffd873; background: linear-gradient(180deg, rgba(255,216,115,.22), rgba(255,216,115,.06));
+  box-shadow: 0 0 0 1px rgba(255,216,115,.5) inset;
+}
+.form-btn.on b { color: #ffe6a6; }
+.buff-summary {
+  margin-top: 10px; padding: 9px 11px; border-radius: 10px;
+  background: rgba(106,169,255,.12); border: 1px solid rgba(106,169,255,.35);
+  font-size: 11.5px; color: #d6e6ff; line-height: 1.5;
+}
+
+/* --- 모닥불 야영 --- */
+.camp-hero {
+  position: relative; height: 108px; margin: -4px 0 6px; border-radius: 14px;
+  background: radial-gradient(120% 90% at 50% 100%, rgba(255,150,60,.35), rgba(20,16,40,.1) 60%),
+              linear-gradient(180deg, #1a2140, #10152a);
+  overflow: hidden;
+}
+.camp-fire { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); font-size: 52px; filter: drop-shadow(0 0 16px rgba(255,150,60,.85)); animation: firePop 1.4s ease-in-out infinite alternate; }
+.camp-tent { position: absolute; left: 16px; bottom: 12px; font-size: 34px; opacity: .9; }
+.camp-spark { position: absolute; color: #ffcf7a; font-size: 12px; animation: sparkUp 2.4s linear infinite; }
+.camp-spark.s1 { left: 42%; bottom: 48px; animation-delay: 0s; }
+.camp-spark.s2 { left: 56%; bottom: 56px; animation-delay: .8s; }
+.camp-spark.s3 { left: 50%; bottom: 40px; animation-delay: 1.5s; }
+@keyframes firePop { from { transform: translateX(-50%) scale(.94); } to { transform: translateX(-50%) scale(1.06); } }
+@keyframes sparkUp { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
+.camp-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.camp-card {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  padding: 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line);
+}
+.camp-card:active { filter: brightness(1.12); }
+.camp-ico { font-size: 26px; }
+.camp-main { flex: 1; min-width: 0; }
+.camp-main b { display: block; font-size: 14px; color: #ffe6a6; }
+.camp-main small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+.camp-main em { display: block; font-size: 11px; color: #b9c6ee; margin-top: 4px; font-style: normal; }
+.camp-go { color: #ffd873; }
+.merchant-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+
+/* --- 마석 각인 --- */
+.part-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.part-chip {
+  padding: 6px 10px; border-radius: 999px; font-size: 11.5px;
+  background: rgba(167,139,250,.16); border: 1px solid rgba(167,139,250,.45);
+}
+.part-chip b { color: #ffe08a; }
+.part-chip.empty { opacity: .42; }
+.engrave-unit { padding: 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); margin-bottom: 8px; }
+.engrave-unit .equip-unit-top { display: flex; justify-content: space-between; align-items: center; }
+.part-drop {
+  margin: 8px 0 4px; text-align: center; font-size: 13px; color: #ffe08a;
+  padding: 8px; border-radius: 10px; background: rgba(255,216,115,.12); border: 1px dashed rgba(255,216,115,.45);
+}
+.speech-card { display: flex; gap: 12px; align-items: center; padding: 8px 2px 4px; }
+.speech-face {
+  width: 74px; height: 88px; flex: 0 0 auto; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #ffe6a6, #e8a03c);
+}
+.speech-face img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.speech-body b { font-size: 14px; color: #ffd98a; }
+.speech-body p { font-size: 13.5px; line-height: 1.6; margin: 4px 0 6px; color: #fff6e0; }
+
+.meal-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.meal-opt {
+  padding: 8px 11px; border-radius: 999px; font-size: 12px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: var(--ink);
+}
+.meal-opt.on { border-color: rgba(244,201,93,.7); background: rgba(244,201,93,.16); color: #ffe6a6; }
+.dig-panel { display: flex; align-items: center; gap: 10px; }
+.dig-panel .shop-main { flex: 1; }
