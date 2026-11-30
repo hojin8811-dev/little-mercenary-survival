@@ -673,6 +673,33 @@
       const x = (i * 71) % W, y = H * 0.36 + ((i * 47) % (H * 0.6));
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 10, y - 3); ctx.stroke();
     }
+    // 원경 오브제: 고블린 부락 천막 / 늑대 숲 고목
+    if (!wolf) {
+      for (let i = 0; i < 3; i++) {
+        const x = W * (0.58 + i * 0.16), y = H * 0.335;
+        ctx.fillStyle = '#1a2436';
+        ctx.beginPath(); ctx.moveTo(x - 22, y); ctx.lineTo(x, y - 30); ctx.lineTo(x + 22, y); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#243149';
+        ctx.beginPath(); ctx.moveTo(x - 18, y); ctx.lineTo(x, y - 24); ctx.lineTo(x + 18, y); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,190,110,.75)';
+        ctx.fillRect(x - 3, y - 8, 6, 8);
+      }
+      ctx.strokeStyle = '#1a2436'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(W * 0.5, H * 0.34); ctx.lineTo(W * 0.5, H * 0.26); ctx.stroke();
+      ctx.fillStyle = '#5a2a2e';
+      ctx.beginPath(); ctx.moveTo(W * 0.5, H * 0.26); ctx.lineTo(W * 0.5 + 16, H * 0.275); ctx.lineTo(W * 0.5, H * 0.29); ctx.closePath(); ctx.fill();
+    } else {
+      for (let i = 0; i < 4; i++) {
+        const x = W * (0.5 + i * 0.13), y = H * 0.34;
+        ctx.strokeStyle = '#141c30'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 2, y - 54); ctx.stroke();
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(x + 2, y - 40); ctx.lineTo(x - 12, y - 58); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + 2, y - 34); ctx.lineTo(x + 16, y - 50); ctx.stroke();
+        ctx.fillStyle = '#182238';
+        ctx.beginPath(); ctx.ellipse(x + 22, y + 4, 12, 5, 0, 0, TAU); ctx.fill();
+      }
+    }
     // 횃불 (아군 진영)
     for (let i = 0; i < 2; i++) {
       const x = 18 + i * W * 0.13, y = H * 0.4;
