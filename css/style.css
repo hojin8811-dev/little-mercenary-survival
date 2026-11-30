@@ -651,5 +651,10 @@ p { margin: 0; }
   background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: var(--ink);
 }
 .meal-opt.on { border-color: rgba(244,201,93,.7); background: rgba(244,201,93,.16); color: #ffe6a6; }
-.dig-panel { display: flex; align-items: center; gap: 10px; }
-.dig-panel .shop-main { flex: 1; }
+.dig-panel { display: block; }
+.dig-panel .shop-ico { font-size: 24px; float: left; margin: 2px 10px 4px 0; }
+.dig-panel .shop-main { margin-bottom: 10px; }
+.dig-panel .shop-main b { font-size: 14px; }
+.dig-panel .shop-main p { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+.dig-panel .btn { width: 100%; }
+.cook-main { min-width: 0; }

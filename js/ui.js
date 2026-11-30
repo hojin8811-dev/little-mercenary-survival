@@ -354,7 +354,7 @@
     const digB = $('#btnDig');
     if (digB) {
       digB.disabled = digLeft <= 0;
-      digB.innerHTML = digLeft > 0 ? ('⛏️ 삽질해서 <b>' + GS.fmt(GS.digReward()) + '💰</b> 받기 <span class="cnt">오늘 ' + digLeft + '회 남음</span>') : '오늘 삽질 완료 (내일 다시)';
+      digB.innerHTML = digLeft > 0 ? ('⛏️ 삽질하고 <b>' + GS.fmt(GS.digReward()) + '💰</b> 받기 · 오늘 ' + digLeft + '회') : '오늘 삽질 완료 (내일 다시)';
     }
     const cook = $('#cookList');
     if (cook) {
