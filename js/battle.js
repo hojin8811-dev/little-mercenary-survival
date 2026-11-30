@@ -35,7 +35,7 @@
       g2.setTransform(DPR, 0, 0, DPR, 0, 0);
       g2.translate(ox, oy); g2.scale(S, S);
       const prev = ctx; ctx = g2; setFlash(0);
-      if (isWolf) rigWolf(g, opts); else rigHumanoid(g, opts);
+      if (isWolf) rigWolf(g, opts); else rigUnit(g, opts);
       ctx = prev;
       return c;
     };
@@ -740,6 +740,7 @@
 
     const pants = g.pants || g.clothShade;
     const pantsBack = g.pantsBack || '#00000055';
+    const noLegs = !!p.noLegs;
 
     ctx.save();
     ctx.translate(0, bob);
@@ -755,10 +756,12 @@
     bone(sbX, sbY, handB.x, handB.y, -1.6, 1.2, 4.0, 3.4, g.sleeve || g.cloth, g.skinShade);
 
     // ---- 뒷다리 ----
-    bone(-HIP_X, HIP_Y, footB.x, footB.y - 2, 0.8, 1.2, 5.6, 4.6, pantsBack, pantsBack);
-    ctx.fillStyle = g.bareLegs ? g.skinShade : (g.boot || '#5e3a1e');
-    ctx.beginPath(); ctx.ellipse(footB.x + 1.2, footB.y - 1.2, 4.3, 2.5, 0, 0, TAU);
-    ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = INK; ctx.stroke();
+    if (!noLegs) {
+      bone(-HIP_X, HIP_Y, footB.x, footB.y - 2, 0.8, 1.2, 5.6, 4.6, pantsBack, pantsBack);
+      ctx.fillStyle = g.bareLegs ? g.skinShade : (g.boot || '#5e3a1e');
+      ctx.beginPath(); ctx.ellipse(footB.x + 1.2, footB.y - 1.2, 4.3, 2.5, 0, 0, TAU);
+      ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = INK; ctx.stroke();
+    }
 
     // ---- 몸통 ----
     ctx.save();
@@ -811,10 +814,12 @@
     if (g.shield) drawShield(g, handB.x, handB.y, armOff * 0.3 - 0.12, g.boss ? 1.5 : 1);
 
     // ---- 앞다리 ----
-    bone(HIP_X, HIP_Y, footA.x, footA.y - 2, 1.2, 1.4, 5.8, 4.8, pants, pants);
-    ctx.fillStyle = g.bareLegs ? g.skin : (g.boot || '#5e3a1e');
-    ctx.beginPath(); ctx.ellipse(footA.x + 1.4, footA.y - 1.2, 4.5, 2.7, 0, 0, TAU);
-    ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.stroke();
+    if (!noLegs) {
+      bone(HIP_X, HIP_Y, footA.x, footA.y - 2, 1.2, 1.4, 5.8, 4.8, pants, pants);
+      ctx.fillStyle = g.bareLegs ? g.skin : (g.boot || '#5e3a1e');
+      ctx.beginPath(); ctx.ellipse(footA.x + 1.4, footA.y - 1.2, 4.5, 2.7, 0, 0, TAU);
+      ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.stroke();
+    }
 
     // ---- 머리 ----
     ctx.save();
@@ -839,35 +844,87 @@
      말(기병) 리그
      ============================================================ */
   function rigHorse(g, p) {
-    const ph = p.walk;
-    const run = p.moving ? 1 : 0.25;
-    const bob = Math.sin(ph * 2) * 1.4 * run;
+    const ph = p.walk, run = p.moving ? 1 : 0.22;
+    const bob = Math.sin(ph * 2) * 1.5 * run;
+    const coat = '#a06a3c', coatS = '#7a4a28', maneC = '#4a2f18';
     ctx.save();
     ctx.translate(0, bob);
-    // 다리 4개
-    const legs = [[-11, 0], [-6, PI * 0.8], [10, PI], [14, PI * 1.7]];
+    // ---- 다리 4개 ----
+    const legs = [[-10, 0, 0], [-7, PI * 0.85, 1], [9, PI, 0], [12, PI * 1.75, 1]];
     legs.forEach(function (L, i) {
-      const sw = Math.sin(ph + L[1]) * 4.2 * run;
+      const sw = Math.sin(ph + L[1]) * 5 * run;
       const lift = Math.max(0, Math.cos(ph + L[1])) * 2.6 * run;
-      limb(L[0], -20, L[0] + sw, -lift - 1, i < 2 ? 4.6 : 4.2, i < 2 ? '#8a5a34' : '#6e4526', null);
+      const dark = L[2] === 1;
+      bone(L[0], -22, L[0] + sw, -lift - 1.5, 0, 1.6, dark ? 4.4 : 5, dark ? 3.6 : 4.2, dark ? coatS : coat, dark ? coatS : coat);
+      ctx.fillStyle = '#3a2a1a';
+      ctx.beginPath(); ctx.ellipse(L[0] + sw + 1.4, -lift - 1.4, 3.4, 2, 0, 0, TAU); ctx.fill();
     });
-    // 몸통
+    // ---- 꼬리 ----
+    const tw = Math.sin(p.t * 6) * 2.6;
     shape(function () {
-      ctx.ellipse(1, -25, 15, 8.4, 0, 0, TAU);
-    }, '#a06a3c', '#7a4a28', 1.9);
-    // 목 + 머리
+      ctx.moveTo(-14, -26);
+      ctx.quadraticCurveTo(-22, -26 + tw, -24, -14 + tw * 1.4);
+      ctx.quadraticCurveTo(-19, -20, -13, -23);
+      ctx.closePath();
+    }, maneC, null, 1.5);
+    // ---- 몸통 ----
+    shape(function () { ctx.ellipse(-1, -24, 15.5, 7.4, -0.04, 0, TAU); }, coat, coatS, 1.9);
+    // ---- 목 ----
     shape(function () {
-      ctx.moveTo(10, -30); ctx.lineTo(18, -42); ctx.lineTo(23, -41); ctx.lineTo(19, -28); ctx.closePath();
-    }, '#a06a3c', '#7a4a28', 1.8);
-    shape(function () {
-      ctx.moveTo(15, -43); ctx.lineTo(27, -46); ctx.lineTo(30, -41); ctx.lineTo(20, -38); ctx.closePath();
-    }, '#a06a3c', '#7a4a28', 1.8);
-    // 갈기 / 꼬리
-    ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(16, -42); ctx.quadraticCurveTo(11, -36, 9, -32); ctx.stroke();
-    const tw = Math.sin(p.t * 6) * 2;
-    ctx.beginPath(); ctx.moveTo(-14, -28); ctx.quadraticCurveTo(-20, -26 + tw, -22, -18 + tw); ctx.stroke();
+      ctx.moveTo(8, -27);
+      ctx.quadraticCurveTo(12, -36, 16, -39);
+      ctx.lineTo(20, -36);
+      ctx.quadraticCurveTo(17, -31, 15, -25);
+      ctx.closePath();
+    }, coat, coatS, 1.8);
+    // ---- 머리 ----
+    ctx.save();
+    ctx.translate(19, -38.5);
+    ctx.rotate(-0.38);
+    shape(function () { ctx.ellipse(0, 0, 7, 4.4, 0, 0, TAU); }, coat, coatS, 1.7);
+    shape(function () { ctx.moveTo(-1, 2.4); ctx.quadraticCurveTo(5, 4.4, 8.4, 1.8); ctx.quadraticCurveTo(5, 6.4, -1, 5); ctx.closePath(); }, coatS, null, 1.4);
+    // 귀
+    shape(function () { ctx.moveTo(-4, -2.6); ctx.lineTo(-4.6, -8); ctx.lineTo(-0.6, -3.6); ctx.closePath(); }, coat, coatS, 1.3);
+    // 눈
+    ctx.fillStyle = '#1a1a1a';
+    ctx.beginPath(); ctx.arc(0.6, -1.2, 1.1, 0, TAU); ctx.fill();
+    // 갈기
+    ctx.strokeStyle = maneC; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-4, -4); ctx.quadraticCurveTo(-7, 0, -8.5, 4); ctx.stroke();
     ctx.restore();
+    // 갈기(목)
+    ctx.fillStyle = maneC;
+    ctx.beginPath();
+    ctx.moveTo(15, -38);
+    ctx.quadraticCurveTo(10, -36, 8, -30);
+    ctx.quadraticCurveTo(9.5, -34, 13.5, -37);
+    ctx.closePath(); ctx.fill();
+    // 안장
+    shape(function () { rr(-7, -31, 13, 5.5, 2.4); }, '#6b3f22', '#4a2a14', 1.4);
+    ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-6, -26); ctx.lineTo(-4, -21); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 기병: 말 다리 질주 + 말 위의 기수(랜스 돌진) */
+  function rigUnit(g, p) {
+    if (g && g.horse) {
+      const bob = Math.sin(p.walk * 2) * (p.moving ? 1.4 : 0.35);
+      ctx.save();
+      ctx.scale(1.25, 1.25);
+      rigHorse(g, { t: p.t, walk: p.walk, moving: p.moving, ph: 0 });
+      ctx.restore();
+      ctx.save();
+      ctx.translate(1, -20 + bob * 0.4);
+      ctx.scale(0.6, 0.6);
+      const rider = g._rider || (g._rider = Object.assign({}, g, { horse: false, cape: null }));
+      rigHumanoid(rider, {
+        t: p.t, walk: p.walk, moving: p.moving, atk: p.atk, kind: p.kind, ph: 0, noLegs: true
+      });
+      ctx.restore();
+      return;
+    }
+    rigHumanoid(g, p);
   }
 
   /* ============================================================
@@ -1985,7 +2042,7 @@
       g2.scale(MC.s, MC.s);
       const prev = ctx; ctx = g2;
       setFlash(0);
-      if (wolf) rigWolf(g, opts); else rigHumanoid(g, opts);
+      if (wolf) rigWolf(g, opts); else rigUnit(g, opts);
       ctx = prev;
       return c;
     };
@@ -2376,7 +2433,7 @@
 
   /* 검증용 훅 — 캐릭터 시트 렌더(Pose Sheet)에서 사용 */
   Battle._rig = {
-    human: rigHumanoid, wolf: rigWolf, gear: GEAR,
+    human: rigHumanoid, unit: rigUnit, wolf: rigWolf, gear: GEAR,
     setCtx: function (c) { ctx = c; },
     setFlash: setFlash
   };
