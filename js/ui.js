@@ -160,10 +160,11 @@
   UI.renderTavern = function () {
     const st = GS.state;
     // 코어
+    const shortRole = { goma: '근접 딜러', auden: '탱커', sophie: '궁수' };
     $('#coreStrip').innerHTML = GS.CORE.map(function (c) {
       const u = st.units[c.id];
       return '<div class="core-mini"><img src="' + c.portrait + '" alt="' + esc(c.name) + '" onerror="this.style.visibility=\'hidden\'">' +
-        '<b>' + esc(c.name) + '</b><small>Lv.' + u.lvl + ' · ' + esc(c.role.split(' ')[0]) + '</small></div>';
+        '<b>' + esc(c.name) + '</b><small>Lv.' + u.lvl + ' · ' + shortRole[c.id] + '</small></div>';
     }).join('');
 
     // 고용
