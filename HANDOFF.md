@@ -3,7 +3,7 @@
 > 기준 **v2 · 2026-12-01 · 라이브 `?v=2`**
 > 저장소 `https://github.com/hojin8811-dev/little-mercenary-survival` · 브랜치 `main` = GitHub Pages 루트
 > 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=2`
-> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`(v1) · `preview/v2/`(v2).
+> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`(v1) · `preview/v2/`(v2) · `preview/v2/live/`(라이브).
 
 ---
 
@@ -11,10 +11,18 @@
 
 - **버전 v2** — 1막 프로토타입 위에 **전장 풀 모션(파츠 애니메이션) + 대군 난타전** 대개조.
 - **index.html 로드**: `css/style.css?v=2`, `js/data.js?v=2`, `js/game.js?v=2`, `js/ui.js?v=2`, `js/battle.js?v=2`, `js/main.js?v=2`
-- **세이브 키**: `little-mercenary-survival-save` (버전 `v:1`). 없거나 깨지면 새 게임 상태로 복구.
+- **세이브 키**: `little-mercenary-survival-save` (버전 `v:1`). 없거나 깨지면 새 게임 상태로 복구. 저장 구조는 v2에서 변경 없음(v1 세이브 그대로 이어짐).
 - **오류 수집**: `window.__ERRS` — Playwright 검증에서 콘솔 에러 0, pageerror 0, 4xx 0 확인.
 - **검증 환경**: Playwright Chromium, `390×844`, DPR 2, 모바일 터치. (실행 시 `LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu` 필요)
-- **라이브 검증(2026-11-30 00:45 KST)**: GitHub Pages `built`(`main` / root). 라이브 URL에서 콘솔/pageerror/4xx 0, 전 화면 가로 넘침 0, 이미지 23장 정상 로드, 새 게임→4컷→거점→주점 6부대 고용→스테이지1 승리(5.6초)→대장간 제작→새로고침 세이브 복원(골드 422·클리어 1·장비 1 유지) 확인. 라이브 캡처 `preview/v1/live/`.
+- **v1 라이브 검증(2026-11-30 00:45 KST)**: GitHub Pages `built`(`main` / root). 콘솔/pageerror/4xx 0, 전 화면 가로 넘침 0, 이미지 23장 정상 로드, 새 게임→4컷→거점→주점 6부대 고용→스테이지1 승리(5.6초)→대장간 제작→새로고침 세이브 복원 확인. 라이브 캡처 `preview/v1/live/`.
+- **v2 라이브 검증**: 아래 「1-2. 라이브(v2) 검증 결과」 참고. 캡처 `preview/v2/live/`.
+- **v2 검증(2026-12-01 01:5x KST, 로컬 서버 + Playwright 390×844 DPR2)**:
+  - 10부대 편성 시 아군 부대장 10 + **병사 100명**, 적 웨이브는 고블린 6~7·늑대 4마리 무리 단위(24~42마리).
+  - FPS: 스테이지1 60fps / 스테이지20(적 10부대·보스 웨이브) 55~59fps (Chromium headless, DPR2).
+  - 콘솔 에러 0 · pageerror 0 · 4xx 0 · 전 화면 가로 넘침 0.
+  - 새 게임→4컷→거점→주점 고용→편성→스테이지1 출전→승리(보상·레벨업)→마을 복귀→새로고침 세이브 복원(골드·클리어·부대 유지) 확인.
+  - 전장 4테마(초원/황혼 요새/숲/황금) 렌더 확인, 보스(고블린 두목·늑대 왕) 등장·보스바 확인.
+  - 연속 프레임(0.13초 간격) 캡처로 영웅 팔·무기·다리 자세 변화 확인 → `preview/v2/18~20_motion_*.png`.
 - **확인한 플레이 흐름**: 타이틀 → 4컷 → 거점 → 주점 고용·10부대 편성 → 스테이지1 전투 승리 → 영주성 보상 → 용병소 A급 승급 → 대장간 제작·강화·장착 → 새로고침 세이브 복원. 추가로 스테이지10 보스 승리(10부대, 107초), 스테이지12 패배 화면까지 확인.
 
 ## 1-1. 최근 변경 내역

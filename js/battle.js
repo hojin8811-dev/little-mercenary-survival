@@ -18,6 +18,58 @@
   const dist = function (a, b) { const dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); };
   const esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
   const INK = '#191b2c';
+  /* 부대장·몬스터도 같은 16프레임 캐시로 그린다 (해상도만 크게) */
+  const UNIT_FRAMES = {};
+  function unitFrames(key, isWolf, scalePx) {
+    const ck = 'U|' + key + '|' + (isWolf ? 'w' : 'h');
+    if (UNIT_FRAMES[ck]) return UNIT_FRAMES[ck];
+    const g = isWolf ? (GEAR[key] || GEAR.wolf) : (GEAR[key] || GEAR.infantry);
+    const S = scalePx * 1.4;
+    const W2 = Math.ceil(118 * S), H2 = Math.ceil(92 * S);
+    const ox = 54 * S, oy = 78 * S;
+    const list = [];
+    const render = function (opts) {
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(W2 * DPR); c.height = Math.ceil(H2 * DPR);
+      const g2 = c.getContext('2d');
+      g2.setTransform(DPR, 0, 0, DPR, 0, 0);
+      g2.translate(ox, oy); g2.scale(S, S);
+      const prev = ctx; ctx = g2; setFlash(0);
+      if (isWolf) rigWolf(g, opts); else rigHumanoid(g, opts);
+      ctx = prev;
+      return c;
+    };
+    const kind = isWolf ? 'bite' : (g.weapon || 'sword');
+    for (let i = 0; i < MC.walk; i++) list.push(render({ t: i * 0.31, walk: i / MC.walk * TAU, moving: true, atk: null, kind: kind, ph: 0 }));
+    for (let i = 0; i < MC.atk; i++) list.push(render({ t: 0.7, walk: 0, moving: false, atk: (i + 1) / (MC.atk + 1), kind: kind, ph: 0 }));
+    list.push(render({ t: 0, walk: 0, moving: false, atk: null, kind: kind, ph: 0 }));
+    list.push(render({ t: 1.7, walk: 0, moving: false, atk: null, kind: kind, ph: 0 }));
+    list.meta = { w: W2, h: H2, ox: ox, oy: oy, S: S };
+    UNIT_FRAMES[ck] = list;
+    return list;
+  }
+
+  function drawUnitSprite(key, isWolf, scalePx, flip, pose, x, y, ds, flash) {
+    const fr = unitFrames(key, isWolf, scalePx);
+    let idx;
+    if (pose.atk != null) idx = MC.walk + Math.min(MC.atk - 1, Math.floor(pose.atk * MC.atk));
+    else if (pose.moving) idx = Math.floor((((pose.walk % TAU) + TAU) % TAU) / TAU * MC.walk) % MC.walk;
+    else idx = MC.walk + MC.atk + (Math.floor(pose.t * 1.4) % 2);
+    const m = fr.meta, k = ds;
+    ctx.save();
+    if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); x = 0; }
+    ctx.drawImage(fr[idx], x - m.ox * k, y - m.oy * k, m.w * k, m.h * k);
+    if (flash > 0.05) {
+      ctx.globalAlpha = Math.min(0.75, flash);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(x + 2, y - m.h * k * 0.42, m.w * k * 0.22, m.h * k * 0.30, 0, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
   let FLASH = 0;
   function setFlash(v) { FLASH = v; }
 
@@ -1229,7 +1281,7 @@
         const miniCls = s.core ? ({ goma: 'infantry', auden: 'shield', sophie: 'crossbow' })[it.unit.base] || 'infantry' : it.cls;
         B.allies.push({
           side: 'ally', uid: it.unit.uid, unit: it.unit, stats: s, core: !!s.core,
-          name: s.name, cls: it.cls, icon: s.icon, gear: gear,
+          name: s.name, cls: it.cls, icon: s.icon, gear: gear, gearKey: gkey,
           portrait: s.portrait || s.img || null,
           hp: hp, maxHp: hp, shield: Math.round(hp * B.shieldPct),
           x: x, y: y, homeX: x, homeY: y,
@@ -1444,14 +1496,14 @@
     t.knock = (t.knock || 0) + (crit ? 3.4 : 1.5);
     B.lastHit = B.time;
     if (t.side === 'enemy') B.lastEnemyDamage = B.time;
-    if (B.nums.length < 26 || crit) {
+    if (B.nums.length < 16 || crit) {
       B.nums.push({
         x: t.x + rnd(-8, 8), y: t.y - 46, text: (crit ? '★' : '') + dmg, t: 0,
         life: crit ? 0.95 : 0.75, color: color || (t.side === 'enemy' ? '#fff3b0' : '#ff9d9d'),
         vy: -44, size: crit ? 16.5 : 11.5, crit: !!crit
       });
     }
-    for (let i = 0; i < (crit ? 7 : 3); i++) spark(t.x + rnd(-9, 9), t.y - 24 + rnd(-12, 12), crit ? '#fff8c0' : '#ffffff');
+    if (B.fx.length < 90) for (let i = 0; i < (crit ? 6 : 2); i++) spark(t.x + rnd(-9, 9), t.y - 24 + rnd(-12, 12), crit ? '#fff8c0' : '#ffffff');
     if (crit) B.shake = Math.max(B.shake, 6);
     if (t.hp <= 0) {
       t.hp = 0; t.alive = false; t.death = 0;
@@ -1533,6 +1585,7 @@
     B.enemies.forEach(function (e) { if (e.alive) enemyTick(e, dt); });
     separate(B.allies, 34, 33);
     separate(B.enemies, 30, 28);
+    pushSides();
     tickAnims(dt);
     // 탄환
     for (let i = B.shots.length - 1; i >= 0; i--) {
@@ -1666,6 +1719,20 @@
           const sgn = dx >= 0 ? 1 : -1;
           a.x -= sgn * push * 0.5; b.x += sgn * push * 0.5;
         }
+      }
+    }
+  }
+
+  /* 아군과 적 대열이 한 덩어리로 겹치지 않게 좌우로 살짝 밀어낸다 */
+  function pushSides() {
+    for (let i = 0; i < B.allies.length; i++) {
+      const a = B.allies[i]; if (!a.alive) continue;
+      for (let j = 0; j < B.enemies.length; j++) {
+        const e = B.enemies[j]; if (!e.alive) continue;
+        const dx = e.x - a.x;
+        if (dx > 20 || dx < -60) continue;
+        if (Math.abs(e.y - a.y) > 26) continue;
+        a.x -= 0.7; e.x += 0.7;
       }
     }
   }
@@ -1959,17 +2026,11 @@
         drawMiniSprite(a.miniCls, false, it.m, a, t, it.x, it.y, 22.5 * it.m.sc * ds, false);
         return;
       }
-      ctx.save();
-      ctx.translate(a.x, a.y);
-      ctx.scale(ds, ds);
-      setFlash(a.flash);
       const pose = {
         t: t + (a.unit ? 0.7 : 0), walk: a.walk, moving: a.moving,
-        atk: a.swingT > 0 ? a.swing : null, kind: a.swingKind, ph: 0, flash: a.flash
+        atk: a.swingT > 0 ? a.swing : null, kind: a.swingKind, ph: 0
       };
-      rigHumanoid(g, pose);
-      setFlash(0);
-      ctx.restore();
+      drawUnitSprite(a.gearKey, false, g.h / 60, false, pose, a.x, a.y, ds, a.flash);
       // 발밑 링
       ctx.strokeStyle = a.core ? 'rgba(255,214,110,.85)' : 'rgba(130,190,255,.45)';
       ctx.lineWidth = a.core ? 1.9 : 1.1;
@@ -1977,7 +2038,7 @@
     });
     // 초상 배지 + 체력바
     const br = a.core ? 9.4 : 6.2;
-    const topY = a.y - (g.h + 16) * ds;
+    const topY = a.y - (g.h * 1.12 + 12 + br * 2) * ds;
     a.badgeX = a.x; a.badgeY = topY;
     drawBadge(a.portrait, a.badgeX, a.badgeY, br, a.core);
     hpBar(a, a.badgeY + br + 2.4, a.core ? 30 : 21);
@@ -2015,23 +2076,16 @@
         drawMiniSprite(e.type, e.wolf, it.m, e, t, it.x, it.y, (e.wolf ? 27 : 22) * it.m.sc * ds, true);
         return;
       }
-      ctx.save();
-      ctx.translate(e.x, e.y);
-      ctx.scale(-ds * sizeK, ds * sizeK);
-      setFlash(e.flash);
       const pose = {
         t: t + 0.4, walk: e.walk, moving: e.moving,
         atk: e.swingT > 0 ? e.swing : null, kind: e.wolf ? 'bite' : (e.gear.weapon || 'club'), ph: 0.6
       };
-      if (e.wolf) rigWolf(g, pose);
-      else rigHumanoid(g, pose);
-      setFlash(0);
-      ctx.restore();
+      drawUnitSprite(e.type, e.wolf, e.wolf ? sizeK : (g.h / 60) * sizeK, true, pose, e.x, e.y, ds, e.flash);
       ctx.strokeStyle = e.boss ? 'rgba(255,120,110,.85)' : 'rgba(255,120,110,.28)';
       ctx.lineWidth = e.boss ? 2 : 1;
       ctx.beginPath(); ctx.ellipse(e.x, e.y + 1, (e.boss ? 28 : 14) * ds, (e.boss ? 6 : 4.2) * ds, 0, 0, TAU); ctx.stroke();
     });
-    const topY = e.y - (g.h * sizeK + 13) * ds;
+    const topY = e.y - (g.h * sizeK * 1.12 + 10 + (e.boss ? 26 : 14)) * ds;
     e.badgeX = e.x; e.badgeY = topY;
     if (e.boss) drawBadge(e.img, e.x, topY, 13, true);
     hpBar(e, topY + (e.boss ? 15 : 3), e.boss ? 50 : 24);
@@ -2091,8 +2145,7 @@
     ctx.globalAlpha = 0.6 * (1 - p);
     ctx.translate(a.x, a.y);
     ctx.rotate(p * 1.2);
-    ctx.scale(0.9, 0.9);
-    rigHumanoid(a.gear, { t: 0, walk: 0, moving: false, atk: null, kind: 'sword', ph: 0 });
+    drawUnitSprite(a.gearKey, false, a.gear.h / 60, false, { t: 0, walk: 0, moving: false, atk: null, kind: 'sword', ph: 0 }, 0, 0, 0.9);
     ctx.restore();
   }
 
