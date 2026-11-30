@@ -14,6 +14,7 @@
 - **세이브 키**: `little-mercenary-survival-save` (버전 `v:1`). 없거나 깨지면 새 게임 상태로 복구.
 - **오류 수집**: `window.__ERRS` — Playwright 검증에서 콘솔 에러 0, pageerror 0, 4xx 0 확인.
 - **검증 환경**: Playwright Chromium, `390×844`, DPR 2, 모바일 터치. (실행 시 `LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu` 필요)
+- **라이브 검증(2026-11-30 00:45 KST)**: GitHub Pages `built`(`main` / root). 라이브 URL에서 콘솔/pageerror/4xx 0, 전 화면 가로 넘침 0, 이미지 23장 정상 로드, 새 게임→4컷→거점→주점 6부대 고용→스테이지1 승리(5.6초)→대장간 제작→새로고침 세이브 복원(골드 422·클리어 1·장비 1 유지) 확인. 라이브 캡처 `preview/v1/live/`.
 - **확인한 플레이 흐름**: 타이틀 → 4컷 → 거점 → 주점 고용·10부대 편성 → 스테이지1 전투 승리 → 영주성 보상 → 용병소 A급 승급 → 대장간 제작·강화·장착 → 새로고침 세이브 복원. 추가로 스테이지10 보스 승리(10부대, 107초), 스테이지12 패배 화면까지 확인.
 
 ## 1-1. 최근 변경 내역
