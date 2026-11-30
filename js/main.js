@@ -1,0 +1,379 @@
+/* ============================================================
+   《꼬마용병생존기》 v1 — 부팅 · 내비게이션 · 입력
+   ============================================================ */
+(function (global) {
+  'use strict';
+  const GS = global.GS;
+  const UI = GS.UI;
+  const Battle = GS.Battle;
+
+  window.__ERRS = [];
+  window.addEventListener('error', function (e) { window.__ERRS.push(String(e.message || e.error)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__ERRS.push('promise: ' + String(e.reason)); });
+
+  const $ = function (s) { return document.querySelector(s); };
+  const $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  /* ---------------- 프롤로그 ---------------- */
+  const intro = { i: 0 };
+  function showCut(i) {
+    const c = GS.INTRO[i];
+    intro.i = i;
+    const img = $('#comicImg');
+    img.classList.remove('on');
+    setTimeout(function () {
+      img.src = c.img;
+      img.alt = c.label;
+      img.classList.add('on');
+    }, 60);
+    $('#introLabel').textContent = c.label;
+    $('#introCount').textContent = (i + 1) + ' / ' + GS.INTRO.length;
+    $('#comicNarr').textContent = c.narr;
+    $('#comicBubble').innerHTML = '<span class="who">' + UI.esc(c.who) + '</span><br>' + UI.esc(c.bubble);
+    $('#introDots').innerHTML = GS.INTRO.map(function (_, k) {
+      return '<i class="' + (k === i ? 'on' : '') + '"></i>';
+    }).join('');
+    $('#btnNextCut').textContent = i === GS.INTRO.length - 1 ? '모험 시작 ▶' : '다음 컷 ▶';
+  }
+
+  function startIntro() {
+    intro.i = 0;
+    UI.show('scr-intro', { noStack: true });
+    // 프리로드
+    GS.INTRO.forEach(function (c) { const im = new Image(); im.src = c.img; });
+    showCut(0);
+  }
+
+  function finishIntro() {
+    GS.state.introSeen = true;
+    GS.save();
+    UI.show('scr-town', { noStack: true });
+    UI.toast('아이젠 변경백령에 도착했습니다!');
+  }
+
+  /* ---------------- 타이틀 ---------------- */
+  function bootTitle() {
+    const has = GS.hasSave();
+    $('#btnContinue').hidden = !has;
+    document.title = '꼬마용병생존기 — 이세계 말년병장 용병단';
+  }
+
+  function startNewGame() {
+    GS.startNew();
+    startIntro();
+  }
+
+  function continueGame() {
+    const st = GS.load();
+    if (!st) { startNewGame(); return; }
+    GS.state = st;
+    if (!st.introSeen) startIntro();
+    else UI.show('scr-town', { noStack: true });
+  }
+
+  /* ---------------- 준비 ---------------- */
+  function prepStage(no, isBounty) {
+    UI.prep = { tent: (GS.state.items.tent || 0) > 0, scroll: 'none', isBounty: !!isBounty };
+    UI.stagePrep(no, !!isBounty);
+  }
+
+  function startBattle() {
+    const p = UI.prep || { tent: false, scroll: 'none' };
+    const stageNo = Number(UI.stagePrepNo || 1);
+    UI.closeOverlay();
+    Battle.start({
+      stageNo: stageNo,
+      isBounty: !!p.isBounty,
+      tent: !!p.tent,
+      scroll: p.scroll || 'none'
+    });
+  }
+
+  function leaveBattle() {
+    Battle.stop();
+    UI.closeOverlay();
+    UI.show('scr-town', { noStack: true });
+  }
+
+  /* ---------------- 이벤트 ---------------- */
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    const act = el.getAttribute('data-act');
+    const a = el.getAttribute('data-a');
+    const b = el.getAttribute('data-b');
+    const st = GS.state;
+
+    switch (act) {
+      case 'fac': {
+        const fac = el.getAttribute('data-fac');
+        UI.show('scr-' + fac);
+        break;
+      }
+      case 'back':
+        if (UI.current() === 'scr-battle') return;
+        UI.back();
+        break;
+      case 'claim': {
+        const req = GS.REQUESTS.find(function (r) { return r.id === a; });
+        const r = GS.claimRequest(req);
+        if (r.ok) { UI.toast('보상을 받았습니다!'); UI.refresh(); }
+        else UI.toast(r.msg);
+        break;
+      }
+      case 'rank-up': {
+        const r = GS.rankUp();
+        if (r.ok) {
+          UI.overlay('<div class="result-hero win"><div class="rh-emoji">🎖️</div><h3>' + r.rank.key + '급 승급!</h3>' +
+            '<p class="muted small">' + UI.esc(r.rank.name) + '</p></div>' +
+            '<p class="small muted" style="text-align:center;line-height:1.6">이제 전리품 획득량이 ' + Math.round(r.rank.mult * 100) + '%가 됩니다.<br>더 좋은 신병이 주점에 찾아옵니다.</p>' +
+            '<div class="ov-actions"><button class="btn btn-primary" data-act="ov-close">좋아!</button></div>');
+          UI.refresh();
+        } else UI.toast(r.msg);
+        break;
+      }
+      case 'bounty': {
+        const bd = GS.bountyToday();
+        prepStage(bd.def.stageNo, true);
+        UI.prep.isBounty = true;
+        break;
+      }
+      case 'hire': {
+        const cands = GS.hireCandidates();
+        const c = cands[Number(a)];
+        const r = GS.hire(c);
+        if (r.ok) {
+          UI.toast(r.placed >= 0 ? c.nick + ' 고용! ' + (r.placed + 1) + '부대 배치' : c.nick + ' 고용! 대기 명단에 추가');
+          UI.refresh();
+        } else UI.toast(r.msg);
+        break;
+      }
+      case 'reroll': {
+        const r = GS.reroll();
+        if (r.ok) { UI.toast('신병 명단을 갱신했습니다.'); UI.refresh(); }
+        else UI.toast(r.msg);
+        break;
+      }
+      case 'slot':
+        UI.openSlotPicker(Number(a));
+        break;
+      case 'assign': {
+        const slot = Number(a);
+        GS.assign(slot, b);
+        UI.closeOverlay();
+        UI.refresh();
+        UI.toast((slot + 1) + '부대에 배치했습니다.');
+        break;
+      }
+      case 'unassign':
+        GS.unassign(Number(a));
+        UI.closeOverlay(); UI.refresh();
+        break;
+      case 'train': {
+        const u = st.units[a];
+        const r = GS.train(u);
+        if (r.ok) { UI.toast('훈련 완료! Lv.' + u.lvl); UI.refresh(); }
+        else UI.toast(r.msg);
+        break;
+      }
+      case 'release': {
+        const u = st.units[a];
+        UI.overlay('<div class="ov-title">용병 해고</div><p class="ov-sub">' + UI.esc(GS.unitName(u)) + '을(를) 정말 해고할까요?<br>장착한 장비는 해제됩니다.</p>' +
+          '<div class="ov-actions"><button class="btn btn-ghost" data-act="ov-close">취소</button>' +
+          '<button class="btn danger" data-act="release-yes" data-a="' + a + '">해고</button></div>');
+        break;
+      }
+      case 'release-yes':
+        GS.release(a); UI.closeOverlay(); UI.refresh(); UI.toast('해고했습니다.');
+        break;
+      case 'craft': {
+        const r = GS.craft(a);
+        if (r.ok) { UI.toast(GS.ITEMS[a].name + ' 제작 완료!'); UI.refresh(); }
+        else UI.toast(r.msg);
+        break;
+      }
+      case 'enhance': {
+        const r = GS.enhance(a);
+        if (r.ok) { UI.toast('강화 성공! +' + r.gear.lvl); UI.refresh(); }
+        else UI.toast(r.msg);
+        break;
+      }
+      case 'sell': {
+        const g = st.gear.find(function (x) { return x.uid === a; });
+        if (!g) return;
+        UI.overlay('<div class="ov-title">장비 판매</div><p class="ov-sub">' + UI.esc(GS.ITEMS[g.defId].name) + ' +' + g.lvl + '을(를) ' + GS.fmt(GS.sellPrice(g)) + '골드에 팔까요?</p>' +
+          '<div class="ov-actions"><button class="btn btn-ghost" data-act="ov-close">취소</button>' +
+          '<button class="btn btn-primary" data-act="sell-yes" data-a="' + a + '">판매</button></div>');
+        break;
+      }
+      case 'sell-yes': {
+        const r = GS.sellGear(a);
+        if (r.ok) { UI.closeOverlay(); UI.refresh(); UI.toast('판매했습니다.'); }
+        else UI.toast(r.msg || '판매할 수 없습니다.');
+        break;
+      }
+      case 'gearpick':
+        UI.openGearPicker(a, b);
+        break;
+      case 'equip':
+        GS.equip(a, b); UI.closeOverlay(); UI.refresh(); UI.toast('장착했습니다.');
+        break;
+      case 'buy': {
+        const r = GS.buy(a, 1);
+        if (r.ok) { UI.toast(GS.SHOP.find(function (x) { return x.id === a; }).name + ' 구매!'); UI.refresh(); }
+        else UI.toast(r.msg);
+        break;
+      }
+      case 'stage': {
+        const no = Number(a);
+        if (!GS.stageUnlocked(no)) { UI.toast('이전 스테이지를 먼저 클리어하세요.'); return; }
+        prepStage(no, false);
+        break;
+      }
+      case 'prep-tent': {
+        if ((GS.state.items.tent || 0) <= 0) { UI.toast('야영 장비가 없습니다. 상점에서 사세요.'); return; }
+        UI.prep.tent = !UI.prep.tent;
+        UI.markPrep();
+        break;
+      }
+      case 'prep-scroll': {
+        if (a !== 'none' && (GS.state.items[a] || 0) <= 0) { UI.toast('전술서가 없습니다.'); return; }
+        UI.prep.scroll = a;
+        UI.markPrep();
+        break;
+      }
+      case 'prep-start': {
+        UI.stagePrepNo = Number(a);
+        startBattle();
+        break;
+      }
+      case 'ov-close':
+        UI.closeOverlay();
+        if (UI.current() === 'scr-battle') { Battle.stop(); UI.show('scr-town', { noStack: true }); }
+        break;
+      case 'nextstage': {
+        const no = Number(a);
+        Battle.stop();
+        UI.closeOverlay();
+        setRegion(no <= 10 ? 0 : 1);
+        UI.show('scr-stages', { noStack: true });
+        prepStage(no, false);
+        break;
+      }
+      case 'retry': {
+        const no = Number(a);
+        Battle.stop();
+        UI.closeOverlay();
+        prepStage(no, false);
+        break;
+      }
+      case 'flee-yes':
+        leaveBattle();
+        break;
+      case 'flee-no':
+        UI.closeOverlay();
+        Battle.pause(false);
+        break;
+      case 'pause-resume':
+        UI.closeOverlay();
+        Battle.pause(false);
+        break;
+      case 'pause-flee':
+        leaveBattle();
+        break;
+      case 'title-help':
+        UI.help();
+        break;
+      case 'confirm-new':
+        UI.closeOverlay();
+        startNewGame();
+        break;
+      case 'confirm-cancel':
+        UI.closeOverlay();
+        break;
+      default:
+        break;
+    }
+  });
+
+  /* 탭 */
+  document.addEventListener('click', function (e) {
+    const tab = e.target.closest('.tab');
+    if (tab) {
+      const host = tab.closest('.screen');
+      host.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('active', t === tab); });
+      host.querySelectorAll('.tabpane').forEach(function (p) {
+        p.classList.toggle('active', p.id === 'pane-' + tab.getAttribute('data-tab'));
+      });
+      return;
+    }
+    const rt = e.target.closest('.rtab');
+    if (rt) {
+      UI.setRegion(Number(rt.getAttribute('data-region')));
+    }
+  });
+
+  /* 타이틀/프롤로그 정적 버튼 */
+  $('#btnNew').addEventListener('click', function () {
+    if (GS.hasSave()) {
+      UI.overlay('<div class="ov-title">새로 시작</div><p class="ov-sub">기존 저장 기록이 있습니다. 새로 시작하면 지금까지의 용병단 기록이 사라집니다.</p>' +
+        '<div class="ov-actions"><button class="btn btn-ghost" data-act="confirm-cancel">취소</button>' +
+        '<button class="btn btn-primary" data-act="confirm-new">새로 시작</button></div>');
+    } else startNewGame();
+  });
+  $('#btnContinue').addEventListener('click', continueGame);
+  $('#btnTitleHelp').addEventListener('click', function () { UI.help(); });
+  $('#btnNextCut').addEventListener('click', function () {
+    if (intro.i < GS.INTRO.length - 1) showCut(intro.i + 1);
+    else finishIntro();
+  });
+  $('#btnSkipIntro').addEventListener('click', finishIntro);
+  $('#btnAdventure').addEventListener('click', function () {
+    setRegion(GS.maxCleared() >= 10 ? 1 : 0);
+    UI.show('scr-stages', { noStack: true });
+  });
+
+  /* 전투 조작 */
+  $('#sk1').addEventListener('click', function () { Battle.skill(1); });
+  $('#sk2').addEventListener('click', function () { Battle.skill(2); });
+  $('#sk3').addEventListener('click', function () { Battle.skill(3); });
+  $('#btnPotion').addEventListener('click', function () { Battle.potion(); });
+  $('#btnAuto').addEventListener('click', function () { Battle.autoToggle(); });
+  $('#btnSpeed').addEventListener('click', function () { Battle.speedToggle(); });
+  $('#btnPause').addEventListener('click', function () {
+    const B = Battle.state();
+    if (!B) return;
+    if (B.paused) { Battle.pause(false); UI.closeOverlay(); }
+    else {
+      Battle.pause(true);
+      UI.overlay('<div class="ov-title">⏸ 일시정지</div><p class="ov-sub">전투를 잠시 멈췄습니다.</p>' +
+        '<div class="ov-actions"><button class="btn btn-primary" data-act="pause-resume">계속</button>' +
+        '<button class="btn btn-ghost" data-act="pause-flee">후퇴</button></div>');
+    }
+  });
+  $('#btnFlee').addEventListener('click', function () {
+    const B = Battle.state();
+    if (!B || B.over) return;
+    Battle.pause(true);
+    UI.overlay('<div class="ov-title">전투에서 후퇴</div><p class="ov-sub">지금 후퇴하면 보상을 받을 수 없습니다.<br>마을로 돌아갈까요?</p>' +
+      '<div class="ov-actions"><button class="btn btn-primary" data-act="flee-no">계속 싸운다</button>' +
+      '<button class="btn btn-ghost" data-act="flee-yes">후퇴</button></div>');
+  });
+
+  /* 배경 탭으로 오버레이 닫기 */
+  $('#overlay').addEventListener('click', function (e) {
+    if (e.target.id === 'overlay') UI.closeOverlay();
+  });
+
+  function setRegion(r) { UI.setRegion(r); }
+
+  /* ---------------- 부팅 ---------------- */
+  bootTitle();
+  const st = GS.load();
+  if (st) GS.state = st; else GS.state = GS.newState();
+  showCut(0);
+  UI.show('scr-title', { noStack: true });
+
+  global.GS.__booted = true;
+
+})(window);
