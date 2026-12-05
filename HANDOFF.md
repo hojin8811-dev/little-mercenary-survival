@@ -48,7 +48,7 @@
 - 자원 14종 200: `manifest`(`application/manifest+json`) · `sw.js` · `style.css?v=6` · JS 6종 · 아이콘 192/512/apple-touch · `title.jpg` · `preview/v6/v6_battle_wide.png`.
 - manifest `orientation landscape` · `start_url ./?v=6` · v6 스크린샷 2장. SW 스코프 `…/little-mercenary-survival/`, `active true`, `controller true`.
 - FPS 58(결과 화면 기준), 전투 중 58~61.
-- 라이브 캡처 `preview/v6/live/`: `live_title.png`, `live_town.png`, `live_prep.png`, `live_battle.png`, `live_cutin.png`, `live_boss.png`, `live_result.png` + `live_result.json`.
+- 라이브 캡처 `preview/v6/live/`: `live_title.png`, `live_town.png`, `live_prep.png`, `live_battle.png`, `live_cutin.png`, `live_boss.png`, `live_result.png`, **`live_rotate_gate.png`(세로 390×844 회전 안내)** + `live_result.json`.
 
 ## 2. 최근 변경 내역
 
