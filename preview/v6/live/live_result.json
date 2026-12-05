@@ -1,0 +1,99 @@
+{
+ "errors": [],
+ "bad": [],
+ "boot": {
+  "booted": true,
+  "w": 844,
+  "h": 390,
+  "dpr": 2,
+  "sw": 844,
+  "gate": "none",
+  "sound": true
+ },
+ "scripts": [
+  "https://hojin8811-dev.github.io/little-mercenary-survival/js/data.js?v=6",
+  "https://hojin8811-dev.github.io/little-mercenary-survival/js/game.js?v=6",
+  "https://hojin8811-dev.github.io/little-mercenary-survival/js/sound.js?v=6",
+  "https://hojin8811-dev.github.io/little-mercenary-survival/js/ui.js?v=6",
+  "https://hojin8811-dev.github.io/little-mercenary-survival/js/battle.js?v=6",
+  "https://hojin8811-dev.github.io/little-mercenary-survival/js/main.js?v=6"
+ ],
+ "town": {
+  "screen": "scr-town",
+  "sw": 844,
+  "sh": 390
+ },
+ "prep": {
+  "sh": 368,
+  "ch": 368,
+  "actionsVisible": true
+ },
+ "battle": {
+  "screen": "scr-battle",
+  "canvas": {
+   "w": 844,
+   "h": 358
+  },
+  "allies": 3,
+  "enemies": 3,
+  "theme": "meadow",
+  "puddles": 4
+ },
+ "rally": {
+  "t": 6.2,
+  "cd": 14.2
+ },
+ "volley": 31,
+ "cutin": {
+  "hidden": false,
+  "img": 1000
+ },
+ "boss": {
+  "bar": true,
+  "name": "고블린 두목"
+ },
+ "result": {
+  "ov": true,
+  "txt": "🏆\n승리!\n\n스테이지 1 · 고블린 부락 입구\n\n+308\n💰 골드\n+55\n⭐ 경험치\n🦴 14 🐾 0\n",
+  "actionsVisible": true
+ },
+ "fps": 58,
+ "back1": {
+  "toast": true,
+  "txt": "한 번 더 누르면 종료됩니다"
+ },
+ "back2": {
+  "ov": true,
+  "title": "👋 용병단을 떠날까요?"
+ },
+ "assets": {
+  "manifest.webmanifest": "200 application/manifest+json; charset=utf-8",
+  "sw.js": "200 application/javascript; charset=utf-8",
+  "css/style.css?v=6": "200 text/css; charset=utf-8",
+  "js/data.js?v=6": "200 application/javascript; charset=utf-8",
+  "js/game.js?v=6": "200 application/javascript; charset=utf-8",
+  "js/sound.js?v=6": "200 application/javascript; charset=utf-8",
+  "js/ui.js?v=6": "200 application/javascript; charset=utf-8",
+  "js/battle.js?v=6": "200 application/javascript; charset=utf-8",
+  "js/main.js?v=6": "200 application/javascript; charset=utf-8",
+  "assets/icons/icon-192.png": "200 image/png",
+  "assets/icons/icon-512.png": "200 image/png",
+  "assets/icons/apple-touch-icon.png": "200 image/png",
+  "assets/title.jpg": "200 image/jpeg",
+  "preview/v6/v6_battle_wide.png": "200 image/png"
+ },
+ "manifest": {
+  "orientation": "landscape",
+  "start": "./?v=6",
+  "shots": [
+   "preview/v6/v6_battle_wide.png",
+   "preview/v6/v6_combat_fx.png"
+  ]
+ },
+ "sw": {
+  "scope": "https://hojin8811-dev.github.io/little-mercenary-survival/",
+  "active": true,
+  "ctrl": true
+ },
+ "errdbg": []
+}

@@ -3,7 +3,7 @@
 > 기준 **v6 · 2026-12-05 · 라이브 `?v=6`**
 > 저장소 `https://github.com/hojin8811-dev/little-mercenary-survival` · 브랜치 `main` = GitHub Pages 루트
 > 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=6`
-> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`~`preview/v5/`, **v6 가로 캡처는 `preview/v6/`**.
+> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`~`preview/v5/`, **v6 가로 캡처는 `preview/v6/`(로컬) · `preview/v6/live/`(라이브)**.
 
 ---
 
@@ -39,9 +39,16 @@
 - **화면 리사이즈**: 740×360으로 줄여도 `scrollWidth 740`, 캔버스/field 재계산 정상.
 - 캡처: `preview/v6/v6_title.png`, `v6_town.png`, `v6_battle_wide.png`, `v6_combat_fx.png`, `v6_boss.png`, `v6_cutin.png` — 전부 눈으로 검수.
 
-### 1-2. 라이브(v6) 검증 — 2026-12-05 (배포 후 이 절을 실제 값으로 갱신)
+### 1-2. 라이브(v6) 검증 — 2026-12-05 23:35 KST, 커밋 `09c02d8`, Pages `built`
 
-- (배포 직후 `?v=6` 200 · Pages `built` · 스크립트 5+1종 `?v=6` 서빙 · 실서버 전투 진입/집결/컷인/보스/승리/뒤로가기 확인 예정)
+- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=6` → **200**, Pages `built`(커밋 `09c02d8`).
+- `window.__booted true`, 844×390 DPR2, `scrollWidth 844`, 회전 안내 `display:none`.
+- 스크립트 6종 모두 `?v=6` 서빙: `data/game/sound/ui/battle/main.js`. 콘솔 에러 0 · 4xx 0 · `__ERRS []`.
+- 실서버 흐름: 새 게임 → 프롤로그 건너뛰기 → 거점 → 모험 → **전투 준비(368=368, 출전 버튼 노출)** → 출전 → 초원 테마(웅덩이 4) 전장 844×358 → 드래그 조종 → **집결(t 6.2·cd 14.2)** → **일제 사격 31발** → **일섬 컷인(naturalWidth 1000)** → **고블린 두목 보스 바** → 2웨이브 승리 → 결과 오버레이(버튼 노출) → 거점 첫 뒤로 토스트 → 두 번째 “용병단을 떠날까요?” 확인.
+- 자원 14종 200: `manifest`(`application/manifest+json`) · `sw.js` · `style.css?v=6` · JS 6종 · 아이콘 192/512/apple-touch · `title.jpg` · `preview/v6/v6_battle_wide.png`.
+- manifest `orientation landscape` · `start_url ./?v=6` · v6 스크린샷 2장. SW 스코프 `…/little-mercenary-survival/`, `active true`, `controller true`.
+- FPS 58(결과 화면 기준), 전투 중 58~61.
+- 라이브 캡처 `preview/v6/live/`: `live_title.png`, `live_town.png`, `live_prep.png`, `live_battle.png`, `live_cutin.png`, `live_boss.png`, `live_result.png` + `live_result.json`.
 
 ## 2. 최근 변경 내역
 
