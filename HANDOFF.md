@@ -51,6 +51,7 @@
   - 전투 종료(`over`) 상태에서 뒤로가기 → 결과창 걷우고 거점 복귀. UI ◀ 버튼도 정상.
 - 콘솔 에러 0 · pageerror 0 · 4xx 0 · 가로 넘침 0(`scrollWidth 390`).
 - 캡처: `preview/v4b/v4b_back_toast.png`, `v4b_battle_back_confirm.png`, `v4b_exit_confirm.png`, `v4b_exit_left.png`, 아이콘 시트 `preview/v4b_app_icon.png`, 결과 JSON `/workspace/tmp/v4b-qa/result.json`·`result2.json`.
+- **라이브(v4b) 검증 — 2026-12-05, 커밋 `73db5e9`, Pages `built`**: `?v=4b` 200 · `manifest.webmanifest` 200 (`application/manifest+json`) · 아이콘 192/512/apple-touch 200 · `sw.js` 200 · `js/main.js?v=4b` 200 · `style.css?v=4b` 200. 실서버에서 SW `activated`·`controller true`, 거점 뒤로가기 → 토스트 “한 번 더 누르면 종료됩니다”, 2초 안 재뒤로 → “용병단을 떠날까요?” 확인창. 콘솔 에러 0 · 가로 넘침 0. 캡처 `preview/v4b/live/live_back_toast.png`·`live_exit_confirm.png`.
 
 ## 1-4. 최근 변경 내역
 

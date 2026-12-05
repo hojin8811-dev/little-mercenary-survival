@@ -1,0 +1,253 @@
+{
+ "head": {
+  "manifest": "manifest.webmanifest?v=4b",
+  "icon192": "assets/icons/icon-192.png?v=4b",
+  "icon512": "assets/icons/icon-512.png?v=4b",
+  "apple": "assets/icons/apple-touch-icon.png?v=4b",
+  "mobileCapable": "yes",
+  "appleCapable": "yes",
+  "appleTitle": "꼬마용병생존기",
+  "theme": "#151a2b",
+  "scripts": [
+   "js/data.js?v=4b",
+   "js/game.js?v=4b",
+   "js/ui.js?v=4b",
+   "js/battle.js?v=4b",
+   "js/main.js?v=4b"
+  ],
+  "css": "https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap",
+  "inlineIcon": false
+ },
+ "manifest": {
+  "status": 200,
+  "name": "꼬마용병생존기",
+  "short_name": "꼬마용병생존기",
+  "start_url": "./?v=4b",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme": "#151a2b",
+  "bg": "#151a2b",
+  "icons": [
+   "assets/icons/icon-192.png|192x192|any",
+   "assets/icons/icon-512.png|512x512|any",
+   "assets/icons/icon-192-maskable.png|192x192|maskable",
+   "assets/icons/icon-512-maskable.png|512x512|maskable",
+   "assets/icons/apple-touch-icon.png|180x180|any"
+  ]
+ },
+ "icon_load": {
+  "assets/icons/icon-192.png?v=4b": {
+   "status": 200,
+   "type": "image/png",
+   "size": 56237
+  },
+  "assets/icons/icon-512.png?v=4b": {
+   "status": 200,
+   "type": "image/png",
+   "size": 341485
+  },
+  "assets/icons/apple-touch-icon.png?v=4b": {
+   "status": 200,
+   "type": "image/png",
+   "size": 49710
+  },
+  "assets/icons/icon-512-maskable.png?v=4b": {
+   "status": 200,
+   "type": "image/png",
+   "size": 242041
+  }
+ },
+ "sw": {
+  "count": 1,
+  "states": [
+   {
+    "scope": "http://127.0.0.1:44929/",
+    "active": "activated",
+    "waiting": false,
+    "installing": false
+   }
+  ],
+  "controller": true,
+  "script": "ok"
+ },
+ "boot": {
+  "screen": "scr-title",
+  "guard": {
+   "armed": true,
+   "lastBack": 0,
+   "leaving": false,
+   "backs": 0,
+   "screen": "scr-title",
+   "overlay": false
+  },
+  "hist": {
+   "lmGuard": 1
+  },
+  "len": 3
+ },
+ "town_entry": {
+  "screen": "scr-town",
+  "guard": {
+   "armed": true,
+   "lastBack": 0,
+   "leaving": false,
+   "backs": 0,
+   "screen": "scr-town",
+   "overlay": false
+  }
+ },
+ "sub_back": {
+  "screen": "scr-town",
+  "guard": {
+   "armed": true,
+   "lastBack": 0,
+   "leaving": false,
+   "backs": 1,
+   "screen": "scr-town",
+   "overlay": false
+  }
+ },
+ "overlay_back": {
+  "before": "🗺️ 스테이지 1 · 고블린 부락 입구",
+  "overlay": false,
+  "screen": "scr-stages",
+  "guard": {
+   "armed": true,
+   "lastBack": 0,
+   "leaving": false,
+   "backs": 2,
+   "screen": "scr-stages",
+   "overlay": false
+  }
+ },
+ "battle_start": {
+  "screen": "scr-battle",
+  "paused": false,
+  "over": false,
+  "overlay": false
+ },
+ "battle_back": {
+  "screen": "scr-battle",
+  "overlay": true,
+  "title": "⚔️ 전투 중",
+  "sub": "전투 중입니다. 거점으로 돌아갈까요?지금 돌아가면 이번 전투 보상을 받을 수 없습니다.",
+  "paused": true,
+  "stillBattle": true,
+  "guard": {
+   "armed": true,
+   "lastBack": 0,
+   "leaving": false,
+   "backs": 3,
+   "screen": "scr-battle",
+   "overlay": true
+  }
+ },
+ "battle_stay": {
+  "screen": "scr-battle",
+  "paused": false,
+  "overlay": false
+ },
+ "battle_town": {
+  "screen": "scr-town",
+  "battle": false,
+  "overlay": false,
+  "guard": {
+   "armed": true,
+   "lastBack": 0,
+   "leaving": false,
+   "backs": 4,
+   "screen": "scr-town",
+   "overlay": false
+  }
+ },
+ "town_first_back": {
+  "screen": "scr-town",
+  "url": "http://127.0.0.1:44929/index.html?v=4b",
+  "toastHidden": false,
+  "toast": "한 번 더 누르면 종료됩니다",
+  "guard": {
+   "armed": true,
+   "lastBack": 1796464534501,
+   "leaving": false,
+   "backs": 5,
+   "screen": "scr-town",
+   "overlay": false
+  }
+ },
+ "toast_cleared": true,
+ "town_back_after_window": {
+  "screen": "scr-town",
+  "overlay": false,
+  "toast": "한 번 더 누르면 종료됩니다",
+  "toastHidden": false,
+  "guard": {
+   "armed": true,
+   "lastBack": 1796464537488,
+   "leaving": false,
+   "backs": 6,
+   "screen": "scr-town",
+   "overlay": false
+  }
+ },
+ "double_back": {
+  "screen": "scr-town",
+  "overlay": true,
+  "title": "👋 용병단을 떠날까요?",
+  "guard": {
+   "armed": true,
+   "lastBack": 0,
+   "leaving": false,
+   "backs": 8,
+   "screen": "scr-town",
+   "overlay": true
+  }
+ },
+ "exit_cancel": {
+  "screen": "scr-town",
+  "overlay": false,
+  "guard": {
+   "armed": true,
+   "lastBack": 0,
+   "leaving": false,
+   "backs": 8,
+   "screen": "scr-town",
+   "overlay": false
+  }
+ },
+ "reentry": {
+  "screen": "scr-title",
+  "guard": {
+   "armed": true,
+   "lastBack": 0,
+   "leaving": false,
+   "backs": 0,
+   "screen": "scr-title",
+   "overlay": false
+  },
+  "len": 6
+ },
+ "exit_leave": {
+  "url": "http://127.0.0.1:44929/preview/v4/live/live_topdown.png",
+  "left": true,
+  "errs": []
+ },
+ "offline": {
+  "booted": true,
+  "screen": "scr-title",
+  "title": "꼬마용병생존기 — 이세계 말년병장 용병단",
+  "sw": true
+ },
+ "layout": {
+  "scrollWidth": 390,
+  "innerWidth": 390
+ },
+ "errors": [],
+ "http": {
+  "/index.html?v=4b": 200,
+  "/assets/icons/icon-192.png?v=4b": 200,
+  "/manifest.webmanifest?v=4b": 200,
+  "/assets/icons/icon-512.png?v=4b": 200,
+  "/assets/icons/apple-touch-icon.png?v=4b": 200,
+  "/assets/icons/icon-512-maskable.png?v=4b": 200
+ }
+}

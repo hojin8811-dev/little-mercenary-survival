@@ -1,0 +1,42 @@
+{
+ "errors": [],
+ "title": "꼬마용병생존기 — 이세계 말년병장 용병단",
+ "head": {
+  "manifest": "https://hojin8811-dev.github.io/little-mercenary-survival/manifest.webmanifest?v=4b",
+  "apple": "https://hojin8811-dev.github.io/little-mercenary-survival/assets/icons/apple-touch-icon.png?v=4b",
+  "theme": "#151a2b",
+  "capable": "yes"
+ },
+ "srcs": [
+  "js/data.js?v=4b",
+  "js/game.js?v=4b",
+  "js/ui.js?v=4b",
+  "js/battle.js?v=4b",
+  "js/main.js?v=4b"
+ ],
+ "sw": {
+  "n": 1,
+  "state": "activated",
+  "ctrl": true
+ },
+ "town_back": {
+  "screen": "scr-town",
+  "toast": "한 번 더 누르면 종료됩니다",
+  "hidden": false,
+  "armed": true
+ },
+ "exit_confirm": {
+  "title": "👋 용병단을 떠날까요?",
+  "overlay": true
+ },
+ "layout": {
+  "sw": 390,
+  "iw": 390
+ },
+ "http": {
+  "style.css?v=4b": 200,
+  "main.js?v=4b": 200,
+  "icon-192": 200
+ },
+ "errcount": 0
+}
