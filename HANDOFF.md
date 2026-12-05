@@ -36,10 +36,18 @@
 - **PWA 자원**: `manifest`·`sw.js`·`style.css?v=7`·JS 7종(icons 포함)·`town_bg.webp`·아이콘 192·`preview/v7/v7_battle.png` 모두 **200**. SW `active true`, `controller true`.
 - 캡처: `preview/v7/v7_title.png`, `v7_town.png`, `v7_battle.png`, `v7_shop.png`, `v7_tavern.png`, `v7_forge.png`, `v7_prep.png`, `v7_cutin.png` — 전부 눈으로 검수.
 
-### 1-2. 라이브(v7) 검증 — (배포 후 기록)
+### 1-2. 라이브(v7) 검증 — 2026-12-06 00:2x KST, 커밋 `0c5a904`, Pages `built`
 
-- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=7` → (배포 후) 200, Pages `built`.
-- (배포 후 라이브 스크린샷 `preview/v7/live/` 기록)
+- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=7` → **200**, Pages `built`(커밋 `0c5a904`).
+- `window.__booted true`, **844×390 DPR2**, `scrollWidth 844 · scrollHeight 390`, 회전 안내 `display:none`.
+- 스크립트 7종 모두 `?v=7` 서빙: `data/icons/game/sound/ui/battle/main.js`. **콘솔 에러 0 · 4xx 0**.
+- 실서버 흐름: 새 게임 → 프롤로그 건너뛰기 → **거점(명패 6개·아이콘 62개)** → 6개 시설 전부 진입(`844×390`) → 모험 → 전투 준비 → 출전 → 캔버스 **1688×780(844×390)** → 스킬 쿨 0(준비) → **일섬 컷인(naturalWidth 1000)** → **고블린 두목 보스 바** → 전투 중 뒤로가기 “전투 중” 확인.
+- FPS **59**(결과/전투 화면).
+- PWA 자원 200: `manifest`·`sw.js`·`style.css?v=7`·`icons.js?v=7`·`ui.js?v=7`·`battle.js?v=7`·`town_bg.webp`·`title.jpg`·`preview/v7/v7_battle.png`. SW 스코프 `…/little-mercenary-survival/`, `active true`, `controller true`.
+- manifest `start_url ./?v=7` · `orientation landscape` · `theme #0a0c12` · v7 스크린샷 2장(1688×780).
+- 세로 390×844 → 회전 안내 `display:flex`.
+- 라이브 캡처 `preview/v7/live/`: `live_title.png`, `live_town.png`, `live_stages.png`, `live_prep.png`, `live_battle.png`, `live_cutin.png`, `live_boss.png`, `live_backbattle.png`, `live_rotate_gate.png` + `live_result.json`.
+- 비고: 브라우저가 manifest 스크린샷을 미리 받다가 취소한 요청 1건(`v7_battle.png`)이 `requestfailed`로 잡혔으나, 같은 URL을 직접 fetch하면 **200**. 실제 4xx 아님.
 
 ## 2. 최근 변경 내역
 

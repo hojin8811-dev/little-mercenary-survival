@@ -1,0 +1,127 @@
+{
+ "status": 200,
+ "boot": {
+  "booted": true,
+  "w": 844,
+  "h": 390,
+  "dpr": 2,
+  "sw": 844,
+  "sh": 390,
+  "rot": "none",
+  "scripts": [
+   "data.js?v=7",
+   "icons.js?v=7",
+   "game.js?v=7",
+   "sound.js?v=7",
+   "ui.js?v=7",
+   "battle.js?v=7",
+   "main.js?v=7"
+  ]
+ },
+ "town": {
+  "screen": "scr-town",
+  "sw": 844,
+  "sh": 390,
+  "signs": 6,
+  "icons": 62
+ },
+ "fac": {
+  "castle": {
+   "cur": "scr-castle",
+   "sw": 844,
+   "sh": 390
+  },
+  "guild": {
+   "cur": "scr-guild",
+   "sw": 844,
+   "sh": 390
+  },
+  "tavern": {
+   "cur": "scr-tavern",
+   "sw": 844,
+   "sh": 390
+  },
+  "barracks": {
+   "cur": "scr-barracks",
+   "sw": 844,
+   "sh": 390
+  },
+  "forge": {
+   "cur": "scr-forge",
+   "sw": 844,
+   "sh": 390
+  },
+  "shop": {
+   "cur": "scr-shop",
+   "sw": 844,
+   "sh": 390
+  }
+ },
+ "battle": {
+  "cur": "scr-battle",
+  "cv": [
+   1688,
+   780,
+   844,
+   390
+  ],
+  "sw": 844,
+  "sh": 390,
+  "cds": [
+   "",
+   "",
+   ""
+  ]
+ },
+ "cutin": {
+  "hidden": true,
+  "img": 1000,
+  "title": "검도 머리치기 일섬"
+ },
+ "boss": {
+  "hidden": false,
+  "name": "고블린 두목"
+ },
+ "back": {
+  "ov": true,
+  "title": "전투 중"
+ },
+ "fps": 59,
+ "pwa": {
+  "manifest.webmanifest?v=7": 200,
+  "sw.js": 200,
+  "css/style.css?v=7": 200,
+  "js/icons.js?v=7": 200,
+  "js/ui.js?v=7": 200,
+  "js/battle.js?v=7": 200,
+  "assets/town_bg.webp": 200,
+  "assets/title.jpg": 200,
+  "preview/v7/v7_battle.png": 200
+ },
+ "sw": {
+  "scope": "https://hojin8811-dev.github.io/little-mercenary-survival/",
+  "active": true,
+  "controller": true
+ },
+ "manifest": {
+  "start": "./?v=7",
+  "ori": "landscape",
+  "theme": "#0a0c12",
+  "shots": [
+   [
+    "preview/v7/v7_battle.png",
+    "1688x780"
+   ],
+   [
+    "preview/v7/v7_town.png",
+    "1688x780"
+   ]
+  ]
+ },
+ "errs": [],
+ "bad": [],
+ "fail": [
+  "https://hojin8811-dev.github.io/little-mercenary-survival/preview/v7/v7_battle.png"
+ ],
+ "rotate": "flex"
+}
