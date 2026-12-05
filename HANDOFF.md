@@ -53,7 +53,29 @@
 - 캡처: `preview/v4b/v4b_back_toast.png`, `v4b_battle_back_confirm.png`, `v4b_exit_confirm.png`, `v4b_exit_left.png`, 아이콘 시트 `preview/v4b_app_icon.png`, 결과 JSON `/workspace/tmp/v4b-qa/result.json`·`result2.json`.
 - **라이브(v4b) 검증 — 2026-12-05, 커밋 `73db5e9`, Pages `built`**: `?v=4b` 200 · `manifest.webmanifest` 200 (`application/manifest+json`) · 아이콘 192/512/apple-touch 200 · `sw.js` 200 · `js/main.js?v=4b` 200 · `style.css?v=4b` 200. 실서버에서 SW `activated`·`controller true`, 거점 뒤로가기 → 토스트 “한 번 더 누르면 종료됩니다”, 2초 안 재뒤로 → “용병단을 떠날까요?” 확인창. 콘솔 에러 0 · 가로 넘침 0. 캡처 `preview/v4b/live/live_back_toast.png`·`live_exit_confirm.png`.
 
-## 1-4. 최근 변경 내역
+### 1-4. v5 로컬 검증 (2026-12-05, 390×844 DPR2, Python Playwright)
+
+- **성벽 제거 확인** — `field()` = `{x0:13, y0:8, x1:384, y1:676}`(캔버스 390×683). 소스에 `paintGate` 없음, 배경에는 `paintAllyLine()`(삭선+깃발 4기)만. 왼쪽 58px 벽·망루·성문·말뚝 전부 사라짐.
+- **유닛 축소 확인** — `heroHpx` 코어 39 / 용병 33, 병사 23, 적 22(늑대 24), 보스 53(화룡 56). `_rig` 실측 `heroSizes [39, 33]`.
+- **병사·몬스터 일러스트 통일 확인** — `GS.Battle._rig.chibi === undefined`(chibiBody/chibiWolf/miniFrames 삭제). `miniPath()`가 `assets/portraits/{infantry,spear,crossbow,shield,priest,mage,cavalry}.png`를 반환. **초상 스프라이트 캐시 23개 로드·생성 완료**(160px 높이 오프스크린 캔버스).
+- **10부대 100명** — `minisPerSquad [10]`, 아군 병사 100명. 적 150~156명(25부대) 스트레스에서도 **FPS 60**(측정 3회 모두 60: 대기/집결/스트레스).
+- **지휘관 조종** — 탭 (201,356)→(246,421), 조이스틱 드래그 → (281,433). 자동 베기·집결(지속 5.4초 남음, 쿨 13.4초) 정상.
+- **화살** — 일제 사격 시 `B.shots` 34발(화살비 30 + 일반 4).
+- **컷인** — `#cutin` 표시, `sk1_goma.webp` naturalWidth 1000.
+- **보스** — `_testBoss` 즉시 등장, 보스 바 표시(고블린 두목/늑대 왕).
+- **뒤로가기 가드** — 서브 화면 → 거점 복귀(`armed:true`), 전투 중 → “⚔️ 전투 중” 확인창(`paused:true`, `armed:true`).
+- **PWA** — `manifest.webmanifest?v=5` 200(시작 URL `./?v=5`, 스크린샷 `preview/v5/*`), SW `activated`·`controller true`, 아이콘 192 200.
+- **에러·넘침** — 콘솔 0 · pageerror 0 · 4xx 0 · `scrollWidth 390 === innerWidth 390`.
+- 캡처: `preview/v5/v5_wide_battle.png`, `v5_rally_combat.png`, `v5_boss_battle.png`. 결과 JSON `/workspace/tmp/v5/final_local.json`.
+
+### 1-5. v5 라이브 검증 — 2026-12-05, 커밋 `36d6be6`, Pages `built`
+
+- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=5` 200 · `js/battle.js?v=5` 200(내용에 `drawMiniSprite` 5회, `chibiBody`는 주석 1회) · `style.css` · `manifest.webmanifest` · `sw.js` 모두 200.
+- 실서버 흐름: 새 게임 → 프롤로그 → 거점 → 모험 → 전투 준비 → 출전 → 10부대 100명 렌더 → 탭 이동 (206,356)→(225,450) → 적 증원 + 집결 → 일제 사격 34발 → 일섬 컷인(naturalWidth 1000) → 고블린 두목 보스 바 → 전투 중 뒤로가기 “⚔️ 전투 중” 확인창(`armed:true`).
+- 실서버 FPS 60(대군·전투 중), 콘솔 0 · pageerror 0 · 4xx 0 · 가로 넘침 0.
+- 캡처 `preview/v5/live/`: `live_wide.png`, `live_rally.png`, `live_arrows.png`, `live_cutin.png`, `live_boss.png`, `live_back_confirm.png`.
+
+## 1-6. 최근 변경 내역
 
 | 커밋 | 날짜 | 내용 |
 | --- | --- | --- |
