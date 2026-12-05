@@ -2,16 +2,16 @@
   "id": "./",
   "name": "꼬마용병생존기",
   "short_name": "꼬마용병생존기",
-  "description": "이세계 말년병장 용병단 실시간 난타전 RPG — 탑뷰 전장에서 지휘관 강고마를 직접 조종하세요.",
+  "description": "이세계 말년병장 용병단 실시간 난타전 RPG — 844×390 가로 전용 전장에서 지휘관 강고마를 직접 조종하세요.",
   "lang": "ko",
   "dir": "ltr",
-  "start_url": "./?v=5",
+  "start_url": "./?v=6",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "fullscreen", "minimal-ui"],
-  "orientation": "portrait",
-  "theme_color": "#151a2b",
-  "background_color": "#151a2b",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "theme_color": "#101526",
+  "background_color": "#101526",
   "categories": ["games", "roleplay", "strategy"],
   "icons": [
     {
@@ -47,18 +47,18 @@
   ],
   "screenshots": [
     {
-      "src": "preview/v5/v5_wide_battle.png",
-      "sizes": "780x1688",
+      "src": "preview/v6/v6_battle_wide.png",
+      "sizes": "1688x780",
       "type": "image/png",
-      "form_factor": "narrow",
-      "label": "넓어진 탑뷰 전장 — 10부대 100명 + 지휘관 강고마"
+      "form_factor": "wide",
+      "label": "가로 전용 844×390 — 10부대 100명 난타전"
     },
     {
-      "src": "preview/v5/v5_rally_combat.png",
-      "sizes": "780x1688",
+      "src": "preview/v6/v6_combat_fx.png",
+      "sizes": "1688x780",
       "type": "image/png",
-      "form_factor": "narrow",
-      "label": "집결 — 부대를 이끌고 돌격"
+      "form_factor": "wide",
+      "label": "지휘관 조종 · 집결 · 일제 사격"
     }
   ]
 }

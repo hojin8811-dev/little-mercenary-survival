@@ -563,6 +563,45 @@
 
   function setRegion(r) { UI.setRegion(r); }
 
+  /* ---------------- 소리 토글 (v6) ---------------- */
+  const soundBtn = document.getElementById('btnSound');
+  function syncSound() {
+    if (!soundBtn || !GS.Sound) return;
+    const m = GS.Sound.isMuted();
+    soundBtn.textContent = m ? '🔇' : '🔊';
+    soundBtn.classList.toggle('muted', m);
+    soundBtn.setAttribute('aria-label', m ? '소리 켜기' : '소리 끄기');
+  }
+  if (soundBtn) {
+    syncSound();
+    soundBtn.addEventListener('click', function () {
+      const m = GS.Sound.toggle();
+      syncSound();
+      UI.toast(m ? '🔇 소리를 껐습니다.' : '🔊 소리를 켰습니다.');
+    });
+  }
+
+  /* 버튼 클릭 — 가벼운 UI 틱 (전투 스킬은 자체 사운드) */
+  document.addEventListener('click', function (e) {
+    if (!GS.Sound) return;
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.id === 'btnSound' || b.closest('.bt-actions')) return;
+    GS.Sound.click();
+  }, true);
+
+  /* 첫 제스처 — 오디오 unlock + (설치된 앱이면) 가로 방향 고정 시도 */
+  document.addEventListener('pointerdown', function () {
+    if (GS.Sound) GS.Sound.unlock();
+    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    if (standalone && screen.orientation && screen.orientation.lock) {
+      try {
+        const p = screen.orientation.lock('landscape');
+        if (p && p.catch) p.catch(function () { });
+      } catch (err) { }
+    }
+  }, { once: true });
+
   /* ---------------- 부팅 ---------------- */
   bootTitle();
   const st = GS.load();
@@ -576,7 +615,7 @@
     const localHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if (location.protocol === 'https:' || localHost) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=4b').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=6').catch(function () {});
       });
     }
   }

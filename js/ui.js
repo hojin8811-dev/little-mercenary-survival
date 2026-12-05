@@ -93,14 +93,38 @@
       '용병단 랭크를 올리면 전리품이 늘고 좋은 신병이 찾아옵니다.',
       '대장간 장비는 +5까지 강화할 수 있습니다. 마석을 모아 두세요.',
       '일일 현상수배는 하루 한 번, 골드와 마석을 줍니다.',
-      '사제를 넣으면 난타전에서 버티는 힘이 달라집니다.'
+      '사제를 넣으면 난타전에서 버티는 힘이 달라집니다.',
+      '전투 중에는 캔버스를 드래그해 강고마를 직접 조종할 수 있습니다.'
     ];
     const bk = GS.barracksToday();
     const dot = $('#dotBarracks');
     if (dot) dot.hidden = !(GS.drillLeft() > 0 || GS.digLeft() > 0);
-    $('#townNote').textContent = '💡 ' + tips[GS.maxCleared() % tips.length];
+    $('#townNote').innerHTML = '<span class="tn-tip">💡 ' + tips[GS.maxCleared() % tips.length] + '</span>';
+    // 가로 거점 — 오늘의 용병단 미니 대시보드
+    const td = $('#townDaily');
+    if (td) {
+      td.innerHTML = '<h3>오늘의 용병단</h3>' +
+        '<div class="td-row"><span>🪖 점호 · 각개전투</span><b>' + GS.drillLeft() + '회 남음</b></div>' +
+        '<div class="td-row"><span>⛏️ 진지공사 삽질</span><b>' + GS.digLeft() + '회 남음</b></div>' +
+        '<div class="td-row"><span>🔎 일일 현상수배</span><b>' + (bounty.done ? '오늘 완료' : '출전 가능') + '</b></div>' +
+        '<div class="td-row"><span>🗺️ 다음 모험</span><b>스테이지 ' + next + '</b></div>';
+    }
     const rank = GS.RANKS[st.rank];
     $('#townNote').dataset.rank = rank.key;
+    const rb = $('#townRank');
+    if (rb) { rb.textContent = rank.key; rb.dataset.rank = rank.key; }
+    // 가로 거점 — 좌측 용병단 요약
+    const ts = $('#townSquad');
+    if (ts) {
+      const faces = GS.CORE.map(function (c) {
+        return '<img src="' + c.portrait + '" alt="' + esc(c.name) + '">';
+      }).join('');
+      const filled = st.squad.filter(Boolean).length;
+      ts.innerHTML = '<div class="ss-faces">' + faces + '</div>' +
+        '<div class="ss-txt"><b>' + filled + '/10부대 출진</b> · 전투력 ' + GS.fmt(GS.squadPower()) +
+        '<br>대기 용병 ' + st.roster.length + '명 · ' + rank.name + '</div>' +
+        '<button class="btn btn-mini" data-act="fac" data-fac="tavern">편성 ▶</button>';
+    }
   };
 
   /* ---------------- 영주성 ---------------- */
@@ -299,8 +323,8 @@
           '</div>';
       }).join('');
       eg.innerHTML = '<div class="part-row">' + partRow + '</div>' +
-        '<p class="small muted" style="margin:8px 0">보스(5·10·15·20)를 처치하면 전용 파츠를 얻습니다. 파츠를 모아 코어 3인방에게 각인하면 전투에서 고유 효과가 발동합니다.</p>' +
-        '<div class="list">' + cards + '</div>';
+        '<p class="small muted" style="margin:6px 0">보스(5·10·15·20)를 처치하면 전용 파츠를 얻습니다. 파츠를 모아 코어 3인방에게 각인하면 전투에서 고유 효과가 발동합니다.</p>' +
+        '<div class="engrave-list">' + cards + '</div>';
     }
 
     const units = GS.squadUnits();
@@ -448,17 +472,21 @@
       (buff.shieldPct ? ' · 보호막 ' + Math.round(buff.shieldPct * 100) + '%' : '');
     const html = '<div class="ov-title">' + (isBounty ? '🔎 일일 현상수배' : '🗺️ 스테이지 ' + no + ' · ' + esc(stage.name)) + '</div>' +
       '<p class="ov-sub">' + esc(isBounty ? GS.bountyToday().def.desc : stage.desc) + '</p>' +
-      '<div class="panel" style="background:rgba(0,0,0,.2)"><b style="font-size:13px">출진 부대 ' + units.length + '/10</b>' +
+      '<div class="prep-2col">' +
+      '<div class="prep-col">' +
+      '<div class="panel prep-squad" style="background:rgba(0,0,0,.2)"><div class="prep-squad-top"><b>출진 부대 ' + units.length + '/10</b>' +
       (empty > 0 ? '<span class="muted small"> · 빈 자리 ' + empty + '</span>' : '') +
-      '<div class="equip-row" style="margin-top:8px">' + (nameList || '<span class="muted small">출진 부대가 없습니다.</span>') + '</div>' +
-      '<div class="squad-power" style="margin-top:8px"><span class="small muted">전투력</span><b>' + GS.fmt(GS.squadPower()) + '</b></div></div>' +
-      '<h3 class="sec-title" style="margin-top:14px">10부대 진형</h3>' +
+      '<span class="prep-power">전투력 <b>' + GS.fmt(GS.squadPower()) + '</b></span></div>' +
+      '<div class="equip-row" style="margin-top:5px">' + (nameList || '<span class="muted small">출진 부대가 없습니다.</span>') + '</div></div>' +
+      '<h3 class="sec-title" style="margin-top:9px">10부대 진형</h3>' +
       '<div class="form-row">' + formRow + '</div>' +
-      '<p class="small muted" id="prepFormDesc" style="margin-top:6px">' + esc(GS.FORMATIONS[form].desc) + '</p>' +
-      '<h3 class="sec-title" style="margin-top:12px">취사반 보급식</h3>' +
+      '<p class="small muted" id="prepFormDesc" style="margin-top:4px">' + esc(GS.FORMATIONS[form].desc) + '</p>' +
+      '<h3 class="sec-title" style="margin-top:8px">취사반 보급식</h3>' +
       '<div class="meal-pick">' + mealNone + mealRows + '</div>' +
-      '<p class="small muted" id="prepMealDesc" style="margin-top:5px">' + esc(UI.prep.meal ? GS.MEALS[UI.prep.meal].desc : '보급식을 먹이면 다음 전투에 버프가 적용됩니다.') + '</p>' +
-      '<h3 class="sec-title" style="margin-top:14px">출전 준비물</h3>' +
+      '<p class="small muted" id="prepMealDesc" style="margin-top:4px">' + esc(UI.prep.meal ? GS.MEALS[UI.prep.meal].desc : '보급식을 먹이면 다음 전투에 버프가 적용됩니다.') + '</p>' +
+      '</div>' +
+      '<div class="prep-col">' +
+      '<h3 class="sec-title">출전 준비물</h3>' +
       '<div class="ov-list">' +
       '<button class="pick-row" data-act="prep-tent" id="prepTent"><span>⛺ 야영 장비 <small>최대 체력 18% 보호막 · 보유 ' + (st.items.tent || 0) + '개</small></span><span id="prepTentMark">' + (st.items.tent > 0 ? '사용' : '없음') + '</span></button>' +
       '<button class="pick-row ' + (scrolls.length ? '' : 'empty') + '" data-act="prep-scroll" data-a="none"><span>🚫 전술서 사용 안 함<small>기본 진형으로 출전</small></span><span>선택</span></button>' +
@@ -467,7 +495,10 @@
       }).join('') +
       '</div>' +
       '<div class="buff-summary">💪 훈련도 ' + drill + '% · ' + buffTxt + '</div>' +
-      '<p class="small muted" style="margin-top:8px">🧪 회복 물약 ' + (st.items.potion || 0) + '개는 전투 중에 쓸 수 있습니다.</p>' +
+      '<p class="small muted" style="margin-top:6px">🧪 회복 물약 ' + (st.items.potion || 0) + '개는 전투 중에 쓸 수 있습니다.</p>' +
+      '<div class="prep-tip">🎮 <b>조작</b> — 캔버스를 드래그/탭해 강고마를 직접 조종. 📣 집결 · ⚡일섬 · 🏇전군돌격 · 🏹일제사격</div>' +
+      '</div>' +
+      '</div>' +
       '<div class="ov-actions"><button class="btn btn-ghost" data-act="ov-close">취소</button>' +
       '<button class="btn btn-primary" data-act="prep-start" data-a="' + no + '"' + (units.length ? '' : ' disabled') + '>⚔️ 출전</button></div>';
     UI.prep.isBounty = !!isBounty;
@@ -601,15 +632,15 @@
     }).join('');
     UI.overlay('<div class="ov-title">🧳 떠돌이 암상인</div>' +
       '<p class="ov-sub">“쉿… 왕국에 알리지 말아 주시죠. 오늘만 이 가격입니다.”</p>' +
-      '<div class="list">' + rows + '</div>' +
+      '<div class="merchant-grid">' + rows + '</div>' +
       '<div class="ov-actions"><button class="btn btn-ghost" data-act="camp-done">그냥 보낸다</button></div>');
   };
 
   /* ---------------- 타이틀 도움말 ---------------- */
   UI.help = function () {
     UI.overlay('<div class="ov-title">⚔️ 게임 안내</div>' +
-      '<p class="ov-sub">이세계로 환생한 말년병장이 용병단을 키우는 실시간 난타전 RPG입니다.</p>' +
-      '<div class="ov-list">' +
+      '<p class="ov-sub">이세계로 환생한 말년병장이 용병단을 키우는 실시간 난타전 RPG입니다. <b style="color:#ffe3a1">가로 전용 · 844×390</b></p>' +
+      '<div class="help-grid">' +
       '<div class="pick-row"><span>🏰 <b>영주성</b><small>토벌 의뢰를 수락하고 왕국 훈장을 받으세요.</small></span></div>' +
       '<div class="pick-row"><span>📜 <b>용병소</b><small>B→A→S 랭크 심사, 매일 현상수배.</small></span></div>' +
       '<div class="pick-row"><span>🍻 <b>여관 &amp; 주점</b><small>용병 고용·교체·해고, 10부대 편성.</small></span></div>' +

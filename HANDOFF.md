@@ -1,142 +1,153 @@
 # 인수인계 — 《꼬마용병생존기》 (`little-mercenary-survival`)
 
-> 기준 **v5 · 2026-12-05 · 라이브 `?v=5`**
+> 기준 **v6 · 2026-12-05 · 라이브 `?v=6`**
 > 저장소 `https://github.com/hojin8811-dev/little-mercenary-survival` · 브랜치 `main` = GitHub Pages 루트
-> 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=5`
-> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`(v1) · `preview/v2/`(v2) · `preview/v3/`(v3) · `preview/v4/`(v4) · `preview/v4b/`(v4b 토스트·확인창) · `preview/v5/`(v5 넓은 전장·집결·보스).
+> 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=6`
+> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`~`preview/v5/`, **v6 가로 캡처는 `preview/v6/`**.
 
 ---
 
 ## 1. 현재 상태 (실제로 확인한 값)
 
-- **버전 v5** — 성벽 제거·전장 확장·유닛 축소 + **병사·몬스터를 영웅과 같은 `assets/portraits` SD 일러스트로 통일**하고 이동/공격 모션을 강화한 업데이트. 게임 내용·저장 구조는 v4b와 동일(세이브 그대로).
-- **index.html 로드**: `css/style.css?v=5`, `js/data.js?v=5`, `js/game.js?v=5`, `js/ui.js?v=5`, `js/battle.js?v=5`, `js/main.js?v=5`. `<head>`에 `manifest.webmanifest?v=5`, 192/512 아이콘, `apple-touch-icon(180)`, `mobile-web-app-capable`, `apple-mobile-web-app-*`, `theme-color #151a2b`.
-- **PWA**: `manifest.webmanifest`(standalone·portrait·start_url `./?v=5`·192/512 any+maskable·스크린샷 2장 = `preview/v5/v5_wide_battle.png`·`v5_rally_combat.png`) + `sw.js`(**Network-First**, 프리캐시 `lms-v5`, 오프라인 시 캐시 폴백).
-- **세이브 키**: `little-mercenary-survival-save` (버전 `v:2` — v5에서 저장 구조 변경 없음). v1~v4b 세이브 그대로 이어진다.
-- **오류 수집**: `window.__ERRS` — Playwright 검증에서 콘솔 에러 0, pageerror 0, 4xx 0.
-- **검증 환경**: Playwright Chromium(`/workspace/.cache/pw-browsers/chromium-1255/chrome-linux64/chrome`), `390×844`, DPR 2, 모바일 터치. (`LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu:/workspace/.cache/syslibs/lib/x86_64-linux-gnu`)
+- **버전 v6** — **844×390 가로 전용(Landscape) 대개편**. 모든 화면 가로 레이아웃, 전장 배경 퀄리티 업(입체 나무·폐허 돌길·야영지·물결·테마 파티클), 예비동작→런지 모션·피격 플래시·금색 크리티컬·히트스톱, Web Audio 사운드 추가. 게임 내용·세이브 구조는 v5와 동일(`v:2`).
+- **index.html 로드**: `css/style.css?v=6`, `js/data.js?v=6`, `js/game.js?v=6`, **`js/sound.js?v=6`(신규)**, `js/ui.js?v=6`, `js/battle.js?v=6`, `js/main.js?v=6`. `<head>`에 `manifest.webmanifest?v=6`, 192/512 아이콘, `apple-touch-icon(180)`, `mobile-web-app-capable`, `theme-color #101526`.
+- **PWA**: `manifest.webmanifest` — `orientation: "landscape"`, `start_url "./?v=6"`, `display standalone`, 스크린샷 2장(`preview/v6/v6_battle_wide.png` 1688×780, `v6_combat_fx.png`) + `sw.js`(**Network-First**, 프리캐시 `lms-v6`, `sound.js` 포함).
+- **가로 회전 안내**: `index.html`의 `#rotateGate` — CSS `@media (orientation: portrait)`에서만 `display:flex`. 844×390 가로에서는 `display:none`.
+- **세이브 키**: `little-mercenary-survival-save` (버전 `v:2` — v6에서 저장 구조 변경 없음). v1~v5 세이브 그대로 이어진다.
+- **오류 수집**: `window.__ERRS` — 최종 QA에서 콘솔 에러 0, pageerror 0, 4xx 0.
+- **검증 환경**: Playwright Chromium(`/workspace/.cache/pw-browsers/chromium-1255/chrome-linux64/chrome`), **`844×390`, DPR 2**, 모바일 터치. (`LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu:/workspace/.cache/syslibs/lib/x86_64-linux-gnu`)
 
-### 1-1. v4 로컬 검증 (2026-12-05, 390×844 DPR2)
+### 1-1. v6 로컬 검증 (2026-12-05, 844×390 DPR2, 결과 `/workspace/tmp/v6qa/final_result.json`)
 
-- **실제 UI 흐름**: 새로 시작 → 프롤로그 건너뛰기 → 거점 → 모험 출전 배너 → 스테이지 1 카드 → 전투 준비 → **출전** → `scr-battle` 진입. 콘솔·pageerror 0.
-- **탑뷰 전장 렌더**: 왼쪽 성벽(돌 블록·망루 2기·깃발·성문 통로·횃불) + 성문 앞 말뚝 방벽, 오른쪽 3갈래 흙길(위·가운데·아래)이 성문 앞에서 합류. 테마 5종(초원·숲·밤 숲·바위/동굴·화룡 화산) 모두 렌더 확인.
-- **지휘관 조종**: 캔버스 드래그 → 조이스틱 표시 + 강고마 좌표 실제 이동(`x 179→246`, `y 345→290`), 탭 → 목표 링 표시 후 이동, WASD/방향키 바인딩. 이동 중 사거리(52px) 내 적 자동 베기.
-- **집결(📣)**: 쿨 15초·지속 7초. 발동 시 부대가 강고마 뒤 대형으로 붙고, 교전 중이면 그 자리에서 계속 싸운다. 부대 좌표 `[[328,251],[260,315],[188,336]]` → 지휘관 쪽으로 실제 이동 확인.
-- **화살**: 소피·석궁병의 시위 당김(활대 휨 + 장력선 + 겨눈 화살 발광, 2등신 병사는 프레임에 반영), 화살촉·깃털·빛 꼬리·땅 그림자, 적중 스파크 + 박힌 화살. `일제 사격` 시 **화살비 30발**(`B.shots`에 동시 10발 이상 in-flight 확인).
-- **스킬 컷인**: 1/2/3 발동 시 `assets/cutins/sk1_goma.webp` / `sk2_auden.webp` / `sk3_sophie.webp` 배너 표시(가로 110% 기울어진 배너 + 속도선 + 태그 + 스킬명 + 대사, 약 1.15초). 세 이미지 모두 눈으로 검수(캐릭터 일관성·텍스트 없음·깨짐 없음).
-- **성능**: 10부대(영웅 10 + 병사 **정확히 100명**) + 적 20마리에서 **FPS 60~61** (DPR2).
-- **스테이지 클리어·저장**: 승리 → 결과 오버레이 → `GS.state.cleared['1']=true` → 새로고침 후에도 유지.
-- **v3 세이브 호환**: `formation·barracks·meals·camp·pendingCamp·campDebuff·parts·engrave·perm` 필드를 지운 세이브를 주입 → `sanitize()`가 기본값(`ironwall` 등) 채우고 전투 진입 정상.
-- **가로 넘침 0** (`scrollWidth 390 == innerWidth 390`).
+- **부팅**: `GS.__booted true`, `innerWidth 844 · innerHeight 390 · DPR 2`, `scrollWidth 844`, 회전 안내 `display:none`, `GS.Sound` 로드.
+- **화면 순회(8개)**: 거점·영주성·용병소·주점·대장간·상점·병영·모험 모두 `scrollWidth 844`, `scrollHeight 390`(가로 넘침 0). 탭 3종(고용/편성/대기) 전환 정상.
+- **전투 준비**: 2단 가로 레이아웃, `ov-card` 379→**368px**(=화면 안), `출전` 버튼 `bottom 376 < 390` 노출.
+- **전투 진입**: `scr-battle`, 캔버스 **844×358**, 아군 3부대(신규 세이브) · 적 3부대. 상단 바 32px, 액션 바(집결 62×62, x540 y320) 모두 화면 안.
+- **드래그 조종**: 마우스 드래그 700ms에 강고마 `(321.0,182.5) → (343.9,193.9)` 이동(25.6px, 가속 램프 포함).
+- **집결**: 발동 후 `rally.t 6.5 · cd 14.5`, 버튼 `on` 클래스.
+- **스킬/컷인**: 일섬 컷인 `#cutin` 표시, `sk1_goma.webp` naturalWidth 1000, `cin-blue`.
+- **일제 사격**: `B.shots` 동시 31발(화살비 30 + 일반).
+- **보스**: `_testBoss('bossGoblin')` → 상단 보스 바 표시, 이름 `고블린 두목`, HP 100%.
+- **토글**: `▶×2` · `🤖 자동 ON`(클래스 `on`) · 일시정지 오버레이 “⏸ 일시정지” → 계속 정상.
+- **승리**: 적 HP 1 처리로 2웨이브 클리어 → 결과 오버레이 “🏆 승리!”, 보상/레벨업 표시, `마을로`/`다음 스테이지` 버튼 화면 안.
+- **FPS**: 전투 중 **60**(2초 측정). 10부대 **100명 + 적 27부대 150명** 스트레스(총 250+ 스프라이트)에서 **57~60**.
+- **뒤로가기 가드**: 서브 화면 → 거점 복귀, 전투 중 → “⚔️ 전투 중” 확인(`paused:true`, `armed:true`), 거점 첫 뒤로 → 토스트 “한 번 더 누르면 종료됩니다”, 2초 안 재뒤로 → “👋 용병단을 떠날까요?”.
+- **PWA 자원**: `manifest.webmanifest`·`sw.js`·`css/style.css?v=6`·`js/sound.js?v=6`·`js/battle.js?v=6`·아이콘 192/512/apple-touch·`preview/v6/v6_battle_wide.png`·`v6_title.png` 모두 **200**. SW 등록 스코프 `http://127.0.0.1:8123/`, `active true`, `controller true`.
+- **manifest 내용**: `orientation landscape`, `start_url ./?v=6`, 스크린샷 v6 2장, `display standalone`.
+- **테마 5종 렌더**: 초원(1)·숲(6)·밤숲(11)·바위(15)·화산(19) 각각 FPS 60~62, 콘솔 에러 0.
+- **세이브**: 10부대 저장 → 새로고침 후 타이틀 `이어하기` 노출, `GS.state.squad` 10부대 유지.
+- **화면 리사이즈**: 740×360으로 줄여도 `scrollWidth 740`, 캔버스/field 재계산 정상.
+- 캡처: `preview/v6/v6_title.png`, `v6_town.png`, `v6_battle_wide.png`, `v6_combat_fx.png`, `v6_boss.png`, `v6_cutin.png` — 전부 눈으로 검수.
 
-### 1-2. 라이브(v4) 검증 — 2026-12-05 18:5x KST
+### 1-2. 라이브(v6) 검증 — 2026-12-05 (배포 후 이 절을 실제 값으로 갱신)
 
-- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=4` → HTTP 200, Pages `built` (커밋 `9466877`).
-- 스크립트 5종 모두 `?v=4` 서빙, `#btnRally`·컷인 배너 DOM 확인.
-- 실서버에서 새 게임 → 프롤로그 → 거점 → 모험 → 전투 준비 → **출전** → 드래그로 지휘관 이동(x 244·y 330) → 집결(부대가 `[[314,252],[253,316],[178,336]]`으로 따라붙음) → 일제 사격 화살비 → 일섬 컷인(라이브 `assets/cutins/sk1_goma.webp` 자연폭 1000 로드) → 스테이지 1 클리어·세이브 → 새로고침 복원.
-- 콘솔 에러 0 · pageerror 0 · 4xx 0 · 가로 넘침 0.
-- 라이브 캡처 6장 `preview/v4/live/` (`live_topdown`, `live_rally`, `live_arrows`, `live_arrow_rain`, `live_cutin`, `live_result`).
+- (배포 직후 `?v=6` 200 · Pages `built` · 스크립트 5+1종 `?v=6` 서빙 · 실서버 전투 진입/집결/컷인/보스/승리/뒤로가기 확인 예정)
 
-### 1-3. v4b 로컬 검증 (2026-12-05, 390×844 DPR2, Python Playwright)
-
-- **PWA**: `manifest.webmanifest?v=4b` 200 · JSON 파싱 정상(name/short_name `꼬마용병생존기`, `display standalone`, `orientation portrait`, `start_url ./?v=4b`, theme/bg `#151a2b`, icons 192·512 any + 192·512 maskable + 180). 아이콘 4종 모두 200(`fetch` + `Image.naturalWidth` 192/512/180 실측). `style.css?v=4b` 200.
-- **Service Worker**: 등록 스코프 `http://…/` · `activated` · `controller true`. **오프라인 전환 후 새로고침 → 타이틀 화면 부팅 성공**(캐시 폴백). Network-First라 `?v=` 새 파일도 항상 네트워크 우선.
-- **뒤로가기 가드**(`GS.Guard.info()`로 상태 확인, `history.back()` 실제 호출):
-  - 서브 화면(영주성) → **거점 복귀**, 가드 재장전(`armed:true`).
-  - 전투 준비 오버레이 → **오버레이만 닫힘**, `scr-stages` 유지.
-  - 전투 중 → `paused:true` + 확인창 “전투 중입니다. 거점으로 돌아갈까요?” · `계속 싸운다` → 재개(`paused:false`), `거점으로` → `scr-town`·`Battle.state()` null.
-  - 거점 첫 뒤로가기 → URL 그대로 · 토스트 “한 번 더 누르면 종료됩니다”(2초) · 가드 재장전. 2.3초 뒤 다시 누르면 또 첫 번째로 취급(이탈 안 됨).
-  - 2초 안에 두 번 → “용병단을 떠날까요?” 확인창(armed 유지). `계속 하기` → 닫힘.
-  - `나가기` → 직전 페이지로 실제 이탈 확인(테스트에서 `live_topdown.png`로 이동), 앞 페이지가 없으면 안내 토스트.
-  - 전투 종료(`over`) 상태에서 뒤로가기 → 결과창 걷우고 거점 복귀. UI ◀ 버튼도 정상.
-- 콘솔 에러 0 · pageerror 0 · 4xx 0 · 가로 넘침 0(`scrollWidth 390`).
-- 캡처: `preview/v4b/v4b_back_toast.png`, `v4b_battle_back_confirm.png`, `v4b_exit_confirm.png`, `v4b_exit_left.png`, 아이콘 시트 `preview/v4b_app_icon.png`, 결과 JSON `/workspace/tmp/v4b-qa/result.json`·`result2.json`.
-- **라이브(v4b) 검증 — 2026-12-05, 커밋 `73db5e9`, Pages `built`**: `?v=4b` 200 · `manifest.webmanifest` 200 (`application/manifest+json`) · 아이콘 192/512/apple-touch 200 · `sw.js` 200 · `js/main.js?v=4b` 200 · `style.css?v=4b` 200. 실서버에서 SW `activated`·`controller true`, 거점 뒤로가기 → 토스트 “한 번 더 누르면 종료됩니다”, 2초 안 재뒤로 → “용병단을 떠날까요?” 확인창. 콘솔 에러 0 · 가로 넘침 0. 캡처 `preview/v4b/live/live_back_toast.png`·`live_exit_confirm.png`.
-
-### 1-4. v5 로컬 검증 (2026-12-05, 390×844 DPR2, Python Playwright)
-
-- **성벽 제거 확인** — `field()` = `{x0:13, y0:8, x1:384, y1:676}`(캔버스 390×683). 소스에 `paintGate` 없음, 배경에는 `paintAllyLine()`(삭선+깃발 4기)만. 왼쪽 58px 벽·망루·성문·말뚝 전부 사라짐.
-- **유닛 축소 확인** — `heroHpx` 코어 39 / 용병 33, 병사 23, 적 22(늑대 24), 보스 53(화룡 56). `_rig` 실측 `heroSizes [39, 33]`.
-- **병사·몬스터 일러스트 통일 확인** — `GS.Battle._rig.chibi === undefined`(chibiBody/chibiWolf/miniFrames 삭제). `miniPath()`가 `assets/portraits/{infantry,spear,crossbow,shield,priest,mage,cavalry}.png`를 반환. **초상 스프라이트 캐시 23개 로드·생성 완료**(160px 높이 오프스크린 캔버스).
-- **10부대 100명** — `minisPerSquad [10]`, 아군 병사 100명. 적 150~156명(25부대) 스트레스에서도 **FPS 60**(측정 3회 모두 60: 대기/집결/스트레스).
-- **지휘관 조종** — 탭 (201,356)→(246,421), 조이스틱 드래그 → (281,433). 자동 베기·집결(지속 5.4초 남음, 쿨 13.4초) 정상.
-- **화살** — 일제 사격 시 `B.shots` 34발(화살비 30 + 일반 4).
-- **컷인** — `#cutin` 표시, `sk1_goma.webp` naturalWidth 1000.
-- **보스** — `_testBoss` 즉시 등장, 보스 바 표시(고블린 두목/늑대 왕).
-- **뒤로가기 가드** — 서브 화면 → 거점 복귀(`armed:true`), 전투 중 → “⚔️ 전투 중” 확인창(`paused:true`, `armed:true`).
-- **PWA** — `manifest.webmanifest?v=5` 200(시작 URL `./?v=5`, 스크린샷 `preview/v5/*`), SW `activated`·`controller true`, 아이콘 192 200.
-- **에러·넘침** — 콘솔 0 · pageerror 0 · 4xx 0 · `scrollWidth 390 === innerWidth 390`.
-- 캡처: `preview/v5/v5_wide_battle.png`, `v5_rally_combat.png`, `v5_boss_battle.png`. 결과 JSON `/workspace/tmp/v5/final_local.json`.
-
-### 1-5. v5 라이브 검증 — 2026-12-05, 커밋 `36d6be6`, Pages `built`
-
-- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=5` 200 · `js/battle.js?v=5` 200(내용에 `drawMiniSprite` 5회, `chibiBody`는 주석 1회) · `style.css` · `manifest.webmanifest` · `sw.js` 모두 200.
-- 실서버 흐름: 새 게임 → 프롤로그 → 거점 → 모험 → 전투 준비 → 출전 → 10부대 100명 렌더 → 탭 이동 (206,356)→(225,450) → 적 증원 + 집결 → 일제 사격 34발 → 일섬 컷인(naturalWidth 1000) → 고블린 두목 보스 바 → 전투 중 뒤로가기 “⚔️ 전투 중” 확인창(`armed:true`).
-- 실서버 FPS 60(대군·전투 중), 콘솔 0 · pageerror 0 · 4xx 0 · 가로 넘침 0.
-- 캡처 `preview/v5/live/`: `live_wide.png`, `live_rally.png`, `live_arrows.png`, `live_cutin.png`, `live_boss.png`, `live_back_confirm.png`.
-
-## 1-6. 최근 변경 내역
+## 2. 최근 변경 내역
 
 | 커밋 | 날짜 | 내용 |
 | --- | --- | --- |
-| (v5) | 12-05 | **v5 넓은 전장·SD 통일** — 성벽/성문/망루 제거(얇은 마지노선+깃발만), 전장 58~322px → 13~371px, 영웅 39/33px·병사 22~24px·보스 53~56px, **`chibiBody`/`chibiWolf` 폐기 → portraits 오프스크린 캐시 drawImage**, 달리기 바운스/틸트/먼지·공격 런지/무기 궤적, 영웅을 부대 맨 위에 그리기 |
-| (v4b) | 12-05 | **v4b 홈 화면 앱 아이콘·PWA** — 강고마 앱 아이콘 1024/512/192/180 + maskable, `manifest.webmanifest`, Network-First `sw.js`, 메타 태그, **뒤로가기 가드**(오버레이 닫기→서브 화면 복귀→전투 확인→두 번 눌러 종료) |
-| (v4) | 12-05 | **v4 탑뷰 전장 대개편** — 탑다운 전장(성문·3갈래 길·테마 5종·나무/바위/웅덩이/깃발), 지휘관 직접 조종(조이스틱·탭·WASD) + 집결, 활 당김·화살 궤적·화살비, 스킬 컷인 전용 일러스트 3장 + 배너 |
+| (v6) | 12-05 | **v6 가로 전용 대개편** — 844×390 전 화면 재설계 + 회전 안내, 전장 배경(입체 나무·유적 판석·야영지 모닥불/군기·물결·테마 파티클·광원), 예비동작→런지 모션·0.08s 피격 플래시·금색 크리티컬/히트스톱·지휘관 금색 오라/마커, Web Audio 사운드(`js/sound.js`), 상단 32px 바 + 풀와이드 캔버스 + 플로팅 액션 HUD, PWA 가로 고정 |
+| (v5) | 12-05 | v5 넓은 전장·SD 통일 — 성벽/성문/망루 제거, 전장 13~371px, 영웅 39/33px·병사 22~24px, `chibiBody` 폐기 → portraits 오프스크린 캐시, 달리기 바운스/틸트/먼지·공격 런지/무기 궤적 |
+| (v4b) | 12-05 | v4b 홈 화면 앱 아이콘·PWA — 아이콘 1024/512/192/180 + maskable, `manifest.webmanifest`, Network-First `sw.js`, 뒤로가기 가드(`GS.Guard`) |
+| (v4) | 12-05 | v4 탑뷰 전장 대개편 — 탑다운 전장(테마 5종), 지휘관 직접 조종 + 집결, 활 당김·화살 궤적·화살비, 스킬 컷인 3장 |
 | `d70d197` | 12-01 | v3 문서·라이브 병영 캡처 갱신 |
 | `36c55f4` **v2** | 12-01 | v2 전장 풀 모션(파츠 리그), 병사 100명, 전장 4테마 |
 | `c1d4902` **v1.1** | 11-30 | 전장 오브제·진형 y레인·카이팅·인내심 |
 | `8410ac1` **v1** | 11-30 | 최초 구현 |
 
-## 2. 파일 지도
+## 3. 파일 지도
 
 | 파일 | 크기 | 역할 |
 | --- | --- | --- |
-| `index.html` | ~16KB | 화면 10개, 상단 바, 오버레이, **v4 컷인 배너**, **집결 버튼**, **v4b PWA 메타** |
-| `css/style.css` | ~38KB | 전체 스타일 + v3(병영·진형·야영·각인) + **v4 컷인 배너·집결 버튼** |
-| `manifest.webmanifest` | 2KB | **v4b 신규** PWA 매니페스트 — standalone·portrait·192/512 any+maskable·스크린샷 |
-| `sw.js` | 2KB | Service Worker — Network-First + 앱 껍데기 프리캐시(`lms-v5`) |
-| `assets/icons/icon-1024.png` | 1.1MB | **v4b 신규** 원본 앱 아이콘(1024×1024) |
-| `assets/icons/icon-512.png` · `icon-192.png` | 341/56KB | **v4b 신규** any 아이콘 |
-| `assets/icons/icon-512-maskable.png` · `icon-192-maskable.png` | 242/39KB | **v4b 신규** maskable(82% 안전영역) 아이콘 |
-| `assets/icons/apple-touch-icon.png` | 50KB | **v4b 신규** iOS 홈 화면 180×180 |
+| `index.html` | ~20KB | 가로 화면 10개, 상단 바, **플로팅 전투 HUD**, 컷인, 오버레이, **회전 안내**, PWA 메타 |
+| `css/style.css` | ~48KB | 전체 가로 스타일 + 회전 안내 + 전투 HUD/컷인 |
+| `manifest.webmanifest` | 2KB | PWA — standalone·**landscape**·`?v=6`·가로 스크린샷 |
+| `sw.js` | 2KB | Service Worker — Network-First + 프리캐시(`lms-v6`) |
+| `assets/icons/*` | — | 1024 원본, 512/192 any+maskable, apple-touch 180 |
 | `js/data.js` | ~23KB | 코어 3인방·병과 7·적 10·스테이지 20·장비·상점·의뢰·랭크·프롤로그·스킬 + 진형 3·보급식 3·보스 파츠 4·야영 3·암상인 4 |
 | `js/game.js` | ~28KB | 상태/세이브(`v:2`)·스탯·고용/편성/훈련·병영·진형·보급식·야영·각인 API |
-| `js/ui.js` | ~38KB | 화면 렌더, 카드, 오버레이, 전투 준비, 병영, 야영/암상인, 대장간 각인 탭 |
-| `js/battle.js` | ~117KB | **v5 Canvas 엔진** — 탑뷰 배경 `paintScene`(성벽 없는 들판+언덕), 지휘관 조종/집결, 2D 추격·분리, 화살·화살비, 컷인, **초상 스프라이트 캐시 유닛 렌더**(영웅·병사·몬스터·보스 공통) |
-| `js/main.js` | ~20KB | 부팅, 프롤로그, `data-act` 위임, **집결 버튼 바인딩**, **v4b 뒤로가기 가드(`GS.Guard`)·SW 등록** |
-| `assets/portraits/*.png` | 20장 | 오리지널 SD 캐릭터(320px 높이) — **영웅·병사·몬스터·보스 전부 이 그림을 쓴다** |
-| `assets/cutins/sk1_goma.webp` | 162KB | **v4 신규** 강고마 일섬 컷인 (1000×667) |
-| `assets/cutins/sk2_auden.webp` | 152KB | **v4 신규** 어든 전군 돌격 컷인 |
-| `assets/cutins/sk3_sophie.webp` | 134KB | **v4 신규** 소피 일제 사격 컷인 |
+| `js/sound.js` | ~10KB | **v6 신규** Web Audio 합성 사운드 — `GS.Sound` |
+| `js/ui.js` | ~40KB | 화면 렌더, 카드, 오버레이, **2단 전투 준비**, 병영, 야영/암상인, 각인 3열 |
+| `js/battle.js` | ~135KB | **v6 Canvas 엔진** — 가로 스케일, 전장 배경/야영지/물결/파티클, 지휘관 조종/집결, 초상 캐시 유닛, 화살·화살비, 컷인, 사운드 훅 |
+| `js/main.js` | ~22KB | 부팅, 프롤로그, `data-act` 위임, **사운드 토글**, 뒤로가기 가드(`GS.Guard`)·SW 등록 |
+| `assets/portraits/*.png` | 20장 | 오리지널 SD 캐릭터(320px 높이) — 영웅·병사·몬스터·보스 전부 이 그림 |
+| `assets/cutins/*.webp` | 3장 | 강고마·어든·소피 스킬 컷인(1000×667) |
 | `assets/intro/cut1~4.jpg` | 4장 | 1200px 웹툰 컷 |
 | `assets/title.jpg` | 1장 | 타이틀 키 아트 |
+| `preview/v6/*` | 6장 | v6 검증 캡처(타이틀·거점·전장·이펙트·보스·컷인) |
 
-## 3. v5 전장 렌더 구조 (다음 작업자가 꼭 알아야 할 것)
+## 4. v6 전장 렌더 구조 (다음 작업자가 꼭 알아야 할 것)
 
-- **좌표계** — `field()` = `{x0:13, y0:8, x1:W-6, y1:H-7}`. **성벽은 없다** — 화면 전체가 들판이고 왼쪽 끝 13px만 여백이다. 모든 유닛은 `clampField`/`separate()`로 이 안에 묶인다. 이동·사거리·분리 모두 `dist()` 2D.
-- **길** — `ROUTES`(정규화 3갈래) → `routePts()/routeAt()`가 픽셀 좌표로 변환. 배경도 같은 `ROUTES`로 그린다. 적은 `e.wp`가 가리키는 웨이포인트를 따라 진군하고, 아군이 150px 안에 들어오면 추격으로 전환.
-- **배경** — `paintScene(g, theme)`이 `bgCanvas`에 1회 캐시. 위에서 아래 순서: 바닥 그라데이션 → 얼룩 → 흙길 3갈래(그림자/외곽/본길/중심/바퀴자국) → 자갈 → 웅덩이 → 풀·꽃 → 바위·통나무·버섯·수정·용암 균열 → **완만한 언덕(`hillTop`)** → 나무(캐노피+그림자, y정렬) → 관목 → **아군 마지노선(`paintAllyLine`: 눌린 흙+흰 삭선+깃발 4기, 성벽 아님)** → 채광·비네트. 테마: `meadow(1~5) forest(6~10) night(11~14) rock(15~18) volcano(19~20`, 현상수배는 meadow/forest).
-- **유닛 그리기 (v5 공통)** — 모든 유닛이 `artUnit(path, x, y, hpx, flip, o)` 하나로 그려진다. `img(path)`가 이미지 로드 시 `buildSprite()`로 **160px 높이 오프스크린 캔버스(`s.cv`)를 1회 생성**하고, 매 프레임은 그 캔버스를 `drawImage`로 축소해 그린다(원본 320px PNG를 매 프레임 축소하지 않는다). 그림자·바운스(`bob`)·틸트(`tilt`)·회전(`rot`)·깨짐(`death`)·피격 실루엣(`flash`)·투명도(`alpha`)는 `o`로 넘긴다.
-- **병사·몬스터 (v5)** — `drawMiniSprite(cls, wolf, m, u, t, x, y, hpx, flip)`가 `portraitOf(cls)`(= `GS.CLASSES[cls].img` 또는 `GS.ENEMIES[cls].img`)를 골라 `artUnit`으로 그린다. **`chibiBody`/`chibiWolf`/`miniFrames`/`MC` 프레임 캐시는 v5에서 완전히 삭제**했다(도형·도트 금지). 이동 중에는 `m.walkPh + u.walk`로 바운스·틸트, 공격 중에는 `m.swing`(0~1)의 `sin` 곡선으로 **런지 + 반동 틸트 + `miniTrail()` 무기 궤적**(검/몬둥이 베기 호, 창 찌르기, 활 놓는 섬광, 늑대 이빨). 아군 병사는 `miniRing()`으로 발밑에 얇은 팀 링(코어 부대=금색, 일반=푸른색)을 긋는다. 이름·체력바는 없다(부대 대표 체력바만).
-- **그리는 순서** — 부대 단위로 y정렬하고, 부대 안에서는 **병사들을 뒤→앞으로 먼저 그린 뒤 지휘관(영웅)을 맨 위에** 그린다. 무리에 영웅이 묻히지 않게 하려는 v5 규칙이다.
-- **크기** — `heroHpx(u)` = 코어 **39** / 용병 **33** × `bossScale`. 병사 **23**(적 22, 늑대 24), 일반 몬스터 지휘관 24(늑대 27), 보스 **53**(화룡 56). `depthScale(y)`가 0.94~1.06을 곱한다.
-- **방향** — 유닛은 `face(-1/1)`만 쓴다(좌우 반전). 병사 대열 `FORM10` 오프셋도 `face`로 미러. 위/아래 이동은 바운스와 발밑 그림자로 표현.
-- **지휘관** — `B.goma.player = true`. `commanderTick()`이 입력(조이스틱 `B.joy.dx/dy`, 키 `B.keys`, 탭 목표 `B.cmd.tx/ty`, 자동 AI)을 합쳐 이동, 52px 내 적을 0.58/aspd초마다 자동 베기(최대 2명).
-- **집결** — `B.rally = {t, cd}` (지속 7초/쿨 15초). `rally.t>0`이면 아군은 자기 방어선을 버리고 지휘관 뒤 슬롯으로 붙고, 사거리 내 적과 교전.
-- **방어 모드** — 아군은 `homeX-16~+90` 대열선을 지키고, 자기 레인(`|e.y-homeY|<150`) 근처 적만 상대한다(10부대가 한 점에 뭉치지 않게).
-- **화살** — `launchArrow()`가 `B.shots`에 넣는다. `updateShots()`가 포물선 위치·꼬리(`trail` 8점)를 갱신하고 `drawShot()`이 땅 그림자 + 빛 꼬리 + 화살대/촉/깃털을 그린다. 적중 시 `hitSpark` + `stuck`(박힌 화살). `arrowRain(n)`은 하늘(y-320)에서 내려오는 `type:'rain'` 30발.
-- **컷인** — `showCutin(path, title, sub, {tag, kind})` → `#cutin.cin-{blue|gold|green}` + `.cutin-banner` 애니메이션 1.15초. 이미지는 `assets/cutins/*.webp` (1000×667, `object-fit:cover`).
-- **검증 훅** — `GS.Battle._rig`(`mini`·`miniPath`·`sprite`·`sprites()`·`art`·`gear`·`state`·`field`·`routes`), `GS.Battle._testSpawn(n, yPct)`(적 즉시 추가), `GS.Battle._testBoss(type)`(보스 즉시 등장) — 모두 QA 전용.
+### 4-1. 가로 스케일
+- `SC() = clamp(W / 844, 0.6, 1.4)`, `sz(v) = v * SC()`. **유닛 높이·대열 간격·사거리·분리 반경**이 여기에 맞춰 커진다. 844에서 SC=1.
+- 이동 속도에는 `SPD_K = 1.55`를 곱한다(넓어진 전장에서 교전 템포 유지). 적도 동일.
+- `field()` = `{x0:13, y0:8, x1:W-6, y1:H-7}` → 844×358에서 **13,8 ~ 838,351**. 성벽은 없다. 왼쪽 13px 여백에 마지노선과 야영지가 있다.
+- 캔버스 CSS 크기는 `#battleCanvas`가 `position:absolute; inset:0`으로 `.bt-stage`(390-32=358px)를 채운다. `resize()`가 DPR(≤2)까지 반영.
 
-### 3-1. v4b 히스토리 가드 · PWA
+### 4-2. 배경 `paintScene(g, theme, scene)`
+- `buildBackground()`가 `B.scene = makeSceneData(B.theme)`을 만든 뒤 `bgCanvas`(DPR2 오프스크린)에 1회 캐시.
+- 그리는 순서: 바닥 그라데이션 → 가로 광원 → 얼룩 120 → 빛/그늘 덩어리 12 → 잔풀 텍스처 420 → 흙길 3갈래(그림자 46/외곽 40/본길 33/중심 19 + 풀 자국 + 수레바퀴 + 중앙 하이라이트) → **유적 판석**(`stonePath`: 가운데 길 0.50~0.68, 위 길 0.63~0.70, 테마별 `pal.ruin` 2줄) → 길가 자갈 150 → 웅덩이(`scene.puddles`, 길에서 46px 이상 떨어진 곳만) → 풀 포기 150~340 → 꽃 군락 26 → 바위 18~34·돌무더기 6~10·부서진 목책 3·통나무 2·버섯 10·수정 8·용암 균열 10 → 언덕 2~3(윤곽선 없는 옅은 명암) → 나무 8~44(y 정렬, 입체 3단 수관/3단 침엽) → 관목 15~20 → 마지노선(`paintAllyLine`) → **야영지**(`paintCampBase`: 천막 2동·화덕 돌·장작·깃대 3기·보급 상자) → 채광(밤 달빛/화산 용암광/사선 빛줄기) → 비네트.
+- 테마: `meadow(1~5) forest(6~10) night(11~14) rock(15~18) volcano(19~20`, 현상수배는 meadow/forest). 팔레트 `PAL`에 `ground/mottle/road/roadEdge/roadIn/rut/tree/rock/water/tuft/flower/shade/ruin`이 있다.
 
-- **가드 위치** — `js/main.js`의 `GS.Guard`(IIFE). 부팅 직후 `Guard.init()`이 `history.pushState({lmGuard:1}, '', location.href)`로 **히스토리 한 칸을 미리 쌓아 두고** `popstate`를 잡는다. 일반적인 인앱 이동은 `UI.show`만 쓰므로 히스토리를 건드리지 않는다.
-- **popstate 처리 순서** — ① 전투 화면: 끝난 전투면 결과창 걷고 거점, 오버레이(일시정지/후퇴)면 닫고 재개, 아니면 `Battle.pause(true)` + “전투 중입니다. 거점으로 돌아갈까요?” 확인 ② 열려 있는 오버레이 → 닫기 ③ 프롤로그 → 타이틀 ④ 서브 화면 → `UI.back()` ⑤ 타이틀/거점 → 첫 번째는 토스트 “한 번 더 누르면 종료됩니다”(2초), 2초 안의 두 번째는 “용병단을 떠날까요?” 확인 → `나가기`에서 `history.back()` 되감기.
-- **중요** — 처리 후에는 **항상 `arm()`으로 다시 pushState**해야 한다(안 하면 다음 뒤로가기가 페이지를 이탈시킨다). 서브 화면/오버레이를 처리할 때는 **2초 종료 타이머(`lastBack`)를 리셋**해, 시설을 나오는 길에 두 번 눌러 종료창이 뜨지 않게 했다.
-- **나가기** — `leaving=true`이면 popstate마다 `history.back()`을 이어서 불러(최대 4회) 같은 문서 히스토리까지 끝까지 되감는다. standalone이면 `window.close()`도 시도하고, 그래도 페이지가 남아 있으면 모드별 안내 토스트.
-- **PWA** — `sw.js`는 Network-First: `fetch` 성공분만 `lms-v5` 캐시에 넣고, 실패 시 `caches.match(ignoreSearch:true)` → 내비게이션이면 캐시된 `index.html`. **절대 Cache-First로 바꾸지 말 것**(`?v=` 갱신이 막힌다). `UI.overlay()`는 토스트를 숨겨 모달을 가리지 않는다. `UI.toast(msg, ms)`로 노출 시간 조절.
+### 4-3. 실시간 환경 애니메이션 (캐시 아님, 매 프레임)
+- `drawWaterFx(t)` — 웅덩이 클립 안에서 잔물결 3줄 + 반짝임 5점. **화산 테마는 생략**(용암).
+- `drawCampFx(t)` — 모닥불 온기 그라데이션 + 불꽃 3겹(사인 흔들림) + 불티 8 + 연기 2 + **군기 3기**(사인 곡선 깃발). 천막·화덕은 배경 캐시.
+- `drawEnvParticles(t)` — 초원(꽃잎 16·민들레 홀씨 7) / 숲(나뭇잎 14·반딧불 9) / 밤(푸른 도깨비불 14·안개 3) / 바위(먼지 20) / 화산(불씨 26·용암 맥동). 유닛 **위에** 그려 공기감을 준다(`draw()`에서 `drawEnvParticles` 호출 위치).
+- `drawAmbient(t)` = 물결 + 야영지 (유닛 아래).
 
-## 4. 시스템 수치 (v3 그대로)
+### 4-4. 유닛
+- 모든 유닛은 `artUnit(path, x, y, hpx, flip, o)` — 160px 높이 오프스크린 캐시를 `drawImage`. 그림자·바운스·틸트·회전·깊이·피격 실루엣·투명도는 `o`.
+- **크기(v6)**: `heroHpx` 코어 **44** / 용병 **36**(×SC), 병사 **26**, 적 **27**(늑대 30), 보스 **62**(화룡 66). `depthScale(y)` 0.94~1.06.
+- 아군 대열 `FORM10`은 `makeMinis`에서 `SC()`를 곱해 저장. 지휘관 뒤 3열, 부대당 정확히 10명.
+- 그리는 순서: 부대 y정렬 → 부대 안 병사 뒤→앞 → 영웅. **지휘관(강고마)은 전체 유닛 중 맨 마지막에 다시 그린다**(대군에 묻히지 않게).
+- **모션**: 이동 시 `bob = |sin(walk)|·sz(3.4)`, 틸트(진행 방향 + 공격). 공격은 `swing` 0→1을 **예비동작(0~0.3, 뒤로 당김) → 런지(0.3~1, sin)** 으로 해석. 병사·몬스터 `drawMiniSprite` 안에서 `miniTrail`(검 호·창 선·활 섬광·늑대 이빨)를 그린다.
+- **타격**: `damage()` — `flash=1`(감쇠 `dt*12` ≈ 0.083초 하얀 실루엣), `hit=0.15`, 넉백 `sz(13)`(크리 `sz(30)`), 스파크, 크리티컬은 `hitStop 0.045` + 셰이크 7 + 금색 `★ 데미지`(size `sz(21)`, `CRITICAL`). 병사 일부에도 flash를 준다.
+- **지휘관 표식**: `drawCommanderMarker` — 머리 위 금색 아래 화살표 + 발밑 금색 오라 링. `drawSquadAlly`의 player 분기에도 방향 화살표 오라가 있다.
+- **저부하 모드**: `draw()`가 매 프레임 유닛 수를 세어 `QUALITY = load > 150 ? 0.45 : 1`. 낮으면 병사 그림자·팀 링을 생략(250+ 스프라이트에서도 FPS 57~60).
+- **팀 링**: 아군 병사 발밑 얇은 타원(코어=금색, 일반=푸른색, alpha 0.2).
+- **화살**: `launchArrow` → `B.shots`(꼬리 8점, 포물선, 박힌 화살). `arrowRain(30)`. `일제 사격` 3연사.
+
+### 4-5. 전투 HUD (DOM)
+- `#btnFlee`, `#bhStage`, `#bhWave`, `#bossBar`(`#bossName`,`#bossFill`), `#btnSound`, `#btnSpeed`, `#btnAuto`, `#btnPause`.
+- 액션: `#btnRally`(원형 62px, `.rally-cd`), `#sk1~3`(쿨 `#skNcd`), `#btnPotion`(`#potionLeft`).
+- `updateHud()`는 **값이 바뀔 때만 DOM을 쓴다**(쿨 초·보스 HP·집결 텍스트 캐시). 매 프레임 DOM 쓰기 금지.
+- `Battle.start`는 `btnSpeed '▶×n'`, `btnAuto '🤖 자동'`(+`.on`), 보스 바 숨김, 조이스틱 힌트 7초 후 페이드.
+- `#bossBar`는 상단 바 안에 인라인으로 들어간다(별도 줄 아님). 보스가 없고 대기열에도 없으면 숨김.
+
+### 4-6. 사운드 `GS.Sound`
+- `js/sound.js` — `AudioContext` + compressor + master. 첫 pointer/key/touch에서 unlock, 탭 숨김 시 suspend.
+- API: `slash(pan) hit(crit,pan) bow arrowHit magic heal boom skill(n) rally victory defeat boss levelup coin click error step`, `toggle()/setMuted/isMuted/unlock`.
+- 종류별 최소 간격(`MIN_GAP`)으로 100명 난타전에서 소리가 뭉개지지 않게 한다. `localStorage['lms-sound']='0'`이면 음소거.
+- 전투 훅: 공격 `weaponFx`→slash, 활 `launchArrow`→bow, 적중 `damage`→hit(crit), 화살 적중→arrowHit, 집결→rally, 스킬→skill(n), 승/패→victory/defeat, 보스 등장→boss, 레벨업→levelup. UI 버튼은 `main.js` 클릭 위임에서 click(전투 액션 바 제외).
+- 상단 `#btnSound` — 🔊/🔇 토글, `syncSound()`.
+
+## 5. 가로 UI 구조 (CSS)
+
+- `#app` = `100vw × 100dvh`, `overflow:hidden`. `--tb:34px`(상단 바), `--sat/--sab/--sal/--sar` 세이프에어리어.
+- `.screen` = absolute inset 0, flex column. `.screen.sub`는 `padding-top: calc(var(--tb)+sat)`.
+- **타이틀**: `#scr-title` flex-row, `.title-art` 44% + `.title-wrap` 나머지.
+- **프롤로그**: `#scr-intro` flex-row, `.intro-main`(comic) + `.intro-side` 176px.
+- **거점**: `.town-wrap` flex-row, `.town-left` 292px(hero·adventure·squad·daily·note) + `.facility-grid` 2×3. `.facility`는 CSS grid(아이콘 2행 span + 이름/설명).
+- **서브**: `.sub-head` 39px(back + 제목 + 인라인 탭), `.sub-body` 2단/3단. `.card-grid.three` 3열, `.two` 2열.
+- **주점**: 상단 가로 탭, 고용 3열 카드, 편성 2열×5행(`grid-auto-flow:column`), 대기 3열.
+- **대장간**: 상단 가로 탭, 제작/보유 3열, 장착 2열, 각인 3열(`.engrave-list`).
+- **병영**: `.three-col` 300px / 1fr / 236px.
+- **모험**: `.stage-list` 4열, `grid-auto-rows:minmax(66px,1fr)`로 높이 채움.
+- **오버레이**: `#overlay` 중앙 정렬, `.ov-card` `min(760px,94%)`·`max-height:100%`·스크롤. `.ov-actions`는 **sticky bottom**으로 항상 노출. 전투 준비는 `.prep-2col` 2단.
+- **컷인**: `.cutin-banner` 높이 148px, 108% 폭, -3도 기울기, 1.15초. 텍스트 30px.
+- **회전 안내**: `#rotateGate` — `@media (orientation: portrait)`에서 `display:flex`. 폰 일러스트 회전 애니메이션 + 안내 문구.
+
+## 6. 뒤로가기 가드 · PWA
+
+- **가드 위치** — `js/main.js`의 `GS.Guard`(IIFE). 부팅 직후 `Guard.init()`이 `history.pushState({lmGuard:1}, '', location.href)`로 히스토리 한 칸을 미리 쌓고 `popstate`를 잡는다.
+- **popstate 처리 순서** — ① 전투 화면: 끝난 전투면 결과창 걷고 거점, 오버레이(일시정지/후퇴)면 닫고 재개, 아니면 `Battle.pause(true)` + “전투 중입니다. 거점으로 돌아갈까요?” ② 열린 오버레이 → 닫기 ③ 프롤로그 → 타이틀 ④ 서브 화면 → `UI.back()` ⑤ 타이틀/거점 → 첫 번째는 토스트 “한 번 더 누르면 종료됩니다”(2초), 2초 안 두 번째는 “용병단을 떠날까요?” 확인 → `나가기`에서 `history.back()` 되감기.
+- **중요** — 처리 후 **항상 `arm()`**. 서브 화면/오버레이 처리 시 2초 종료 타이머(`lastBack`) 리셋.
+- **PWA** — `sw.js`는 Network-First: 성공분만 `lms-v6` 캐시, 실패 시 `caches.match(ignoreSearch:true)` → 내비게이션이면 캐시된 `index.html`. **절대 Cache-First로 바꾸지 말 것**(`?v=` 갱신이 막힌다).
+- **가로 고정** — manifest `orientation:landscape`. 설치된 앱(standalone)에서는 첫 pointerdown에 `screen.orientation.lock('landscape')` 시도(실패 무시). 브라우저 탭에서는 회전 안내 오버레이로 안내.
+- `UI.overlay()`는 토스트를 숨겨 모달을 가리지 않는다. `UI.toast(msg, ms)`.
+
+## 7. 시스템 수치
 
 - **병영** — 점호: 훈련도 +25(최대 100), 비용 60+45×오늘 횟수, 하루 3회. 삽질: 130+클리어×12+랭크×40 골드, 하루 3회.
 - **보급식** — 짬밥(공+20%) / 전투식량(방+25%·보호막12%) / 특식(공+15%·방+15%·보호막20%).
@@ -144,17 +155,20 @@
 - **야영(5·10·15·20 첫 클리어)** — 팔씨름 / 소피 요리 / 암상인.
 - **보스 파츠·각인** — 5 고블린 왕의 뿔 / 10 늑대 왕의 송곳니 / 15 골렘 마석 코어 / 20 화룡의 이빨.
 - **코어** — 강고마 540/36/사거리30, 어든 1080/17/방34, 소피 380/30/사거리168. 레벨업 EXP `50+(lvl-1)*40`. 적 HP ×(1+0.155(n-1)).
-- **v4 조종 수치** — 지휘관 이동 104px/s(돌격 버프 시 ×1.22), 자동 베기 0.58/aspd초·사거리 52px, 집결 지속 7초·쿨 15초, 방어 대열선 `homeX-16~+90`, 적 추격 반경 150px, 아군 교전 반경 205px·레인 ±150px.
-- **v5 크기·간격** — 유닛 높이: 코어 영웅 39px / 용병 33px / 병사 23px(적 22px) / 보스 53px(화룡 56px). 병사 대열 `FORM10` = 3열(x -12·-30·-47), y ±25·±27·±14 (부대 폭 약 50px). 부대 간 분리 반경 아군 34 / 적 26 / 교차 26. 진형 X는 `X(0.155~0.46)`, 지휘관 최소 x는 `field.x0+58`(병사 대열이 화면 밖으로 나가지 않게).
+- **v6 조종·교전 수치(844 기준)** — 지휘관 이동 `104×1.55 ≈ 161px/s`(돌격 시 ×1.22), 자동 베기 0.58/aspd초·사거리 `sz(56)=56`, 집결 지속 7초·쿨 15초, 적 추격 반경 `sz(185)=185`, 아군 교전 반경 185·레인 ±185·전진 한계 `homeX+sz(105)`, 분리 반경 아군 38/적 29/교차 29.
+- **v6 크기** — 코어 44 / 용병 36 / 병사 26 / 적 27(늑대 30) / 보스 62(화룡 66) × `SC()`. `FORM10` x -12·-30·-47, y ±25·±27·±14 (×SC).
+- **저부하 임계** — 유닛(병사) 수 150 초과 시 그림자·팀 링 생략.
 
-## 5. 화면·상태 흐름
+## 8. 화면·상태 흐름
 
 - `UI.show(id)` 화면 전환 + 스택. 상단 바는 거점 계열 화면에서 표시.
 - 전투 결과 오버레이 `ov-close` → `scr-battle`이면 `Battle.stop()` 후 거점, 아니면 대기 중인 야영(`GS.campPending()`) 표시.
-- 주요 버튼은 `data-act` 위임. 새 액션(v3): `drill, dig, cook, prep-form, prep-meal, camp, camp-done, merchant-buy, engrave, unengrave`.
-- **v4 추가 DOM**: `#btnRally`(집결, `main.js`에서 `Battle.rally()`), `#cutin > .cutin-banner > .cutin-streaks/.cutin-art/.cutin-txt`. 캔버스 조이스틱·목표 링·힌트는 **DOM 없이 Canvas에 직접** 그린다.
+- 주요 버튼은 `data-act` 위임. 액션: `fac, back, claim, rank-up, bounty, hire, reroll, slot, assign, unassign, train, release, craft, enhance, sell, gearpick, equip, buy, stage, prep-tent, prep-scroll, prep-form, prep-meal, drill, dig, cook, camp, camp-done, merchant-buy, engrave, unengrave, prep-start, ov-close, nextstage, retry, flee-yes/no, back-stay/town, exit-no/yes, pause-resume/flee, title-help, confirm-new/cancel`.
+- 화면 id: `scr-title, scr-intro, scr-town, scr-castle, scr-guild, scr-tavern, scr-forge, scr-shop, scr-barracks, scr-stages, scr-battle`.
+- **v6 추가 DOM**: `#rotateGate`, `#btnSound`, `#joyHint`, `.bt-top/.bt-tools/.act-rally/.act-skills`, `#townDaily`.
+- Canvas 조이스틱·목표 링·지휘관 마커는 **DOM 없이 Canvas에 직접** 그린다.
 
-## 6. 저장 구조 (v3와 동일)
+## 9. 저장 구조 (v3~v6 동일)
 
 ```js
 formation: 'ironwall',
@@ -165,42 +179,44 @@ pendingCamp: 0, campDebuff: 0,
 parts: { goblinHorn, wolfFang, golemCore, dragonTooth },
 engrave: { goma, auden, sophie },
 perm: { allHp, gomaHp, ... }
-settings: { auto: false, speed: 1 }   // auto는 v4부터 전투 시작 시 항상 OFF(수동 진입)
+settings: { auto: false, speed: 1 }   // auto는 전투 시작 시 항상 OFF(수동 진입)
 ```
+- 별도 키: `localStorage['lms-sound']` = `'0'`(음소거) / `'1'`.
 
-## 7. v6에서 이어갈 것 (우선순위 제안)
+## 10. v7에서 이어갈 것 (우선순위 제안)
 
-1. **조종 손맛 확장** — 강고마 전용 회피/구르기, 대시 쿨, 강공격(길게 누르기), 자동 조준 보조.
-2. **집결 응용** — 부대별 개별 집결(1~10부대), 진형 유지한 채 전진, 집결 중 공격력 버프.
+1. **조종 손맛 확장** — 강고마 회피/구르기, 대시 쿨, 길게 눌러 강공격, 자동 조준 보조.
+2. **집결 응용** — 부대별 개별 집결(1~10부대), 진형 유지 전진, 집결 중 공격력 버프.
 3. **21~50 스테이지** — 언데드 지하묘지·바위산, 속성 상성, 신규 몬스터.
 4. **컷인 확장** — 마석 각인 발동·보스 등장·레벨업 컷인. 컷인 중 카메라 줌/히트스톱.
 5. **동료 스카우트/사기** — 주점 코어 대사 이벤트, 사기 게이지(집결 성공 시 상승).
-6. **사운드**(BGM·활시위·타격음) — PWA·오프라인 껍데기는 v4b에서 완료. 설치 배너·업데이트 안내 UI는 다음 후보.
-7. **밸런스 로그** — 조종 난이도별 클리어 시간 비교.
+6. **사운드 확장** — BGM(테마별 루프), 보스 전용 BGM, 설치 배너·업데이트 안내 UI.
+7. **가로 UI 다듬기** — 영주성/용병소의 남는 우측 공간에 의뢰 상세·랭크 혜택 패널, 시설 카드 아트.
+8. **밸런스 로그** — 조종 난이도별 클리어 시간 비교, 100명 대군 밀도 조절.
 
-## 8. 배포 절차
+## 11. 배포 절차
 
 ```bash
-cd /workspace/little-mercenary-survival   # = 이 작업 폴더(work-mercenary)
-# index.html의 ?v= 값을 올린 뒤 (sw.js의 VER·SHELL 쿼리도 함께)
-git add -A && git commit -m "v4b: ..." && git push origin main
+cd /workspace/work-mercenary   # = 이 작업 폴더
+# index.html·sw.js·manifest의 ?v=·VER를 함께 올린 뒤
+git add -A && git commit -m "v6: ..." && git push origin main
 gh api repos/hojin8811-dev/little-mercenary-survival/pages --jq '.html_url,.status'
 ```
 
 - Pages는 `main` 루트에서 자동 빌드. 라이브 확인은 `?v=` 쿼리로 캐시를 피한다.
-- `sw.js`나 프리캐시 목록을 바꿀 때는 `VER`(`lms-v4b`)을 올린다. Network-First이므로 HTML·JS 갱신은 `VER`을 안 올려도 네트워크 우선으로 반영된다.
+- `sw.js` 프리캐시 목록을 바꾸면 `VER`(`lms-v6`)을 올린다. Network-First이므로 HTML·JS 갱신은 `VER`을 안 올려도 네트워크 우선으로 반영된다.
 
-## 9. 주의
+## 12. 주의
 
 - 일러스트는 전부 이 프로젝트에서 새로 생성한 오리지널이다. 새 몬스터·보스·컷인도 같은 화풍(굵은 외곽선 SD)으로 생성해 넣는다.
-- 유닛 PNG 크기는 `heroHpx()`(코어 39 / 용병 33), 병사 23px·보스 53px. 병사는 부대당 **정확히 10명**.
-- **유닛은 전부 `assets/portraits/*.png`를 쓴다.** 도형(`Path`)으로 병사를 새로 그리지 말 것 — v5에서 `chibiBody` 계열을 지웠고, 그 화풍이 영웅과 섞이면 사용자가 바로 지적했다(실제 v4 피드백).
-- `hpBar`는 얇은 바(3px) + 보호막 라인. 초상 배지 없음.
-- **성벽은 v5에서 제거됐다.** 배경 캐시에는 `paintAllyLine()`(얇은 마지노선+깃발 4기)만 있다. 경계를 다시 그리려면 `field()`의 `x0`와 함께 손봐야 한다.
-- **스프라이트 캐시** — `img()`가 로드되면 `buildSprite()`가 160px 높이 캔버스를 만든다. `artUnit()`은 항상 이 캐시를 쓴다(원본 대형 PNG를 매 프레임 축소하지 않는다). 새 초상 경로를 추가하면 `preloadArt()`에 넣어야 첫 프레임 낌이 없다.
-- **Canvas path 주의**: `roundRect`/`arc`는 `beginPath()` 없이 쓰면 이전 경로에 이어 붙어 엉뚱한 도형이 채워진다(v4에서 성문 등불이 회색 원으로 덮였던 원인). 도형마다 `beginPath()`를 명시할 것.
+- **가로 전용**이다. 새 화면을 추가하면 844×390에서 잘리지 않는지, `scrollWidth <= 844`인지, 주요 버튼이 390px 안에 있는지 확인한다. 세로 대응은 회전 안내만.
+- **유닛은 전부 `assets/portraits/*.png`를 쓴다.** 도형으로 병사를 새로 그리지 말 것(v5에서 `chibiBody` 계열 삭제).
+- **스프라이트 캐시** — `img()`가 로드되면 `buildSprite()`가 160px 높이 캔버스를 만든다. 새 초상 경로는 `preloadArt()`에 넣는다.
+- **Canvas path 주의**: `roundRect`/`arc`는 `beginPath()` 없이 쓰면 이전 경로에 이어 붙는다. 도형마다 `beginPath()`.
 - 적이 화면 밖에서 멈춰 교착되지 않도록 인내심(7초) 로직이 있다.
-- 새 진형을 추가하면 `GS.FORMATIONS` + `formationSlots()` 분기 + 진형 카드 CSS를 함께 손본다.
-- **뒤로가기 가드**를 건드릴 때는 `GS.Guard.info()`로 `armed`가 항상 `true`인지 확인한다. popstate 처리 뒤 `arm()` 누락은 곧바로 페이지 이탈 버그가 된다.
-- **Service Worker**는 Network-First를 유지한다. 캐시 우선으로 바꾸면 `?v=` 업데이트가 사용자 기기에 눌러쏟아진다. 새 파일을 프리캐시에 넣으면 `VER`을 올린다.
+- **`updateHud()`는 매 프레임 DOM을 쓰지 않는다.** 값 캐시를 유지할 것(성능).
+- **`QUALITY` 저부하 모드**는 150 초과에서 그림자·링만 생략한다. 유닛 자체를 숨기지 말 것.
+- **뒤로가기 가드**를 건드릴 때는 `GS.Guard.info()`로 `armed`가 항상 `true`인지 확인. popstate 처리 뒤 `arm()` 누락은 곧 페이지 이탈 버그.
+- **Service Worker**는 Network-First 유지.
 - 앱 아이콘은 `assets/icons/icon-1024.png` 원본에서 리사이즈한다(텍스트·테두리 금지, 강고마 얼굴·검·붉은 스카프). maskable은 안전영역 82%.
+- `preview/v6/` 캡처는 `844×390 DPR2`(1688×780)로 다시 찍는다. manifest 스크린샷 경로와 크기를 함께 맞출 것.
