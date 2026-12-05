@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -31,7 +31,7 @@
     <div class="title-wrap">
       <p class="title-kicker">이세계 말년병장 용병단 RPG</p>
       <h1 class="logo"><span class="logo-line">꼬마용병</span><span class="logo-line big">생존기</span></h1>
-      <p class="title-sub">루마 왕국 아이젠 변경백령 · v3 오리지널 일러스트 전장 & 4대 콘텐츠</p>
+      <p class="title-sub">루마 왕국 아이젠 변경백령 · v4 탑뷰 전장 · 지휘관 조종 · 스킬 컷인</p>
       <div class="title-btns">
         <button class="btn btn-primary btn-xl" id="btnNew">⚔️ 새로 시작</button>
         <button class="btn btn-ghost btn-xl" id="btnContinue" hidden>📜 이어하기</button>
@@ -273,6 +273,11 @@
     </div>
     <div class="boss-bar" id="bossBar" hidden><span id="bossName">두목</span><div class="bb-track"><div class="bb-fill" id="bossFill"></div></div></div>
     <canvas id="battleCanvas" width="390" height="430"></canvas>
+    <button id="btnRally" class="rally-btn" aria-label="나를 따르라">
+      <span class="rally-ico">📣</span>
+      <span class="rally-label">나를<br>따르라</span>
+      <span class="rally-cd"></span>
+    </button>
     <div class="battle-msg" id="battleMsg"></div>
     <div class="battle-bottom">
       <div class="skill-row">
@@ -288,11 +293,16 @@
     </div>
   </section>
 
-  <!-- ===== 스킬 컷인 ===== -->
+  <!-- ===== 스킬 컷인 (v4 가로 배너) ===== -->
   <div id="cutin" hidden>
-    <div class="cutin-card">
-      <img id="cutinImg" alt="">
-      <div class="cutin-txt"><b id="cutinTitle"></b><span id="cutinSub"></span></div>
+    <div class="cutin-banner">
+      <div class="cutin-streaks"></div>
+      <div class="cutin-art"><img id="cutinImg" alt=""></div>
+      <div class="cutin-txt">
+        <span class="cutin-tag" id="cutinTag">SKILL</span>
+        <b id="cutinTitle"></b>
+        <span class="cutin-sub" id="cutinSub"></span>
+      </div>
     </div>
   </div>
 
@@ -302,10 +312,10 @@
 
 </div>
 
-<script src="js/data.js?v=3"></script>
-<script src="js/game.js?v=3"></script>
-<script src="js/ui.js?v=3"></script>
-<script src="js/battle.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/data.js?v=4"></script>
+<script src="js/game.js?v=4"></script>
+<script src="js/ui.js?v=4"></script>
+<script src="js/battle.js?v=4"></script>
+<script src="js/main.js?v=4"></script>
 </body>
 </html>

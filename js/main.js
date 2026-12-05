@@ -412,6 +412,8 @@
   $('#btnPotion').addEventListener('click', function () { Battle.potion(); });
   $('#btnAuto').addEventListener('click', function () { Battle.autoToggle(); });
   $('#btnSpeed').addEventListener('click', function () { Battle.speedToggle(); });
+  var _rb = document.getElementById('btnRally');
+  if (_rb) _rb.addEventListener('click', function () { Battle.rally(); });
   $('#btnPause').addEventListener('click', function () {
     const B = Battle.state();
     if (!B) return;
