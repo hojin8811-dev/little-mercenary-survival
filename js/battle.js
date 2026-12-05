@@ -1578,7 +1578,8 @@
       const d = dist(from, t);
       if (maxD && d > maxD) continue;
       let s = d + Math.abs(t.y - lane) * 0.75;
-      if (t === B.goma) s *= 0.9;
+      // 지휘관만 집중 노려 패배로 이어지지 않게 — 다른 아군이 있으면 후순위
+      if (t === B.goma) s *= (list.length > 1 ? 1.6 : 0.9);
       if (s < bestS) { bestS = s; best = t; }
     }
     return best;
