@@ -1,6 +1,6 @@
 # ⚔️ 꼬마용병생존기 (Little Mercenary Survival)
 
-> **v4 탑뷰 전장 · 지휘관 직접 조종 · 스킬 컷인 · 2026-12-05** · 라이브 **https://hojin8811-dev.github.io/little-mercenary-survival/?v=4**
+> **v4b 탑뷰 전장 · 지휘관 직접 조종 · 홈 화면 앱 아이콘(PWA) · 2026-12-05** · 라이브 **https://hojin8811-dev.github.io/little-mercenary-survival/?v=4b**
 > 이세계로 환생한 말년병장이 B급 용병단을 차려 10부대를 이끌고 몬스터 웨이브와 실시간으로 맞붙는 모바일 세로형 난타전 RPG.
 
 기획 **배호진** · 개발 **키링** · 100% 한국어 UI · HTML5 Canvas 60Hz · 390×844 세로 최적화
@@ -14,9 +14,10 @@
 | 장르 | 이세계 환생 판타지 용병단 배틀 RPG (실시간 부대 난타전 + 지휘관 직접 조종 + 군단 경영) |
 | 화면 | 모바일 세로 390×844 기준. 가로 넘침 0 |
 | 기술 | 빌드 없는 정적 HTML/CSS/JS. 전투는 Canvas 60Hz 고정 스텝 |
-| 저장 | `localStorage` 키 **`little-mercenary-survival-save`** — 자동 저장 (v1·v2·v3 세이브 호환) |
+| 저장 | `localStorage` 키 **`little-mercenary-survival-save`** — 자동 저장 (v1·v2·v3·v4 세이브 호환) |
+| 설치 | **홈 화면에 추가(PWA)** — `manifest.webmanifest` + `sw.js`(오프라인 껍데기) |
 | 배포 | `main` 브랜치 루트 = GitHub Pages |
-| 라이브 | `https://hojin8811-dev.github.io/little-mercenary-survival/?v=4` |
+| 라이브 | `https://hojin8811-dev.github.io/little-mercenary-survival/?v=4b` |
 
 ## 2. v4에서 새로 즐길 수 있는 것
 
@@ -43,6 +44,15 @@
   - `sk2_auden.webp` — 어든 「전군 돌격」
   - `sk3_sophie.webp` — 소피 「일제 사격」
 
+### ⑤ (v4b) 홈 화면에 앱처럼 설치 + 뒤로가기 보호
+- **홈 화면 앱 아이콘** — 강고마 얼굴·대검·붉은 스카프를 그린 전용 아이콘(`assets/icons/`)을 만들고, 192/512(any·maskable)·180(apple-touch)·1024 원본까지 넣었습니다. 안드로이드 크롬이면 주소창 메뉴의 **“홈 화면에 추가”**, 아이폰 사파리면 **공유 → 홈 화면에 추가**로 앱처럼 설치됩니다(standalone·세로 고정).
+- **오프라인 껍데기** — `sw.js`가 Network-First로 동작해, 비행기모드에서도 타이틀·UI가 뜹니다. 업데이트는 항상 네트워크 우선이라 `?v=` 갱신이 막히지 않습니다.
+- **뒤로가기 보호** — 안드로이드 뒤로가기 제스처를 잘못 눌라도 게임이 꺼지지 않습니다.
+  - 오버레이(전투 준비·결과·야정)가 열려 있으면 먼저 닫힘
+  - 영주성·주점·병영·모험 같은 서브 화면이면 거점으로 복귀
+  - 전투 중이면 일시정지 + “전투 중입니다. 거점으로 돌아갈까요?” 확인
+  - 거점·타이틀에서는 **한 번 더 누르면 종료됩니다** 토스트(2초) → 2초 안에 한 번 더 누르면 종료 확인창
+
 ### 그대로 남은 것 (v3)
 - 타이틀 + 웹툰 4컷 프롤로그, 거점 6대 시설(영주성·용병소·여관&주점·병영·대장간·상점)
 - **병영**(점호·삽질·취사반) · **10부대 진형 3종**(철벽/학익/송곳) · **모닥불 야영**(5·10·15·20) · **보스 파츠 & 마석 각인**
@@ -64,24 +74,29 @@
 ## 4. 폴더 구조
 
 ```
-index.html            껍데기 — 10개 화면, 상단 바, 컷인 배너, 집결 버튼, 오버레이
+index.html            껍데기 — 10개 화면, 상단 바, 컷인 배너, 집결 버튼, 오버레이, PWA 메타
+manifest.webmanifest  v4b PWA 매니페스트 (standalone·portrait·아이콘 192/512 any+maskable)
+sw.js                 v4b Service Worker — Network-First + 앱 껍데기 프리캐시
 css/style.css         전체 UI (다크 판타지 + 금색 포인트) + v3 컴포넌트 + v4 컷인/집결
 js/data.js            세계관 데이터 — 코어 3인방, 병과 7, 적 10, 스테이지 20, 진형 3, 보급식 3, 보스 파츠 4, 야영 3
 js/game.js            상태·세이브(v:2)·성장·병영·진형·보급식·야영·각인
 js/ui.js              화면 렌더링, 카드/모달, 전투 준비, 병영, 야영, 마석 각인
 js/battle.js          Canvas 탑뷰 엔진 — 전장 배경 5테마, 지휘관 조종/집결, 2D 추격, 화살/화살비, 컷인
-js/main.js            부팅, 프롤로그 진행, 입력 위임, 집결 버튼
+js/main.js            부팅, 프롤로그 진행, 입력 위임, 집결 버튼, 뒤로가기 가드(GS.Guard)·SW 등록
+assets/icons/         v4b 앱 아이콘 — 1024 원본, 512/192 any+maskable, apple-touch 180
 assets/portraits/     오리지널 SD 캐릭터 20종, 투명 PNG
 assets/cutins/        v4 스킬 컷인 일러스트 3종 (1000×667 WebP)
 assets/intro/         4컷 웹툰 일러스트 (JPG)
 assets/title.jpg      타이틀 키 아트
-preview/v1 · v2 · v3 · v4   버전별 검증 스크린샷
+preview/v1 · v2 · v3 · v4 · v4b   버전별 검증 스크린샷 (+ v4b_app_icon.png 아이콘 시트)
 ```
 
 ## 5. 규칙 (v4 이후 지킬 것)
 
 - **100% 한국어 UI**, 390×844 세로, 가로 넘침 0.
 - 파일을 고치면 `index.html`의 `?v=` 쿼리를 함께 올린다(캐시 방지).
+- `sw.js`는 **Network-First를 유지**한다. 프리캐시 목록을 바꾸면 `VER`(`lms-v4b`)을 올린다.
+- 뒤로가기 가드는 `GS.Guard` 하나로만 다룬다. popstate 처리 뒤에는 반드시 `arm()`으로 히스토리를 다시 쌓는다.
 - 새 콘텐츠·밸런스 변경 시 `HANDOFF.md`의 **현재 버전**과 **최근 변경 내역**을 갱신한다.
 - 오류는 `window.__ERRS` 배열로 수집한다. 배포 전 빈 배열인지 확인.
 - 저장 키는 바꾸지 않는다. 저장 구조가 바뀌면 `GS.load()`의 `sanitize()`에 이전 세이브 보정을 추가한다.

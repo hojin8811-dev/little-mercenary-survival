@@ -97,6 +97,115 @@
     UI.show('scr-town', { noStack: true });
   }
 
+  /* ---------------- 뒤로가기 가드 (v4b) ---------------- */
+  const TOP_SCREENS = { 'scr-title': 1, 'scr-town': 1 };
+  const Guard = (function () {
+    const G = {};
+    const EXIT_WINDOW = 2000;
+    const s = { armed: false, lastBack: 0, leaving: false, backs: 0, unwind: 0 };
+
+    function arm() {
+      try { history.pushState({ lmGuard: 1 }, '', location.href); s.armed = true; }
+      catch (e) { s.armed = false; }
+    }
+    function resetTop() { s.lastBack = 0; }
+
+    function goTown() {
+      Battle.stop();
+      UI.closeOverlay();
+      UI.show('scr-town', { noStack: true });
+      UI.refresh();
+      const pc = GS.campPending();
+      if (pc) UI.campfire(pc);
+    }
+
+    function battleConfirm() {
+      UI.overlay('<div class="ov-title">⚔️ 전투 중</div>' +
+        '<p class="ov-sub">전투 중입니다. 거점으로 돌아갈까요?<br><span class="muted small">지금 돌아가면 이번 전투 보상을 받을 수 없습니다.</span></p>' +
+        '<div class="ov-actions"><button class="btn btn-primary" data-act="back-stay">계속 싸운다</button>' +
+        '<button class="btn btn-ghost" data-act="back-town">거점으로</button></div>');
+    }
+
+    function exitConfirm() {
+      UI.overlay('<div class="ov-title">👋 용병단을 떠날까요?</div>' +
+        '<p class="ov-sub">한 번 더 누르면 종료됩니다.<br><span class="muted small">진행 상황은 자동 저장되어 있습니다.</span></p>' +
+        '<div class="ov-actions"><button class="btn btn-primary" data-act="exit-no">계속 하기</button>' +
+        '<button class="btn btn-ghost" data-act="exit-yes">나가기</button></div>');
+    }
+
+    function onPop() {
+      s.backs++;
+      if (s.leaving) { setTimeout(unwind, 60); return; }   // 이미 나가는 중 — 히스토리를 끝까지 되감는다
+      s.armed = false;
+      const cur = UI.current();
+      const B = Battle.state();
+
+      // 1) 전투 화면 — 바로 나가지 않고 확인
+      if (cur === 'scr-battle') {
+        resetTop();
+        if (B && B.over) { goTown(); arm(); return; }
+        if (UI.hasOverlay()) {
+          UI.closeOverlay();
+          if (B && B.paused) Battle.pause(false);
+          arm(); return;
+        }
+        if (B) { Battle.pause(true); battleConfirm(); arm(); return; }
+        goTown(); arm(); return;
+      }
+
+      // 2) 열려 있는 오버레이(준비·결과·야영·일시정지) → 닫기
+      if (UI.hasOverlay()) { resetTop(); UI.closeOverlay(); arm(); return; }
+
+      // 3) 프롤로그 → 타이틀
+      if (cur === 'scr-intro') { resetTop(); UI.show('scr-title', { noStack: true }); arm(); return; }
+
+      // 4) 서브 화면(영주성·주점·병영·모험 등) → 한 단계 뒤(거점)
+      if (!TOP_SCREENS[cur]) { resetTop(); UI.back(); arm(); return; }
+
+      // 5) 최상단 — 두 번 눌러야 종료
+      const now = Date.now();
+      if (s.lastBack && now - s.lastBack < EXIT_WINDOW) {
+        s.lastBack = 0;
+        exitConfirm();
+        arm();
+        return;
+      }
+      s.lastBack = now;
+      UI.toast('한 번 더 누르면 종료됩니다', 2000);
+      arm();
+    }
+
+    const MAX_UNWIND = 4;
+    function unwind() {
+      if (s.unwind++ >= MAX_UNWIND) return;
+      try { history.back(); } catch (e) {}
+    }
+
+    G.exit = function () {
+      s.leaving = true;
+      s.armed = false;
+      s.unwind = 0;
+      UI.closeOverlay();
+      const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+      if (standalone) { try { window.close(); } catch (e) {} }
+      unwind();
+      setTimeout(function () {
+        if (document.hidden) return;
+        UI.toast(standalone ? '앱을 닫으려면 기기 뒤로가기를 한 번 더 누르세요.' : '브라우저 탭을 직접 닫아 주세요.', 2600);
+      }, 1200);
+    };
+    G.init = function () {
+      arm();
+      window.addEventListener('popstate', onPop);
+    };
+    G.info = function () {
+      return { armed: s.armed, lastBack: s.lastBack, leaving: s.leaving, backs: s.backs,
+        screen: UI.current(), overlay: UI.hasOverlay() };
+    };
+    return G;
+  })();
+  GS.Guard = Guard;
+
   /* ---------------- 이벤트 ---------------- */
   document.addEventListener('click', function (e) {
     const el = e.target.closest('[data-act]');
@@ -346,6 +455,19 @@
         UI.closeOverlay();
         Battle.pause(false);
         break;
+      case 'back-stay':
+        UI.closeOverlay();
+        Battle.pause(false);
+        break;
+      case 'back-town':
+        leaveBattle();
+        break;
+      case 'exit-no':
+        UI.closeOverlay();
+        break;
+      case 'exit-yes':
+        Guard.exit();
+        break;
       case 'pause-resume':
         UI.closeOverlay();
         Battle.pause(false);
@@ -447,6 +569,17 @@
   if (st) GS.state = st; else GS.state = GS.newState();
   showCut(0);
   UI.show('scr-title', { noStack: true });
+  Guard.init();          // 뒤로가기 가드 — 히스토리 한 칸 확보
+
+  /* PWA: 홈 화면 추가용 서비스 워커 (Network-First) */
+  if ('serviceWorker' in navigator) {
+    const localHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (location.protocol === 'https:' || localHost) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js?v=4b').catch(function () {});
+      });
+    }
+  }
 
   global.GS.__booted = true;
 

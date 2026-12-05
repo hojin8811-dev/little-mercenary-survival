@@ -1,0 +1,64 @@
+{
+  "id": "./",
+  "name": "꼬마용병생존기",
+  "short_name": "꼬마용병생존기",
+  "description": "이세계 말년병장 용병단 실시간 난타전 RPG — 탑뷰 전장에서 지휘관 강고마를 직접 조종하세요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./?v=4b",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#151a2b",
+  "background_color": "#151a2b",
+  "categories": ["games", "roleplay", "strategy"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "preview/v4/live/live_topdown.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "탑뷰 전장 — 지휘관 강고마 직접 조종"
+    },
+    {
+      "src": "preview/v4/live/live_rally.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "집결 — 나를 따르라"
+    }
+  ]
+}

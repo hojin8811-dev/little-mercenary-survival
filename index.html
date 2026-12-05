@@ -9,10 +9,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
+<!-- PWA · 홈 화면 추가 (v4b) -->
+<link rel="manifest" href="manifest.webmanifest?v=4b">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=4b">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png?v=4b">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=4b">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=4">
+<meta name="apple-mobile-web-app-title" content="꼬마용병생존기">
+<link rel="stylesheet" href="css/style.css?v=4b">
 </head>
 <body>
 <div id="app">
@@ -31,7 +37,7 @@
     <div class="title-wrap">
       <p class="title-kicker">이세계 말년병장 용병단 RPG</p>
       <h1 class="logo"><span class="logo-line">꼬마용병</span><span class="logo-line big">생존기</span></h1>
-      <p class="title-sub">루마 왕국 아이젠 변경백령 · v4 탑뷰 전장 · 지휘관 조종 · 스킬 컷인</p>
+      <p class="title-sub">루마 왕국 아이젠 변경백령 · v4b 홈 화면 설치 · 탑뷰 전장 · 지휘관 조종</p>
       <div class="title-btns">
         <button class="btn btn-primary btn-xl" id="btnNew">⚔️ 새로 시작</button>
         <button class="btn btn-ghost btn-xl" id="btnContinue" hidden>📜 이어하기</button>
@@ -312,10 +318,10 @@
 
 </div>
 
-<script src="js/data.js?v=4"></script>
-<script src="js/game.js?v=4"></script>
-<script src="js/ui.js?v=4"></script>
-<script src="js/battle.js?v=4"></script>
-<script src="js/main.js?v=4"></script>
+<script src="js/data.js?v=4b"></script>
+<script src="js/game.js?v=4b"></script>
+<script src="js/ui.js?v=4b"></script>
+<script src="js/battle.js?v=4b"></script>
+<script src="js/main.js?v=4b"></script>
 </body>
 </html>

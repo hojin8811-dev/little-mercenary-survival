@@ -16,12 +16,12 @@
   UI.esc = esc;
 
   let toastTimer = null;
-  UI.toast = function (msg) {
+  UI.toast = function (msg, ms) {
     const t = $('#toast');
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.hidden = true; }, 1900);
+    toastTimer = setTimeout(function () { t.hidden = true; }, ms || 1900);
   };
 
   /* ---------------- 화면 전환 ---------------- */
@@ -410,8 +410,11 @@
   UI.overlay = function (html) {
     $('#ovCard').innerHTML = html;
     $('#overlay').hidden = false;
+    clearTimeout(toastTimer);
+    $('#toast').hidden = true;       // 모달이 토스트를 가리지 않게
   };
   UI.closeOverlay = function () { $('#overlay').hidden = true; $('#ovCard').innerHTML = ''; };
+  UI.hasOverlay = function () { return !$('#overlay').hidden; };
 
   /* ---------------- 전투 준비 ---------------- */
   UI.stagePrep = function (no, isBounty) {

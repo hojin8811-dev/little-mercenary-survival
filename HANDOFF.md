@@ -1,17 +1,18 @@
 # 인수인계 — 《꼬마용병생존기》 (`little-mercenary-survival`)
 
-> 기준 **v4 · 2026-12-05 · 라이브 `?v=4`**
+> 기준 **v4b · 2026-12-05 · 라이브 `?v=4b`**
 > 저장소 `https://github.com/hojin8811-dev/little-mercenary-survival` · 브랜치 `main` = GitHub Pages 루트
-> 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=4`
-> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`(v1) · `preview/v2/`(v2) · `preview/v3/`(v3) · `preview/v4/`(v4).
+> 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=4b`
+> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`(v1) · `preview/v2/`(v2) · `preview/v3/`(v3) · `preview/v4/`(v4) · `preview/v4b/`(v4b 토스트·확인창).
 
 ---
 
 ## 1. 현재 상태 (실제로 확인한 값)
 
-- **버전 v4** — **탑뷰 전장 대개편**(위에서 내려다보는 전장 + 우리 성문/성벽 + 3갈래 흙길) + **지휘관 강고마 직접 조종**(터치 조이스틱·탭 이동·WASD) + **집결(나를 따르라)** + **활 당김/화살 궤적/화살비** + **스킬 컷인 배너 3종**(전용 일러스트 신규 생성).
-- **index.html 로드**: `css/style.css?v=4`, `js/data.js?v=4`, `js/game.js?v=4`, `js/ui.js?v=4`, `js/battle.js?v=4`, `js/main.js?v=4`
-- **세이브 키**: `little-mercenary-survival-save` (버전 `v:2` — **v4에서 저장 구조 변경 없음**). v1·v2·v3 세이브 그대로 이어진다(검증 완료).
+- **버전 v4b** — v4(탑뷰 전장·지휘관 조종·집결·화살·컷인)에 **홈 화면 추가용 앱 아이콘 + PWA 매니페스트/서비스 워커 + 뒤로가기 실수 종료 방지**를 얹은 마이너 업데이트. 게임 내용·저장 구조는 v4와 동일.
+- **index.html 로드**: `css/style.css?v=4b`, `js/data.js?v=4b`, `js/game.js?v=4b`, `js/ui.js?v=4b`, `js/battle.js?v=4b`, `js/main.js?v=4b`. `<head>`에 `manifest.webmanifest?v=4b`, 192/512 아이콘, `apple-touch-icon(180)`, `mobile-web-app-capable`, `apple-mobile-web-app-*`, `theme-color #151a2b`.
+- **PWA**: `manifest.webmanifest`(standalone·portrait·start_url `./?v=4b`·192/512 any+maskable·스크린샷 2장) + `sw.js`(**Network-First**, 앱 껍데기 프리캐시, 오프라인 시 캐시 폴백).
+- **세이브 키**: `little-mercenary-survival-save` (버전 `v:2` — v4b에서 저장 구조 변경 없음). v1·v2·v3·v4 세이브 그대로 이어진다.
 - **오류 수집**: `window.__ERRS` — Playwright 검증에서 콘솔 에러 0, pageerror 0, 4xx 0.
 - **검증 환경**: Playwright Chromium(`/workspace/.cache/pw-browsers/chromium-1255/chrome-linux64/chrome`), `390×844`, DPR 2, 모바일 터치. (`LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu:/workspace/.cache/syslibs/lib/x86_64-linux-gnu`)
 
@@ -36,10 +37,26 @@
 - 콘솔 에러 0 · pageerror 0 · 4xx 0 · 가로 넘침 0.
 - 라이브 캡처 6장 `preview/v4/live/` (`live_topdown`, `live_rally`, `live_arrows`, `live_arrow_rain`, `live_cutin`, `live_result`).
 
-## 1-3. 최근 변경 내역
+### 1-3. v4b 로컬 검증 (2026-12-05, 390×844 DPR2, Python Playwright)
+
+- **PWA**: `manifest.webmanifest?v=4b` 200 · JSON 파싱 정상(name/short_name `꼬마용병생존기`, `display standalone`, `orientation portrait`, `start_url ./?v=4b`, theme/bg `#151a2b`, icons 192·512 any + 192·512 maskable + 180). 아이콘 4종 모두 200(`fetch` + `Image.naturalWidth` 192/512/180 실측). `style.css?v=4b` 200.
+- **Service Worker**: 등록 스코프 `http://…/` · `activated` · `controller true`. **오프라인 전환 후 새로고침 → 타이틀 화면 부팅 성공**(캐시 폴백). Network-First라 `?v=` 새 파일도 항상 네트워크 우선.
+- **뒤로가기 가드**(`GS.Guard.info()`로 상태 확인, `history.back()` 실제 호출):
+  - 서브 화면(영주성) → **거점 복귀**, 가드 재장전(`armed:true`).
+  - 전투 준비 오버레이 → **오버레이만 닫힘**, `scr-stages` 유지.
+  - 전투 중 → `paused:true` + 확인창 “전투 중입니다. 거점으로 돌아갈까요?” · `계속 싸운다` → 재개(`paused:false`), `거점으로` → `scr-town`·`Battle.state()` null.
+  - 거점 첫 뒤로가기 → URL 그대로 · 토스트 “한 번 더 누르면 종료됩니다”(2초) · 가드 재장전. 2.3초 뒤 다시 누르면 또 첫 번째로 취급(이탈 안 됨).
+  - 2초 안에 두 번 → “용병단을 떠날까요?” 확인창(armed 유지). `계속 하기` → 닫힘.
+  - `나가기` → 직전 페이지로 실제 이탈 확인(테스트에서 `live_topdown.png`로 이동), 앞 페이지가 없으면 안내 토스트.
+  - 전투 종료(`over`) 상태에서 뒤로가기 → 결과창 걷우고 거점 복귀. UI ◀ 버튼도 정상.
+- 콘솔 에러 0 · pageerror 0 · 4xx 0 · 가로 넘침 0(`scrollWidth 390`).
+- 캡처: `preview/v4b/v4b_back_toast.png`, `v4b_battle_back_confirm.png`, `v4b_exit_confirm.png`, `v4b_exit_left.png`, 아이콘 시트 `preview/v4b_app_icon.png`, 결과 JSON `/workspace/tmp/v4b-qa/result.json`·`result2.json`.
+
+## 1-4. 최근 변경 내역
 
 | 커밋 | 날짜 | 내용 |
 | --- | --- | --- |
+| (v4b) | 12-05 | **v4b 홈 화면 앱 아이콘·PWA** — 강고마 앱 아이콘 1024/512/192/180 + maskable, `manifest.webmanifest`, Network-First `sw.js`, 메타 태그, **뒤로가기 가드**(오버레이 닫기→서브 화면 복귀→전투 확인→두 번 눌러 종료) |
 | (v4) | 12-05 | **v4 탑뷰 전장 대개편** — 탑다운 전장(성문·3갈래 길·테마 5종·나무/바위/웅덩이/깃발), 지휘관 직접 조종(조이스틱·탭·WASD) + 집결, 활 당김·화살 궤적·화살비, 스킬 컷인 전용 일러스트 3장 + 배너 |
 | `d70d197` | 12-01 | v3 문서·라이브 병영 캡처 갱신 |
 | `36c55f4` **v2** | 12-01 | v2 전장 풀 모션(파츠 리그), 병사 100명, 전장 4테마 |
@@ -50,13 +67,19 @@
 
 | 파일 | 크기 | 역할 |
 | --- | --- | --- |
-| `index.html` | ~15KB | 화면 10개, 상단 바, 오버레이, **v4 컷인 배너**, **집결 버튼** |
+| `index.html` | ~16KB | 화면 10개, 상단 바, 오버레이, **v4 컷인 배너**, **집결 버튼**, **v4b PWA 메타** |
 | `css/style.css` | ~38KB | 전체 스타일 + v3(병영·진형·야영·각인) + **v4 컷인 배너·집결 버튼** |
+| `manifest.webmanifest` | 2KB | **v4b 신규** PWA 매니페스트 — standalone·portrait·192/512 any+maskable·스크린샷 |
+| `sw.js` | 2KB | **v4b 신규** Service Worker — Network-First + 앱 껍데기 프리캐시(`lms-v4b`) |
+| `assets/icons/icon-1024.png` | 1.1MB | **v4b 신규** 원본 앱 아이콘(1024×1024) |
+| `assets/icons/icon-512.png` · `icon-192.png` | 341/56KB | **v4b 신규** any 아이콘 |
+| `assets/icons/icon-512-maskable.png` · `icon-192-maskable.png` | 242/39KB | **v4b 신규** maskable(82% 안전영역) 아이콘 |
+| `assets/icons/apple-touch-icon.png` | 50KB | **v4b 신규** iOS 홈 화면 180×180 |
 | `js/data.js` | ~23KB | 코어 3인방·병과 7·적 10·스테이지 20·장비·상점·의뢰·랭크·프롤로그·스킬 + 진형 3·보급식 3·보스 파츠 4·야영 3·암상인 4 |
 | `js/game.js` | ~28KB | 상태/세이브(`v:2`)·스탯·고용/편성/훈련·병영·진형·보급식·야영·각인 API |
 | `js/ui.js` | ~38KB | 화면 렌더, 카드, 오버레이, 전투 준비, 병영, 야영/암상인, 대장간 각인 탭 |
 | `js/battle.js` | ~131KB | **v4 Canvas 엔진** — 탑뷰 배경 `paintScene`, 지휘관 조종/집결, 2D 추격·분리, 화살·화살비, 컷인, PNG 유닛 + 2등신 카툰 |
-| `js/main.js` | ~16KB | 부팅, 프롤로그, `data-act` 위임, **집결 버튼 바인딩** |
+| `js/main.js` | ~20KB | 부팅, 프롤로그, `data-act` 위임, **집결 버튼 바인딩**, **v4b 뒤로가기 가드(`GS.Guard`)·SW 등록** |
 | `assets/portraits/*.png` | 20장 | 오리지널 SD 캐릭터(320px 높이) |
 | `assets/cutins/sk1_goma.webp` | 162KB | **v4 신규** 강고마 일섬 컷인 (1000×667) |
 | `assets/cutins/sk2_auden.webp` | 152KB | **v4 신규** 어든 전군 돌격 컷인 |
@@ -77,6 +100,14 @@
 - **화살** — `launchArrow()`가 `B.shots`에 넣는다. `updateShots()`가 포물선 위치·꼬리(`trail` 8점)를 갱신하고 `drawShot()`이 땅 그림자 + 빛 꼬리 + 화살대/촉/깃털을 그린다. 적중 시 `hitSpark` + `stuck`(박힌 화살). `arrowRain(n)`은 하늘(y-320)에서 내려오는 `type:'rain'` 30발.
 - **컷인** — `showCutin(path, title, sub, {tag, kind})` → `#cutin.cin-{blue|gold|green}` + `.cutin-banner` 애니메이션 1.15초. 이미지는 `assets/cutins/*.webp` (1000×667, `object-fit:cover`).
 - **검증 훅** — `GS.Battle._rig`(chibi/wolf/art/gear/state/field/routes), `GS.Battle._testSpawn(n, yPct)` (적 즉시 추가 — QA 전용).
+
+### 3-1. v4b 히스토리 가드 · PWA
+
+- **가드 위치** — `js/main.js`의 `GS.Guard`(IIFE). 부팅 직후 `Guard.init()`이 `history.pushState({lmGuard:1}, '', location.href)`로 **히스토리 한 칸을 미리 쌓아 두고** `popstate`를 잡는다. 일반적인 인앱 이동은 `UI.show`만 쓰므로 히스토리를 건드리지 않는다.
+- **popstate 처리 순서** — ① 전투 화면: 끝난 전투면 결과창 걷고 거점, 오버레이(일시정지/후퇴)면 닫고 재개, 아니면 `Battle.pause(true)` + “전투 중입니다. 거점으로 돌아갈까요?” 확인 ② 열려 있는 오버레이 → 닫기 ③ 프롤로그 → 타이틀 ④ 서브 화면 → `UI.back()` ⑤ 타이틀/거점 → 첫 번째는 토스트 “한 번 더 누르면 종료됩니다”(2초), 2초 안의 두 번째는 “용병단을 떠날까요?” 확인 → `나가기`에서 `history.back()` 되감기.
+- **중요** — 처리 후에는 **항상 `arm()`으로 다시 pushState**해야 한다(안 하면 다음 뒤로가기가 페이지를 이탈시킨다). 서브 화면/오버레이를 처리할 때는 **2초 종료 타이머(`lastBack`)를 리셋**해, 시설을 나오는 길에 두 번 눌러 종료창이 뜨지 않게 했다.
+- **나가기** — `leaving=true`이면 popstate마다 `history.back()`을 이어서 불러(최대 4회) 같은 문서 히스토리까지 끝까지 되감는다. standalone이면 `window.close()`도 시도하고, 그래도 페이지가 남아 있으면 모드별 안내 토스트.
+- **PWA** — `sw.js`는 Network-First: `fetch` 성공분만 `lms-v4b` 캐시에 넣고, 실패 시 `caches.match(ignoreSearch:true)` → 내비게이션이면 캐시된 `index.html`. **절대 Cache-First로 바꾸지 말 것**(`?v=` 갱신이 막힌다). `UI.overlay()`는 토스트를 숨겨 모달을 가리지 않는다. `UI.toast(msg, ms)`로 노출 시간 조절.
 
 ## 4. 시스템 수치 (v3 그대로)
 
@@ -116,19 +147,20 @@ settings: { auto: false, speed: 1 }   // auto는 v4부터 전투 시작 시 항�
 3. **21~50 스테이지** — 언데드 지하묘지·바위산, 속성 상성, 신규 몬스터.
 4. **컷인 확장** — 마석 각인 발동·보스 등장·레벨업 컷인. 컷인 중 카메라 줌/히트스톱.
 5. **동료 스카우트/사기** — 주점 코어 대사 이벤트, 사기 게이지(집결 성공 시 상승).
-6. **PWA/오프라인 + 사운드**(BGM·활시위·타격음).
+6. **사운드**(BGM·활시위·타격음) — PWA·오프라인 껍데기는 v4b에서 완료. 설치 배너·업데이트 안내 UI는 다음 후보.
 7. **밸런스 로그** — 조종 난이도별 클리어 시간 비교.
 
 ## 8. 배포 절차
 
 ```bash
 cd /workspace/little-mercenary-survival   # = 이 작업 폴더(work-mercenary)
-# index.html의 ?v= 값을 올린 뒤
-git add -A && git commit -m "v4: ..." && git push origin main
+# index.html의 ?v= 값을 올린 뒤 (v4b에서는 sw.js의 VER도 함께)
+git add -A && git commit -m "v4b: ..." && git push origin main
 gh api repos/hojin8811-dev/little-mercenary-survival/pages --jq '.html_url,.status'
 ```
 
 - Pages는 `main` 루트에서 자동 빌드. 라이브 확인은 `?v=` 쿼리로 캐시를 피한다.
+- `sw.js`나 프리캐시 목록을 바꿀 때는 `VER`(`lms-v4b`)을 올린다. Network-First이므로 HTML·JS 갱신은 `VER`을 안 올려도 네트워크 우선으로 반영된다.
 
 ## 9. 주의
 
@@ -139,3 +171,6 @@ gh api repos/hojin8811-dev/little-mercenary-survival/pages --jq '.html_url,.stat
 - **Canvas path 주의**: `roundRect`/`arc`는 `beginPath()` 없이 쓰면 이전 경로에 이어 붙어 엉뚱한 도형이 채워진다(v4에서 성문 등불이 회색 원으로 덮였던 원인). 도형마다 `beginPath()`를 명시할 것.
 - 적이 화면 밖에서 멈춰 교착되지 않도록 인내심(7초) 로직이 있다.
 - 새 진형을 추가하면 `GS.FORMATIONS` + `formationSlots()` 분기 + 진형 카드 CSS를 함께 손본다.
+- **뒤로가기 가드**를 건드릴 때는 `GS.Guard.info()`로 `armed`가 항상 `true`인지 확인한다. popstate 처리 뒤 `arm()` 누락은 곧바로 페이지 이탈 버그가 된다.
+- **Service Worker**는 Network-First를 유지한다. 캐시 우선으로 바꾸면 `?v=` 업데이트가 사용자 기기에 눌러쏟아진다. 새 파일을 프리캐시에 넣으면 `VER`을 올린다.
+- 앱 아이콘은 `assets/icons/icon-1024.png` 원본에서 리사이즈한다(텍스트·테두리 금지, 강고마 얼굴·검·붉은 스카프). maskable은 안전영역 82%.
