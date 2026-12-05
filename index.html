@@ -3,49 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#101526">
+<meta name="theme-color" content="#0a0c12">
 <meta name="description" content="꼬마용병생존기 — 이세계 말년병장 용병단 실시간 난타전 RPG (가로 전용)">
 <title>꼬마용병생존기 — 이세계 말년병장 용병단</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<!-- PWA · 홈 화면 추가 (v6 가로 전용) -->
-<link rel="manifest" href="manifest.webmanifest?v=6">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=6">
-<link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png?v=6">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=6">
+<!-- PWA · 홈 화면 추가 (v7 가로 전용) -->
+<link rel="manifest" href="manifest.webmanifest?v=7">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=7">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png?v=7">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="꼬마용병생존기">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <div id="app">
 
-  <!-- ===== 타이틀 (가로 시네마틱) ===== -->
+  <!-- ===== 타이틀 (풀블리드 시네마틱) ===== -->
   <section class="screen active" id="scr-title">
-    <div class="title-art">
-      <img src="assets/title.jpg" alt="꼬마용병생존기 키 아트">
-      <div class="title-art-fade"></div>
-      <span class="title-ver">v6 · LANDSCAPE</span>
+    <div class="title-hero">
+      <img class="title-bg" src="assets/title.jpg" alt="꼬마용병생존기 키 아트">
+      <div class="title-shade"></div>
+      <div class="title-ember"></div>
     </div>
     <div class="title-wrap">
-      <p class="title-kicker">이세계 말년병장 용병단 RPG</p>
+      <p class="title-kicker"><span data-ico="star"></span> 이세계 말년병장 용병단 RPG</p>
       <h1 class="logo"><span class="logo-l1">꼬마용병</span><span class="logo-l2">생존기</span></h1>
       <p class="title-sub">루마 왕국 아이젠 변경백령 · 성벽 없는 가로 전장 · 10부대 100명 난타전</p>
       <div class="title-btns">
-        <button class="btn btn-primary btn-xl" id="btnNew">⚔️ 새로 시작</button>
-        <button class="btn btn-ghost btn-xl" id="btnContinue" hidden>📜 이어하기</button>
+        <button class="btn btn-gold btn-xl" id="btnNew"><span data-ico="swords"></span><b>새로 시작</b></button>
+        <button class="btn btn-iron btn-xl" id="btnContinue" hidden><span data-ico="scroll"></span><b>이어하기</b></button>
       </div>
       <div class="title-feats">
-        <span>⚔️ 지휘관 직접 조종</span><span>📣 나를 따르라</span><span>🏹 일제 사격</span>
+        <span><i data-ico="sword"></i>지휘관 직접 조종</span>
+        <span><i data-ico="horn"></i>나를 따르라</span>
+        <span><i data-ico="volley"></i>일제 사격</span>
       </div>
       <div class="title-foot">
-        <button class="btn btn-mini" id="btnTitleHelp">❓ 게임 안내</button>
+        <button class="btn btn-mini btn-iron" id="btnTitleHelp"><span data-ico="help"></span>게임 안내</button>
         <span class="title-credit">기획 배호진 · 개발 키링</span>
       </div>
     </div>
+    <span class="title-ver">v7 · LANDSCAPE</span>
   </section>
 
   <!-- ===== 4컷 프롤로그 (가로 웹툰) ===== -->
@@ -66,83 +69,101 @@
       <div class="intro-dots" id="introDots"></div>
       <p class="intro-side-hint">컷을 넘기며 이야기를 확인하세요.</p>
       <div class="intro-btns">
-        <button class="btn btn-primary" id="btnNextCut">다음 컷 ▶</button>
-        <button class="btn btn-ghost" id="btnSkipIntro">건너뛰기</button>
+        <button class="btn btn-gold" id="btnNextCut"><b>다음 컷</b><span data-ico="chevron"></span></button>
+        <button class="btn btn-iron" id="btnSkipIntro">건너뛰기</button>
       </div>
     </div>
   </section>
 
-  <!-- ===== 공통 상단 바 ===== -->
+  <!-- ===== 공통 상단 바 (하위 화면) ===== -->
   <header id="topbar" hidden>
     <div class="tb-left">
       <span class="rank-badge" id="tbRank">B</span>
       <span class="tb-name" id="tbWhere">아이젠 변경백령</span>
     </div>
     <div class="tb-right">
-      <span class="res" id="tbGold">💰 0</span>
-      <span class="res" id="tbBone">🦴 0</span>
-      <span class="res" id="tbClaw">🐾 0</span>
-      <span class="res" id="tbStone">💎 0</span>
+      <span class="res" id="tbGold"><i data-ico="coin"></i><b>0</b></span>
+      <span class="res" id="tbBone"><i data-ico="bone"></i><b>0</b></span>
+      <span class="res" id="tbClaw"><i data-ico="claw"></i><b>0</b></span>
+      <span class="res" id="tbStone"><i data-ico="gem"></i><b>0</b></span>
     </div>
   </header>
 
-  <!-- ===== 거점 (가로 대시보드) ===== -->
+  <!-- ===== 거점 — 살아있는 요새 로비 씬 ===== -->
   <section class="screen" id="scr-town">
-    <div class="town-wrap">
-      <div class="town-left">
-        <div class="town-hero">
-          <div class="town-crest">🏰</div>
-          <div class="town-title">
-            <h2>아이젠 변경백령</h2>
-            <p>검은 숲과 맞닿은 최전방 요새 도시</p>
-          </div>
-          <span class="rank-badge big" id="townRank">B</span>
+    <div class="town-scene">
+      <img class="town-bg" src="assets/town_bg.webp" alt="아이젠 변경백령 요새 마을">
+      <div class="town-shade"></div>
+
+      <header class="town-hud">
+        <div class="town-realm">
+          <span class="realm-crest" data-ico="castle"></span>
+          <div class="realm-txt"><b>아이젠 변경백령</b><small>검은 숲 최전방 요새 도시</small></div>
         </div>
-        <button class="adv-banner" id="btnAdventure">
-          <span class="adv-ico">🗺️</span>
-          <span class="adv-txt"><b>모험 출발</b><small id="advSub">고블린 부락 · 스테이지 1</small></span>
-          <span class="adv-go">▶</span>
+        <div class="town-res">
+          <span class="tres" id="townGold"><i data-ico="coin"></i><b>0</b></span>
+          <span class="tres" id="townBone"><i data-ico="bone"></i><b>0</b></span>
+          <span class="tres" id="townClaw"><i data-ico="claw"></i><b>0</b></span>
+          <span class="tres" id="townStone"><i data-ico="gem"></i><b>0</b></span>
+        </div>
+        <div class="town-rank"><span class="rank-badge big" id="townRank">B</span></div>
+      </header>
+
+      <button class="tsign t-castle" data-act="fac" data-fac="castle">
+        <span class="tsign-med" data-ico="castle"></span>
+        <span class="tsign-txt"><b>영주성</b><small>토벌 의뢰 · 훈장</small></span>
+        <span class="fac-dot" id="dotCastle" hidden></span>
+      </button>
+      <button class="tsign t-guild" data-act="fac" data-fac="guild">
+        <span class="tsign-med" data-ico="scroll"></span>
+        <span class="tsign-txt"><b>용병소</b><small>랭크 · 현상수배</small></span>
+        <span class="fac-dot" id="dotGuild" hidden></span>
+      </button>
+      <button class="tsign t-tavern" data-act="fac" data-fac="tavern">
+        <span class="tsign-med" data-ico="mug"></span>
+        <span class="tsign-txt"><b>여관 &amp; 주점</b><small>고용 · 10부대 편성</small></span>
+      </button>
+      <button class="tsign t-barracks" data-act="fac" data-fac="barracks">
+        <span class="tsign-med" data-ico="helmet"></span>
+        <span class="tsign-txt"><b>병영</b><small>점호 · 삽질 · 취사반</small></span>
+        <span class="fac-dot" id="dotBarracks" hidden></span>
+      </button>
+      <button class="tsign t-forge" data-act="fac" data-fac="forge">
+        <span class="tsign-med" data-ico="anvil"></span>
+        <span class="tsign-txt"><b>대장간</b><small>제작 · 강화 · 각인</small></span>
+      </button>
+      <button class="tsign t-shop" data-act="fac" data-fac="shop">
+        <span class="tsign-med" data-ico="cart"></span>
+        <span class="tsign-txt"><b>상점</b><small>물약 · 야영 · 전술</small></span>
+      </button>
+
+      <div class="town-panel">
+        <button class="tp-squad" data-act="fac" data-fac="tavern">
+          <span class="tp-faces" id="townFaces"></span>
+          <span class="tp-txt"><b id="townSquad">3/10부대 출진</b><small>전투력 <em id="townPower">0</em> · <span id="townRankName">B급 용병단</span></small></span>
+          <span class="tp-go">편성<span data-ico="chevron"></span></span>
         </button>
-        <div class="squad-strip" id="townSquad"></div>
-        <div class="town-daily" id="townDaily"></div>
-        <div class="town-note" id="townNote"></div>
+        <div class="tp-daily" id="townDaily"></div>
       </div>
-      <div class="facility-grid">
-        <button class="facility" data-act="fac" data-fac="castle">
-          <span class="fac-ico">🏰</span><b>영주성</b><small>토벌 의뢰 · 훈장</small>
-          <span class="fac-dot" id="dotCastle" hidden></span>
-        </button>
-        <button class="facility" data-act="fac" data-fac="guild">
-          <span class="fac-ico">📜</span><b>용병소</b><small>랭크 심사 · 현상수배</small>
-          <span class="fac-dot" id="dotGuild" hidden></span>
-        </button>
-        <button class="facility" data-act="fac" data-fac="tavern">
-          <span class="fac-ico">🍻</span><b>여관 &amp; 주점</b><small>고용 · 10부대 편성</small>
-        </button>
-        <button class="facility" data-act="fac" data-fac="barracks">
-          <span class="fac-ico">🪖</span><b>병영</b><small>점호 · 삽질 · 취사반</small>
-          <span class="fac-dot" id="dotBarracks" hidden></span>
-        </button>
-        <button class="facility" data-act="fac" data-fac="forge">
-          <span class="fac-ico">⚒️</span><b>대장간</b><small>제작 · 강화 · 각인</small>
-        </button>
-        <button class="facility" data-act="fac" data-fac="shop">
-          <span class="fac-ico">🏪</span><b>상점</b><small>물약 · 야영 · 전술</small>
-        </button>
-      </div>
+
+      <button class="town-cta" id="btnAdventure">
+        <span class="cta-med" data-ico="map"></span>
+        <span class="cta-txt"><b>모험 출전</b><small id="advSub">고블린 부락 · 스테이지 1</small></span>
+        <span class="cta-arrow" data-ico="chevron"></span>
+      </button>
     </div>
   </section>
 
   <!-- ===== 영주성 ===== -->
   <section class="screen sub" id="scr-castle">
     <div class="sub-head">
-      <button class="btn btn-back" data-act="back">◀</button>
-      <div class="sub-title"><h2>🏰 영주성</h2><p>변경백의 토벌 의뢰와 왕국 훈장</p></div>
+      <button class="btn btn-back" data-act="back"><span data-ico="back"></span></button>
+      <div class="sub-title"><h2><span data-ico="castle"></span>영주성</h2><p>변경백의 토벌 의뢰와 왕국 훈장</p></div>
     </div>
     <div class="sub-body two-col">
       <aside class="rail">
         <div class="panel honor-panel">
-          <div class="honor-medal">🎖️</div>
+          <div class="honor-medal" data-ico="medal"></div>
           <div><b>왕국 훈장 <span id="medalCount">0</span>개</b>
           <p class="muted small">훈장은 용병단 랭크 심사(S급)에 쓰인다.</p></div>
         </div>
@@ -155,8 +176,8 @@
   <!-- ===== 용병소 ===== -->
   <section class="screen sub" id="scr-guild">
     <div class="sub-head">
-      <button class="btn btn-back" data-act="back">◀</button>
-      <div class="sub-title"><h2>📜 용병소</h2><p>용병단 랭크 심사와 일일 현상수배</p></div>
+      <button class="btn btn-back" data-act="back"><span data-ico="back"></span></button>
+      <div class="sub-title"><h2><span data-ico="scroll"></span>용병소</h2><p>용병단 랭크 심사와 일일 현상수배</p></div>
     </div>
     <div class="sub-body two-col">
       <aside class="rail rank-rail">
@@ -165,7 +186,7 @@
             <div><b id="rankName">B급 용병단</b><p class="muted small" id="rankDesc">동네 고블린은 쫓아낼 수 있는 수준</p></div>
           </div>
           <div class="rank-next" id="rankNext"></div>
-          <button class="btn btn-primary block" id="btnRankUp" data-act="rank-up">랭크 심사 신청</button>
+          <button class="btn btn-gold block" id="btnRankUp" data-act="rank-up">랭크 심사 신청</button>
         </div>
       </aside>
       <div class="scroll-body guild-right">
@@ -188,8 +209,8 @@
   <!-- ===== 주점 ===== -->
   <section class="screen sub" id="scr-tavern">
     <div class="sub-head">
-      <button class="btn btn-back" data-act="back">◀</button>
-      <div class="sub-title"><h2>🍻 여관 &amp; 주점</h2><p>고마 용병단 본부 · 고용과 편성</p></div>
+      <button class="btn btn-back" data-act="back"><span data-ico="back"></span></button>
+      <div class="sub-title"><h2><span data-ico="mug"></span>여관 &amp; 주점</h2><p>고마 용병단 본부 · 고용과 편성</p></div>
       <div class="tabs inline">
         <button class="tab active" data-tab="hire">용병 고용</button>
         <button class="tab" data-tab="squad">10부대 편성</button>
@@ -202,7 +223,7 @@
           <div class="panel core-strip" id="coreStrip"></div>
           <div class="hire-side">
             <h3 class="sec-title">오늘의 신병</h3>
-            <button class="btn btn-mini" id="btnReroll" data-act="reroll">🔄 명단 갱신 <span id="rerollCost">80</span>💰</button>
+            <button class="btn btn-mini btn-iron" id="btnReroll" data-act="reroll"><span data-ico="refresh"></span>명단 갱신 <span id="rerollCost">80</span><i class="ires" data-ico="coin"></i></button>
           </div>
         </div>
         <div class="scroll-body flat"><div id="hireList" class="card-grid three"></div></div>
@@ -226,8 +247,8 @@
   <!-- ===== 대장간 ===== -->
   <section class="screen sub" id="scr-forge">
     <div class="sub-head">
-      <button class="btn btn-back" data-act="back">◀</button>
-      <div class="sub-title"><h2>⚒️ 대장간</h2><p>전리품으로 무기·방어구 제작과 강화</p></div>
+      <button class="btn btn-back" data-act="back"><span data-ico="back"></span></button>
+      <div class="sub-title"><h2><span data-ico="anvil"></span>대장간</h2><p>전리품으로 무기·방어구 제작과 강화</p></div>
       <div class="tabs inline">
         <button class="tab active" data-tab="craft">제작</button>
         <button class="tab" data-tab="bag">보유 장비</button>
@@ -246,8 +267,8 @@
   <!-- ===== 상점 ===== -->
   <section class="screen sub" id="scr-shop">
     <div class="sub-head">
-      <button class="btn btn-back" data-act="back">◀</button>
-      <div class="sub-title"><h2>🏪 상점</h2><p>회복 물약 · 야영 장비 · 진형 전술서</p></div>
+      <button class="btn btn-back" data-act="back"><span data-ico="back"></span></button>
+      <div class="sub-title"><h2><span data-ico="cart"></span>상점</h2><p>회복 물약 · 야영 장비 · 진형 전술서</p></div>
     </div>
     <div class="sub-body">
       <div class="scroll-body"><div id="shopList" class="card-grid three"></div>
@@ -259,25 +280,25 @@
   <!-- ===== 병영 ===== -->
   <section class="screen sub" id="scr-barracks">
     <div class="sub-head">
-      <button class="btn btn-back" data-act="back">◀</button>
-      <div class="sub-title"><h2>🪖 병영</h2><p>말년병장의 군대 짬바 · 점호와 진지공사</p></div>
+      <button class="btn btn-back" data-act="back"><span data-ico="back"></span></button>
+      <div class="sub-title"><h2><span data-ico="helmet"></span>병영</h2><p>말년병장의 군대 짬바 · 점호와 진지공사</p></div>
     </div>
     <div class="sub-body three-col">
       <div class="col">
         <div class="panel drill-panel">
           <div class="drill-top">
-            <span class="drill-ico">🪖</span>
+            <span class="drill-ico" data-ico="helmet"></span>
             <div><b>아침 점호 &amp; 각개전투 훈련</b><p class="muted small">훈련도가 높을수록 다음 전투 전군 공격력·사기 상승</p></div>
           </div>
           <div class="gauge"><div class="gauge-fill" id="drillFill"></div><span class="gauge-txt" id="drillPct">0%</span></div>
           <div class="buff-line" id="drillBuff"></div>
-          <button class="btn btn-primary block" id="btnDrill" data-act="drill">점호 + 각개전투</button>
+          <button class="btn btn-gold block" id="btnDrill" data-act="drill">점호 + 각개전투</button>
           <p class="goma-line" id="drillLine">“야, 줄 똑바로 안 서냐? 군기가 빠졌어!”</p>
         </div>
         <div class="panel dig-panel">
-          <div class="shop-ico">⛏️</div>
+          <div class="shop-ico" data-ico="shovel"></div>
           <div class="shop-main"><b>성벽 보수 삽질</b><p id="barracksNote">야전삽으로 비상금을 법니다.</p></div>
-          <button class="btn btn-primary btn-mini" id="btnDig" data-act="dig">삽질</button>
+          <button class="btn btn-iron btn-mini" id="btnDig" data-act="dig">삽질</button>
         </div>
       </div>
       <div class="col scroll-body">
@@ -295,8 +316,8 @@
   <!-- ===== 모험 스테이지 ===== -->
   <section class="screen sub" id="scr-stages">
     <div class="sub-head">
-      <button class="btn btn-back" data-act="back">◀</button>
-      <div class="sub-title"><h2>🗺️ 모험</h2><p>고블린 부락 &amp; 늑대 숲 · 스테이지 1~20</p></div>
+      <button class="btn btn-back" data-act="back"><span data-ico="back"></span></button>
+      <div class="sub-title"><h2><span data-ico="map"></span>모험</h2><p>고블린 부락 &amp; 늑대 숲 · 스테이지 1~20</p></div>
       <div class="region-tabs inline">
         <button class="rtab active" data-region="0">고블린 부락</button>
         <button class="rtab" data-region="1">늑대 숲</button>
@@ -307,47 +328,49 @@
     </div>
   </section>
 
-  <!-- ===== 전투 (가로 전장) ===== -->
+  <!-- ===== 전투 (가로 전장 · 플로팅 메탈 HUD) ===== -->
   <section class="screen battle" id="scr-battle">
-    <div class="bt-top">
-      <button class="btn btn-back light" id="btnFlee">◀</button>
-      <div class="bt-name">
-        <span id="bhStage">스테이지 1 · 고블린 부락 입구</span>
-        <b id="bhWave">웨이브 1 / 3</b>
-      </div>
-      <div class="bt-boss" id="bossBar" hidden>
-        <span class="bt-boss-ico">☠️</span>
-        <span id="bossName">두목</span>
-        <div class="bb-track"><div class="bb-fill" id="bossFill"></div></div>
-      </div>
-      <div class="bt-tools">
-        <button class="tb-btn" id="btnSound" aria-label="소리 켜기/끄기">🔊</button>
-        <button class="tb-btn" id="btnSpeed">▶×1</button>
-        <button class="tb-btn" id="btnAuto">🤖 자동</button>
-        <button class="tb-btn" id="btnPause">⏸</button>
-      </div>
-    </div>
     <div class="bt-stage">
-      <canvas id="battleCanvas" width="844" height="358"></canvas>
+      <canvas id="battleCanvas" width="844" height="390"></canvas>
+
+      <div class="bt-hud">
+        <div class="bh-left">
+          <button class="hud-btn bh-back" id="btnFlee" aria-label="후퇴"><span data-ico="back"></span></button>
+          <div class="bh-stage"><span id="bhStage">스테이지 1 · 고블린 부락 입구</span><b id="bhWave">웨이브 1 / 3</b></div>
+        </div>
+        <div class="bh-boss" id="bossBar" hidden>
+          <span class="bh-boss-ico" data-ico="skull"></span>
+          <span id="bossName">두목</span>
+          <div class="bb-track"><div class="bb-fill" id="bossFill"></div></div>
+        </div>
+        <div class="bh-right">
+          <button class="hud-btn" id="btnSound" aria-label="소리 켜기/끄기"><span data-ico="sound"></span></button>
+          <button class="hud-btn" id="btnSpeed"><span data-ico="speed"></span><b>×1</b></button>
+          <button class="hud-btn" id="btnAuto"><span data-ico="gear"></span><b>자동</b></button>
+          <button class="hud-btn" id="btnPause"><span data-ico="pause"></span></button>
+        </div>
+      </div>
+
       <div class="joy-hint" id="joyHint"><span class="joy-ring"></span>드래그 / 탭으로 지휘관 조종</div>
+
       <div class="bt-actions">
         <button id="btnRally" class="act-rally" aria-label="나를 따르라">
-          <span class="rally-ico">📣</span>
+          <span class="rally-ico"><span data-ico="horn"></span></span>
           <span class="rally-label">나를<br>따르라</span>
           <span class="rally-cd"></span>
         </button>
         <div class="act-skills">
           <button class="act-skill" id="sk1" data-sk="1">
-            <span class="sk-ico">⚡</span><span class="sk-nm">일섬</span><span class="sk-cd" id="sk1cd"></span>
+            <span class="sk-ico" data-ico="slash"></span><span class="sk-nm">일섬</span><span class="sk-cd" id="sk1cd"></span>
           </button>
           <button class="act-skill" id="sk2" data-sk="2">
-            <span class="sk-ico">🐎</span><span class="sk-nm">전군돌격</span><span class="sk-cd" id="sk2cd"></span>
+            <span class="sk-ico" data-ico="banner"></span><span class="sk-nm">전군돌격</span><span class="sk-cd" id="sk2cd"></span>
           </button>
           <button class="act-skill" id="sk3" data-sk="3">
-            <span class="sk-ico">🏹</span><span class="sk-nm">일제사격</span><span class="sk-cd" id="sk3cd"></span>
+            <span class="sk-ico" data-ico="volley"></span><span class="sk-nm">일제사격</span><span class="sk-cd" id="sk3cd"></span>
           </button>
           <button class="act-skill potion" id="btnPotion">
-            <span class="sk-ico">🧪</span><span class="sk-nm">물약 <b id="potionLeft">0</b></span>
+            <span class="sk-ico" data-ico="potion"></span><span class="sk-nm">물약 <b id="potionLeft">0</b></span>
           </button>
         </div>
       </div>
@@ -378,9 +401,9 @@
       <div class="rg-phone">
         <span class="rg-phone-speaker"></span>
         <span class="rg-phone-screen">
-          <span class="rg-sword">⚔️</span>
+          <span class="rg-sword" data-ico="swords"></span>
         </span>
-        <span class="rg-rotate">↻</span>
+        <span class="rg-rotate" data-ico="refresh"></span>
       </div>
       <h2>화면을 가로로 돌려 주세요</h2>
       <p>《꼬마용병생존기》는 <b>가로 전용</b>(844×390)으로 제작된 게임입니다.<br>기기를 옆으로 눕히면 바로 시작됩니다.</p>
@@ -389,11 +412,12 @@
 
 </div>
 
-<script src="js/data.js?v=6"></script>
-<script src="js/game.js?v=6"></script>
-<script src="js/sound.js?v=6"></script>
-<script src="js/ui.js?v=6"></script>
-<script src="js/battle.js?v=6"></script>
-<script src="js/main.js?v=6"></script>
+<script src="js/data.js?v=7"></script>
+<script src="js/icons.js?v=7"></script>
+<script src="js/game.js?v=7"></script>
+<script src="js/sound.js?v=7"></script>
+<script src="js/ui.js?v=7"></script>
+<script src="js/battle.js?v=7"></script>
+<script src="js/main.js?v=7"></script>
 </body>
 </html>

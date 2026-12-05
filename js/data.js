@@ -40,25 +40,25 @@
 
   /* ---------- 고용 병과 7종 ---------- */
   GS.CLASSES = {
-    infantry: { key: 'infantry', img: 'assets/portraits/infantry.png', name: '근접 보병', icon: '🗡️', role: '근접 딜러',
+    infantry: { key: 'infantry', img: 'assets/portraits/infantry.png', name: '근접 보병', icon: 'sword', role: '근접 딜러',
       hp: 460, atk: 23, def: 13, aspd: 1.0, range: 28, spd: 70, size: 14, color: '#c98a3c',
       cost: 140, desc: '값싸고 튼튼한 앞줄 요원. 10부대의 근육.' },
-    spear: { key: 'spear', img: 'assets/portraits/spear.png', name: '창병', icon: '🔱', role: '견제형 근접',
+    spear: { key: 'spear', img: 'assets/portraits/spear.png', name: '창병', icon: 'spear', role: '견제형 근접',
       hp: 400, atk: 21, def: 11, aspd: 0.95, range: 46, spd: 70, size: 14, color: '#8fa1c7',
       cost: 150, desc: '긴 사거리로 앞줄을 2열에서 찌른다.' },
-    crossbow: { key: 'crossbow', img: 'assets/portraits/crossbow.png', name: '석궁병', icon: '🏹', role: '원거리 딜러',
+    crossbow: { key: 'crossbow', img: 'assets/portraits/crossbow.png', name: '석궁병', icon: 'bow', role: '원거리 딜러',
       hp: 320, atk: 25, def: 8, aspd: 1.05, range: 168, spd: 64, size: 14, color: '#7b6bd6',
       cost: 180, desc: '느리지만 묵직한 한 방. 소피의 화력 지원.' },
-    shield: { key: 'shield', img: 'assets/portraits/shield.png', name: '중장 방패병', icon: '🛡️', role: '서브 탱커',
+    shield: { key: 'shield', img: 'assets/portraits/shield.png', name: '중장 방패병', icon: 'shield', role: '서브 탱커',
       hp: 820, atk: 13, def: 28, aspd: 0.75, range: 26, spd: 52, size: 15, color: '#5e7d99',
       cost: 190, desc: '어든과 함께 방패벽을 만든다.' },
-    priest: { key: 'priest', img: 'assets/portraits/priest.png', name: '사제', icon: '✨', role: '힐러',
+    priest: { key: 'priest', img: 'assets/portraits/priest.png', name: '사제', icon: 'sparkle', role: '힐러',
       hp: 340, atk: 9, def: 9, aspd: 1.0, range: 150, spd: 62, size: 14, color: '#e5c1e8',
       cost: 220, desc: '가장 다친 아군을 회복시킨다. 난타전의 생명줄.' },
-    mage: { key: 'mage', img: 'assets/portraits/mage.png', name: '원소 마법사', icon: '🔮', role: '범위 마법',
+    mage: { key: 'mage', img: 'assets/portraits/mage.png', name: '원소 마법사', icon: 'staff', role: '범위 마법',
       hp: 300, atk: 28, def: 6, aspd: 0.85, range: 160, spd: 60, size: 14, color: '#66c8e0',
       cost: 260, desc: '화염구가 터지면 몬스터가 뭉텅이로 날아간다.' },
-    cavalry: { key: 'cavalry', img: 'assets/portraits/cavalry.png', name: '기병대', icon: '🐎', role: '돌격',
+    cavalry: { key: 'cavalry', img: 'assets/portraits/cavalry.png', name: '기병대', icon: 'swords', role: '돌격',
       hp: 560, atk: 27, def: 15, aspd: 0.95, range: 32, spd: 104, size: 15, color: '#d0703f',
       cost: 300, desc: '빠르게 치고 들어와 충격 피해를 준다.' }
   };
@@ -155,24 +155,24 @@
 
   /* ---------- 대장간 장비 ---------- */
   GS.ITEMS = {
-    boneDagger:  { id: 'boneDagger', name: '뼈 단검', slot: 'weapon', icon: '🗡️', atk: 7, mats: { bone: 3 }, gold: 80, tier: 1, desc: '고블린 뼈를 갈아 만든 초보자용 단검.' },
-    ironSword:   { id: 'ironSword', name: '철 검', slot: 'weapon', icon: '⚔️', atk: 13, mats: { bone: 4, claw: 2 }, gold: 240, tier: 2, desc: '대장간 기본기. 어딘가 듬직하다.' },
-    steelBlade:  { id: 'steelBlade', name: '강철 대검', slot: 'weapon', icon: '🗡️', atk: 24, mats: { stone: 5, claw: 3 }, gold: 620, tier: 3, desc: '마석을 벼려 만든 대검. 일섬이 무거워진다.' },
-    hunterBow:   { id: 'hunterBow', name: '사냥꾼의 장궁', slot: 'weapon', icon: '🏹', atk: 16, mats: { claw: 4, bone: 2 }, gold: 320, tier: 2, desc: '소피가 탐내는 늑대 힘줄 장궁.' },
-    manaStaff:   { id: 'manaStaff', name: '마석 지팡이', slot: 'weapon', icon: '🔮', atk: 19, mats: { stone: 4, bone: 2 }, gold: 460, tier: 2, desc: '마석이 박힌 지팡이. 마법이 커진다.' },
-    leatherArmor:{ id: 'leatherArmor', name: '가죽 갑옷', slot: 'armor', icon: '🧥', def: 6, mats: { claw: 2, bone: 3 }, gold: 110, tier: 1, desc: '늑대 가죽을 꿰맨 가벼운 갑옷.' },
-    chainMail:   { id: 'chainMail', name: '사슬 갑옷', slot: 'armor', icon: '🛡️', def: 13, mats: { stone: 3, claw: 4 }, gold: 420, tier: 2, desc: '고블린 철 조각을 엮은 사슬 갑옷.' },
-    bulwark:     { id: 'bulwark', name: '철벽 방패', slot: 'armor', icon: '🛡️', def: 20, mats: { bone: 6, stone: 4 }, gold: 560, tier: 3, desc: '어든이 들면 진짜 성벽이 된다.' }
+    boneDagger:  { id: 'boneDagger', name: '뼈 단검', slot: 'weapon', icon: 'dagger', atk: 7, mats: { bone: 3 }, gold: 80, tier: 1, desc: '고블린 뼈를 갈아 만든 초보자용 단검.' },
+    ironSword:   { id: 'ironSword', name: '철 검', slot: 'weapon', icon: 'sword', atk: 13, mats: { bone: 4, claw: 2 }, gold: 240, tier: 2, desc: '대장간 기본기. 어딘가 듬직하다.' },
+    steelBlade:  { id: 'steelBlade', name: '강철 대검', slot: 'weapon', icon: 'greatsword', atk: 24, mats: { stone: 5, claw: 3 }, gold: 620, tier: 3, desc: '마석을 벼려 만든 대검. 일섬이 무거워진다.' },
+    hunterBow:   { id: 'hunterBow', name: '사냥꾼의 장궁', slot: 'weapon', icon: 'bow', atk: 16, mats: { claw: 4, bone: 2 }, gold: 320, tier: 2, desc: '소피가 탐내는 늑대 힘줄 장궁.' },
+    manaStaff:   { id: 'manaStaff', name: '마석 지팡이', slot: 'weapon', icon: 'staff', atk: 19, mats: { stone: 4, bone: 2 }, gold: 460, tier: 2, desc: '마석이 박힌 지팡이. 마법이 커진다.' },
+    leatherArmor:{ id: 'leatherArmor', name: '가죽 갑옷', slot: 'armor', icon: 'armor', def: 6, mats: { claw: 2, bone: 3 }, gold: 110, tier: 1, desc: '늑대 가죽을 꿰맨 가벼운 갑옷.' },
+    chainMail:   { id: 'chainMail', name: '사슬 갑옷', slot: 'armor', icon: 'chain', def: 13, mats: { stone: 3, claw: 4 }, gold: 420, tier: 2, desc: '고블린 철 조각을 엮은 사슬 갑옷.' },
+    bulwark:     { id: 'bulwark', name: '철벽 방패', slot: 'armor', icon: 'shield', def: 20, mats: { bone: 6, stone: 4 }, gold: 560, tier: 3, desc: '어든이 들면 진짜 성벽이 된다.' }
   };
   GS.ENHANCE_MAX = 5;
 
   /* ---------- 상점 ---------- */
   GS.SHOP = [
-    { id: 'potion', name: '회복 물약', icon: '🧪', price: 70, desc: '전투 중 아군 전체 회복 30% · 1개 소모' },
-    { id: 'tent', name: '야영 장비', icon: '⛺', price: 130, desc: '출전 시 아군 전체에 최대 체력 18% 보호막' },
-    { id: 'scrollShield', name: '진형 전술서 · 방패벽', icon: '📕', price: 300, desc: '출전 시 12초간 아군 방어력 +50%' },
-    { id: 'scrollVolley', name: '진형 전술서 · 화살비', icon: '📗', price: 340, desc: '출전 즉시 적 전체에 화살비 피해' },
-    { id: 'scrollCharge', name: '진형 전술서 · 돌격', icon: '📘', price: 320, desc: '출전 시 12초간 아군 공격력 +35%·이동 +30%' }
+    { id: 'potion', name: '회복 물약', icon: 'potion', price: 70, desc: '전투 중 아군 전체 회복 30% · 1개 소모' },
+    { id: 'tent', name: '야영 장비', icon: 'tent', price: 130, desc: '출전 시 아군 전체에 최대 체력 18% 보호막' },
+    { id: 'scrollShield', name: '진형 전술서 · 방패벽', icon: 'bookShield', price: 300, desc: '출전 시 12초간 아군 방어력 +50%' },
+    { id: 'scrollVolley', name: '진형 전술서 · 화살비', icon: 'bookVolley', price: 340, desc: '출전 즉시 적 전체에 화살비 피해' },
+    { id: 'scrollCharge', name: '진형 전술서 · 돌격', icon: 'bookCharge', price: 320, desc: '출전 시 12초간 아군 공격력 +35%·이동 +30%' }
   ];
 
   /* ---------- 영주성 메인 의뢰 ---------- */
@@ -227,9 +227,9 @@
   GS.unitExpNeed = function (lvl) { return 50 + (lvl - 1) * 40; };
 
   GS.SKILLS = [
-    { id: 1, name: '검도 머리치기 일섬', short: '일섬', icon: '⚡', cd: 13, desc: '강고마가 가장 강한 적에게 돌진해 5배 참격 + 주변 2배 피해' },
-    { id: 2, name: '전군 돌격', short: '전군 돌격', icon: '🐎', cd: 20, desc: '10초간 아군 전체 공격력 +30%, 이동속도 +45%' },
-    { id: 3, name: '일제 사격', short: '일제 사격', icon: '🏹', cd: 16, desc: '원거리 부대가 3연속 화살비를 퍼붓는다' }
+    { id: 1, name: '검도 머리치기 일섬', short: '일섬', icon: 'slash', cd: 13, desc: '강고마가 가장 강한 적에게 돌진해 5배 참격 + 주변 2배 피해' },
+    { id: 2, name: '전군 돌격', short: '전군 돌격', icon: 'banner', cd: 20, desc: '10초간 아군 전체 공격력 +30%, 이동속도 +45%' },
+    { id: 3, name: '일제 사격', short: '일제 사격', icon: 'volley', cd: 16, desc: '원거리 부대가 3연속 화살비를 퍼붓는다' }
   ];
 
   /* ============================================================
@@ -239,17 +239,17 @@
   /* ---------- 10부대 진형(Formation) 3종 ---------- */
   GS.FORMATIONS = {
     ironwall: {
-      key: 'ironwall', name: '철벽 진형', icon: '🛡️', tag: '방어형',
+      key: 'ironwall', name: '철벽 진형', icon: 'shield', tag: '방어형',
       desc: '방패병·탱커를 전열에 세우고 원거리는 후열에 붙인다. 후열 피해 -25%, 전군 방어 +15%.',
       buffs: { def: 0.15, rearDamage: -0.25 }
     },
     wing: {
-      key: 'wing', name: '학익진', icon: '🪽', tag: '포위형',
+      key: 'wing', name: '학익진', icon: 'wing', tag: '포위형',
       desc: '기병·원거리를 좌우 날개로 펼친다. 공격속도 +18%, 치명타 +12%.',
       buffs: { aspd: 0.18, crit: 0.12 }
     },
     spear: {
-      key: 'spear', name: '송곳 진형', icon: '🔺', tag: '돌파형',
+      key: 'spear', name: '송곳 진형', icon: 'spike', tag: '돌파형',
       desc: '강고마를 선봉 중앙에 세워 돌파한다. 이동속도 +30%, 선봉 공격력 +35%.',
       buffs: { spd: 0.30, frontAtk: 0.35 }
     }
@@ -259,15 +259,15 @@
   /* ---------- 취사반 보급 요리 ---------- */
   GS.MEALS = {
     jjambap: {
-      id: 'jjambap', name: '부대 짬밥', icon: '🍚', gold: 40, mats: { bone: 2, claw: 1 },
+      id: 'jjambap', name: '부대 짬밥', icon: 'bowl', gold: 40, mats: { bone: 2, claw: 1 },
       desc: '다음 전투 전군 공격력 +20%', buff: { atk: 0.20 }
     },
     ration: {
-      id: 'ration', name: '전투식량', icon: '🍫', gold: 70, mats: { claw: 2, stone: 1 },
+      id: 'ration', name: '전투식량', icon: 'ration', gold: 70, mats: { claw: 2, stone: 1 },
       desc: '다음 전투 전군 방어 +25% · 보호막 12%', buff: { def: 0.25, shield: 0.12 }
     },
     feast: {
-      id: 'feast', name: '원기회복 특식', icon: '🍲', gold: 150, mats: { bone: 4, claw: 3, stone: 2 },
+      id: 'feast', name: '원기회복 특식', icon: 'pot', gold: 150, mats: { bone: 4, claw: 3, stone: 2 },
       desc: '다음 전투 공격 +15% · 방어 +15% · 보호막 20%', buff: { atk: 0.15, def: 0.15, shield: 0.20 }
     }
   };
@@ -276,25 +276,25 @@
   /* ---------- 보스 파츠 & 마석 각인 ---------- */
   GS.BOSS_PARTS = {
     goblinHorn: {
-      id: 'goblinHorn', name: '고블린 왕의 뿔', icon: '🦬', stage: 5, boss: 'bossGoblin',
+      id: 'goblinHorn', name: '고블린 왕의 뿔', icon: 'horn', stage: 5, boss: 'bossGoblin',
       owner: 'goma', ownerName: '강고마',
       effect: '일섬 화염 참격',
       desc: '강고마의 참격이 3회마다 화염 참격으로 터진다. 주변 적에게 45% 피해.'
     },
     wolfFang: {
-      id: 'wolfFang', name: '늑대 왕의 송곳니', icon: '🦷', stage: 10, boss: 'bossWolf',
+      id: 'wolfFang', name: '늑대 왕의 송곳니', icon: 'tooth', stage: 10, boss: 'bossWolf',
       owner: 'sophie', ownerName: '소피',
       effect: '관통 사격',
       desc: '소피의 사거리 +35, 화살이 뒤쪽 적 1명을 관통해 60% 피해.'
     },
     golemCore: {
-      id: 'golemCore', name: '골렘 마석 코어', icon: '💠', stage: 15, boss: 'bossGolem',
+      id: 'golemCore', name: '골렘 마석 코어', icon: 'core', stage: 15, boss: 'bossGolem',
       owner: 'auden', ownerName: '어든',
       effect: '스톤 쉴드',
       desc: '어든이 10초마다 최대 체력 15%의 마석 보호막을 두른다.'
     },
     dragonTooth: {
-      id: 'dragonTooth', name: '화룡의 이빨', icon: '🔥', stage: 20, boss: 'bossDragon',
+      id: 'dragonTooth', name: '화룡의 이빨', icon: 'flame', stage: 20, boss: 'bossDragon',
       owner: 'sophie', ownerName: '소피',
       effect: '화염 일제사격',
       desc: '소피의 화살비·일제 사격 피해 +50%, 화살이 착탄점에서 화염 폭발을 일으킨다.'
@@ -306,17 +306,17 @@
   GS.CAMP_STAGES = [5, 10, 15, 20];
   GS.CAMP = {
     armwrestle: {
-      key: 'armwrestle', name: '어든과 팔씨름', icon: '💪',
+      key: 'armwrestle', name: '어든과 팔씨름', icon: 'fist',
       desc: '어든의 신력이 각성한다. 어든 최대 체력 +10%, 공격력 +6% (영구)',
       lines: ['어든: "단장, 한 번 붙어 볼까요?"', '강고마: "말년병장한테 팔씨름을? ㅋ"']
     },
     cook: {
-      key: 'cook', name: '소피의 요리', icon: '🍳',
+      key: 'cook', name: '소피의 요리', icon: 'pan',
       desc: '소피표 야영 요리. 대박 버프(전군 체력 +4% 영구) 아니면 배탈(다음 전투 공격 -15%)',
       lines: ['소피: "불 조절은 자신 있어요."', '강고마: "이번엔… 설마?"']
     },
     merchant: {
-      key: 'merchant', name: '떠돌이 암상인 조우', icon: '🧳',
+      key: 'merchant', name: '떠돌이 암상인 조우', icon: 'pack',
       desc: '희귀 재료를 시장가 40% 할인에 판다. 필요한 것만 골라 사자.',
       lines: ['암상인: "쉿… 왕국에 알리지 말아 주시죠."']
     }
@@ -324,10 +324,10 @@
 
   /* 암상인 할인 상품 */
   GS.MERCHANT_OFFERS = [
-    { id: 'mStone', name: '마석 꾸러미', icon: '💎', mats: { stone: 6 }, price: 320, was: 540 },
-    { id: 'mBone', name: '뼈 무더기', icon: '🦴', mats: { bone: 12 }, price: 200, was: 340 },
-    { id: 'mClaw', name: '늑대 발톱 자루', icon: '🐾', mats: { claw: 10 }, price: 260, was: 430 },
-    { id: 'mGear', name: '강철 대검 +2', icon: '⚔️', gear: 'steelBlade', lvl: 2, price: 700, was: 1150 }
+    { id: 'mStone', name: '마석 꾸러미', icon: 'gem', mats: { stone: 6 }, price: 320, was: 540 },
+    { id: 'mBone', name: '뼈 무더기', icon: 'bone', mats: { bone: 12 }, price: 200, was: 340 },
+    { id: 'mClaw', name: '늑대 발톱 자루', icon: 'claw', mats: { claw: 10 }, price: 260, was: 430 },
+    { id: 'mGear', name: '강철 대검 +2', icon: 'sword', gear: 'steelBlade', lvl: 2, price: 700, was: 1150 }
   ];
 
   /* ---------- 병영 (말년병장의 군대 짬바) ---------- */

@@ -56,7 +56,7 @@
       size: base.size, color: base.color, accent: base.accent,
       name: GS.unitName(unit), role: base.role || '', cls: base.cls || unit.base,
       lines: base.lines || [], core: !!unit.core, key: base.key || unit.base,
-      icon: base.icon || (unit.core ? '⭐' : '🗡️'), portrait: base.portrait || null, img: base.img || base.portrait || null
+      icon: base.icon || (unit.core ? 'star' : 'sword'), portrait: base.portrait || null, img: base.img || base.portrait || null
     };
   };
 
@@ -602,21 +602,21 @@
     if (key === 'armwrestle') {
       st.perm.audenHp = (st.perm.audenHp || 0) + 10;
       st.perm.audenAtk = (st.perm.audenAtk || 0) + 6;
-      out.title = '어든 각성!'; out.emoji = '💪';
+      out.title = '어든 각성!'; out.emoji = 'fist';
       out.body = '어든 최대 체력 +10%, 공격력 +6% (영구)가 적용됐습니다.';
     } else if (key === 'cook') {
       if (Math.random() < 0.62) {
         st.perm.allHp = (st.perm.allHp || 0) + 4;
         GS.state.gold += 520;
-        out.title = '소피의 대박 요리!'; out.emoji = '🍲';
+        out.title = '소피의 대박 요리!'; out.emoji = 'pot';
         out.body = '전군 최대 체력 +4% (영구) · 골드 +520';
       } else {
         st.campDebuff = 1;
-        out.title = '배탈…'; out.emoji = '🤢';
+        out.title = '배탈…'; out.emoji = 'cross';
         out.body = '강고마가 밤새 화장실을 들락거렸습니다. 다음 전투 전군 공격력 -15%';
       }
     } else if (key === 'merchant') {
-      out.title = '떠돌이 암상인'; out.emoji = '🧳';
+      out.title = '떠돌이 암상인'; out.emoji = 'pack';
       out.body = '할인 상품을 골라 보세요.';
       out.shop = true;
     } else return { ok: false, msg: '알 수 없는 선택입니다.' };

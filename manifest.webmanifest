@@ -5,13 +5,13 @@
   "description": "이세계 말년병장 용병단 실시간 난타전 RPG — 844×390 가로 전용 전장에서 지휘관 강고마를 직접 조종하세요.",
   "lang": "ko",
   "dir": "ltr",
-  "start_url": "./?v=6",
+  "start_url": "./?v=7",
   "scope": "./",
   "display": "standalone",
   "display_override": ["fullscreen", "standalone", "minimal-ui"],
   "orientation": "landscape",
-  "theme_color": "#101526",
-  "background_color": "#101526",
+  "theme_color": "#0a0c12",
+  "background_color": "#0a0c12",
   "categories": ["games", "roleplay", "strategy"],
   "icons": [
     {
@@ -47,18 +47,18 @@
   ],
   "screenshots": [
     {
-      "src": "preview/v6/v6_battle_wide.png",
+      "src": "preview/v7/v7_battle.png",
       "sizes": "1688x780",
       "type": "image/png",
       "form_factor": "wide",
       "label": "가로 전용 844×390 — 10부대 100명 난타전"
     },
     {
-      "src": "preview/v6/v6_combat_fx.png",
+      "src": "preview/v7/v7_town.png",
       "sizes": "1688x780",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "지휘관 조종 · 집결 · 일제 사격"
+      "label": "살아있는 요새 거점 로비 — 6개 시설 명패"
     }
   ]
 }

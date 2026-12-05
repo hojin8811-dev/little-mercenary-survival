@@ -301,34 +301,79 @@
         }
       }
     } else {
-      // 줄기 (원근)
-      g.fillStyle = '#5a3f24';
-      g.beginPath(); g.ellipse(x, y + r * 0.09, r * 0.17, r * 0.12, 0, 0, TAU); g.fill();
-      g.fillStyle = 'rgba(255,240,200,.28)';
-      g.beginPath(); g.ellipse(x - r * 0.05, y + r * 0.06, r * 0.07, r * 0.05, 0, 0, TAU); g.fill();
-      // 3단 겹침 수관
-      g.fillStyle = 'rgba(16,34,18,.42)';
-      g.beginPath(); g.arc(x, y - r * 0.04, r * 1.02, 0, TAU); g.fill();
-      const blob = function (ox, oy, rr2, col) {
-        g.fillStyle = col;
-        g.beginPath(); g.arc(x + ox, y + oy, rr2, 0, TAU); g.fill();
-      };
-      blob(0, -r * 0.06, r * 0.96, pal.tree[2]);
-      blob(-r * 0.18, -r * 0.2, r * 0.76, pal.tree[1]);
-      blob(r * 0.3, -r * 0.16, r * 0.5, pal.tree[1]);
-      blob(-r * 0.32, -r * 0.34, r * 0.46, pal.tree[0]);
-      blob(-r * 0.02, -r * 0.44, r * 0.3, pal.tree[0]);
-      // 잎 결 (작은 점)
-      g.globalAlpha = 0.5;
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * TAU + 0.6;
-        g.fillStyle = i % 2 ? pal.tree[0] : 'rgba(255,255,215,.75)';
-        g.fillRect(x + Math.cos(a) * r * 0.55, y - r * 0.12 + Math.sin(a) * r * 0.4, 1.6, 1.6);
+      // 줄기 (원근) + 뿌리
+      g.fillStyle = '#4a3320';
+      g.beginPath();
+      g.moveTo(x - r * 0.13, y + r * 0.52);
+      g.quadraticCurveTo(x - r * 0.07, y + r * 0.16, x - r * 0.16, y - r * 0.12);
+      g.lineTo(x + r * 0.16, y - r * 0.12);
+      g.quadraticCurveTo(x + r * 0.07, y + r * 0.16, x + r * 0.13, y + r * 0.52);
+      g.closePath(); g.fill();
+      g.fillStyle = '#33230f';
+      g.beginPath();
+      g.moveTo(x - r * 0.30, y + r * 0.54); g.lineTo(x - r * 0.05, y + r * 0.30);
+      g.lineTo(x, y + r * 0.54); g.lineTo(x + r * 0.34, y + r * 0.54); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,238,190,.22)';
+      g.beginPath(); g.ellipse(x - r * 0.09, y + r * 0.16, r * 0.05, r * 0.15, -0.12, 0, TAU); g.fill();
+
+      // 3단 겹침 수관 — 8덩이 실루엣
+      const blobs = [];
+      blobs.push([0, -r * 0.14, r * 0.66]);
+      const N = 7;
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * TAU + 0.32;
+        const rad = r * (0.43 + (i % 3) * 0.035);
+        blobs.push([Math.cos(a) * r * 0.56, -r * 0.08 + Math.sin(a) * r * 0.42, rad]);
       }
-      g.globalAlpha = 1;
-      // 윤곽
-      g.strokeStyle = 'rgba(14,30,16,.28)'; g.lineWidth = 1.2;
-      g.beginPath(); g.arc(x, y - r * 0.06, r * 0.97, 0, TAU); g.stroke();
+      const canopy = function (scale, dy) {
+        g.beginPath();
+        for (let i = 0; i < blobs.length; i++) {
+          const b = blobs[i];
+          const bx = x + b[0] * scale, by = y + (b[1] + dy) * scale, br = b[2] * scale;
+          g.moveTo(bx + br, by);
+          g.arc(bx, by, br, 0, TAU);
+        }
+      };
+      // 어두운 밑판 + 외곽선
+      canopy(1.04, 0);
+      g.fillStyle = 'rgba(10,26,12,.5)';
+      g.fill();
+      canopy(1.0, 0);
+      g.fillStyle = pal.tree[2];
+      g.fill();
+      g.strokeStyle = 'rgba(12,28,14,.5)'; g.lineWidth = 1.4; g.stroke();
+
+      // 중간톤 · 하이라이트 덩이
+      g.save();
+      canopy(1.0, 0);
+      g.clip();
+      g.fillStyle = pal.tree[1];
+      g.beginPath();
+      g.ellipse(x - r * 0.30, y - r * 0.30, r * 0.58, r * 0.42, -0.35, 0, TAU); g.fill();
+      g.beginPath();
+      g.ellipse(x + r * 0.34, y - r * 0.16, r * 0.40, r * 0.34, 0.3, 0, TAU); g.fill();
+      g.fillStyle = pal.tree[0];
+      g.beginPath();
+      g.ellipse(x - r * 0.34, y - r * 0.46, r * 0.34, r * 0.24, -0.4, 0, TAU); g.fill();
+      g.beginPath();
+      g.ellipse(x + r * 0.08, y - r * 0.56, r * 0.24, r * 0.18, -0.2, 0, TAU); g.fill();
+      // 잎 텍스처 — 작은 잎사귀 결
+      const lr = rng || function () { return 0.5; };
+      for (let i = 0; i < 46; i++) {
+        const a = lr() * TAU, rr2 = Math.sqrt(lr()) * r * 0.98;
+        const px = x + Math.cos(a) * rr2, py = y - r * 0.10 + Math.sin(a) * rr2 * 0.88;
+        const tone = lr();
+        g.fillStyle = tone > 0.72 ? 'rgba(255,255,210,.30)' : (tone > 0.42 ? pal.tree[0] : 'rgba(8,26,12,.34)');
+        g.save(); g.translate(px, py); g.rotate(a + 0.7);
+        g.beginPath(); g.ellipse(0, 0, r * 0.10, r * 0.045, 0, 0, TAU); g.fill(); g.restore();
+      }
+      // 왼쪽 위 광원 림
+      g.strokeStyle = 'rgba(255,248,205,.30)'; g.lineWidth = 1.2;
+      g.beginPath(); g.arc(x - r * 0.12, y - r * 0.20, r * 0.86, Math.PI * 0.98, Math.PI * 1.62); g.stroke();
+      g.restore();
+      // 잎 사이 그늘 틈
+      g.fillStyle = 'rgba(10,24,12,.28)';
+      g.beginPath(); g.ellipse(x + r * 0.42, y + r * 0.28, r * 0.22, r * 0.10, 0.5, 0, TAU); g.fill();
     }
     g.restore();
   }
@@ -987,8 +1032,8 @@
     HUD.bossShown = null; HUD.bossW = -1; lastRallyTxt = '';
     for (let k = 1; k <= 3; k++) if (HUD.cd[k]) HUD.cd[k]._n = '';
     document.getElementById('potionLeft').textContent = B.potions;
-    document.getElementById('btnSpeed').textContent = '▶×' + B.speed;
-    document.getElementById('btnAuto').textContent = '🤖 자동';
+    document.getElementById('btnSpeed').innerHTML = GS.ic('speed') + '<b>×' + B.speed + '</b>';
+    document.getElementById('btnAuto').innerHTML = GS.ic('gear') + '<b>자동</b>';
     document.getElementById('btnAuto').classList.remove('on');
     document.getElementById('bhStage').textContent = B.name;
     setWaveLabel();
@@ -1157,7 +1202,7 @@
         walk: rnd(0, TAU), moving: false, hit: 0, flash: 0, death: 0,
         buffAtk: 1, buffSpd: 1, buffDef: 1, chargeBuff: 0,
         bubble: null, lunge: 0, miniCls: miniCls, engrave: eng,
-        engraveFx: eng === 'goblinHorn' ? '🔥일섬' : eng === 'wolfFang' ? '🎯관통' : eng === 'golemCore' ? '💠쉴드' : eng === 'dragonTooth' ? '🔥화살비' : null,
+        engraveFx: eng === 'goblinHorn' ? '화염일섬' : eng === 'wolfFang' ? '관통' : eng === 'golemCore' ? '쉴드' : eng === 'dragonTooth' ? '화염화살비' : null,
         hitCount: 0, stoneT: 8, player: isPlayer, bowPull: 0, atkCd: rnd(0.1, 0.5),
         minis: makeMinis(10, it.cls, 'ally')
       });
@@ -1313,7 +1358,7 @@
     });
     B.fx.push({ type: 'ring', x: B.goma.x, y: B.goma.y, t: 0, life: .7, r: 60, color: '#ffd166', wide: 1 });
     for (let i = 0; i < 12; i++) B.fx.push({ type: 'dust', x: B.goma.x + rnd(-40, 40), y: B.goma.y + rnd(-30, 30), t: 0, life: .6, r: rnd(6, 14) });
-    showMsg('📣 나를 따르라!', 1.0);
+    showMsg('나를 따르라!', 1.0);
     B.shake = Math.max(B.shake, 3);
     if (GS.Sound) GS.Sound.rally();
   };
@@ -1433,14 +1478,14 @@
     if (!B) return;
     B.speed = B.speed === 1 ? 2 : 1;
     GS.state.settings.speed = B.speed; GS.save();
-    document.getElementById('btnSpeed').textContent = '▶×' + B.speed;
+    document.getElementById('btnSpeed').innerHTML = GS.ic('speed') + '<b>×' + B.speed + '</b>';
     if (GS.Sound) GS.Sound.click();
   };
   Battle.autoToggle = function () {
     if (!B) return;
     B.auto = !B.auto;
     GS.state.settings.auto = B.auto; GS.save();
-    document.getElementById('btnAuto').textContent = B.auto ? '🤖 자동 ON' : '🤖 자동';
+    document.getElementById('btnAuto').innerHTML = GS.ic('gear') + '<b>' + (B.auto ? '자동 ON' : '자동') + '</b>';
     document.getElementById('btnAuto').classList.toggle('on', B.auto);
     if (GS.Sound) GS.Sound.click();
     if (B.auto) { B.cmd.tx = null; B.cmd.ty = null; B.joy = null; showMsg('자동 조종', 0.9); }
@@ -1449,7 +1494,7 @@
   Battle.pause = function (on) {
     if (!B || B.over) return;
     B.paused = on == null ? !B.paused : on;
-    document.getElementById('btnPause').textContent = B.paused ? '▶' : '⏸';
+    document.getElementById('btnPause').innerHTML = GS.ic(B.paused ? 'play' : 'pause');
     if (GS.Sound) GS.Sound.click();
   };
   Battle.potion = function () {
@@ -2762,7 +2807,7 @@
   function drawHint() {
     if (B.hint <= 0) return;
     const a = Math.min(1, B.hint / 1.2);
-    const txt = B.auto ? '자동 조종 중 — 🤖 버튼으로 직접 조종' : '드래그 또는 탭 — 강고마 직접 조종';
+    const txt = B.auto ? '자동 조종 중 — 자동 버튼으로 직접 조종' : '드래그 또는 탭 — 강고마 직접 조종';
     ctx.save();
     ctx.globalAlpha = a * 0.95;
     ctx.font = '700 11px "Jua", sans-serif';
@@ -3217,7 +3262,7 @@
     const rb = HUD.rally;
     if (rb) {
       const off = B.rally.cd > 0;
-      const txt = off ? String(Math.ceil(B.rally.cd)) : (B.rally.t > 0 ? '집결!' : '📣');
+      const txt = off ? String(Math.ceil(B.rally.cd)) : (B.rally.t > 0 ? '집결!' : 'ready');
       if (txt !== lastRallyTxt) {
         rb.querySelector('.rally-cd').textContent = off ? Math.ceil(B.rally.cd) : '';
         rb.classList.toggle('off', off);
@@ -3270,10 +3315,10 @@
         const r = GS.completeBounty();
         GS.state.loseCount = GS.state.loseCount || 0;
         GS.save();
-        UI.overlay('<div class="result-hero win"><div class="rh-emoji">📜</div><h3>현상수배 완료!</h3>' +
+        UI.overlay('<div class="result-hero win"><div class="rh-emoji">' + GS.ic('scroll') + '</div><h3>현상수배 완료!</h3>' +
           '<p class="muted small">' + esc(stageName) + '</p></div>' +
-          '<div class="reward-grid"><div class="reward-cell"><b>+' + GS.fmt(r.gold || 0) + '</b><small>💰 골드</small></div>' +
-          '<div class="reward-cell"><b>💎 ' + (r.stone || 0) + ' + 🐾 2</b><small>전리품</small></div></div>' +
+          '<div class="reward-grid"><div class="reward-cell"><b>+' + GS.fmt(r.gold || 0) + '</b><small>' + GS.ic('coin') + ' 골드</small></div>' +
+          '<div class="reward-cell"><b>' + GS.ic('gem') + ' ' + (r.stone || 0) + ' + ' + GS.ic('claw') + ' 2</b><small>전리품</small></div></div>' +
           '<p class="small muted" style="text-align:center">내일 다시 현상수배가 올라옵니다.</p>' +
           '<div class="ov-actions"><button class="btn btn-primary" data-act="ov-close">마을로</button></div>');
       } else {

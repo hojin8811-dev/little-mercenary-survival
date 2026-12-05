@@ -33,7 +33,7 @@
     $('#introDots').innerHTML = GS.INTRO.map(function (_, k) {
       return '<i class="' + (k === i ? 'on' : '') + '"></i>';
     }).join('');
-    $('#btnNextCut').textContent = i === GS.INTRO.length - 1 ? '모험 시작 ▶' : '다음 컷 ▶';
+    $('#btnNextCut').innerHTML = (i === GS.INTRO.length - 1 ? '모험 시작' : '다음 컷') + GS.ic('chevron');
   }
 
   function startIntro() {
@@ -120,14 +120,14 @@
     }
 
     function battleConfirm() {
-      UI.overlay('<div class="ov-title">⚔️ 전투 중</div>' +
+      UI.overlay('<div class="ov-title">' + GS.ic('swords') + ' 전투 중</div>' +
         '<p class="ov-sub">전투 중입니다. 거점으로 돌아갈까요?<br><span class="muted small">지금 돌아가면 이번 전투 보상을 받을 수 없습니다.</span></p>' +
         '<div class="ov-actions"><button class="btn btn-primary" data-act="back-stay">계속 싸운다</button>' +
         '<button class="btn btn-ghost" data-act="back-town">거점으로</button></div>');
     }
 
     function exitConfirm() {
-      UI.overlay('<div class="ov-title">👋 용병단을 떠날까요?</div>' +
+      UI.overlay('<div class="ov-title">' + GS.ic('pack') + ' 용병단을 떠날까요?</div>' +
         '<p class="ov-sub">한 번 더 누르면 종료됩니다.<br><span class="muted small">진행 상황은 자동 저장되어 있습니다.</span></p>' +
         '<div class="ov-actions"><button class="btn btn-primary" data-act="exit-no">계속 하기</button>' +
         '<button class="btn btn-ghost" data-act="exit-yes">나가기</button></div>');
@@ -235,7 +235,7 @@
       case 'rank-up': {
         const r = GS.rankUp();
         if (r.ok) {
-          UI.overlay('<div class="result-hero win"><div class="rh-emoji">🎖️</div><h3>' + r.rank.key + '급 승급!</h3>' +
+          UI.overlay('<div class="result-hero win"><div class="rh-emoji">' + GS.ic('medal') + '</div><h3>' + r.rank.key + '급 승급!</h3>' +
             '<p class="muted small">' + UI.esc(r.rank.name) + '</p></div>' +
             '<p class="small muted" style="text-align:center;line-height:1.6">이제 전리품 획득량이 ' + Math.round(r.rank.mult * 100) + '%가 됩니다.<br>더 좋은 신병이 주점에 찾아옵니다.</p>' +
             '<div class="ov-actions"><button class="btn btn-primary" data-act="ov-close">좋아!</button></div>');
@@ -568,7 +568,7 @@
   function syncSound() {
     if (!soundBtn || !GS.Sound) return;
     const m = GS.Sound.isMuted();
-    soundBtn.textContent = m ? '🔇' : '🔊';
+    soundBtn.innerHTML = GS.ic(m ? 'mute' : 'sound');
     soundBtn.classList.toggle('muted', m);
     soundBtn.setAttribute('aria-label', m ? '소리 켜기' : '소리 끄기');
   }
@@ -577,7 +577,7 @@
     soundBtn.addEventListener('click', function () {
       const m = GS.Sound.toggle();
       syncSound();
-      UI.toast(m ? '🔇 소리를 껐습니다.' : '🔊 소리를 켰습니다.');
+      UI.toast(m ? '소리를 껐습니다.' : '소리를 켰습니다.');
     });
   }
 
@@ -603,6 +603,7 @@
   }, { once: true });
 
   /* ---------------- 부팅 ---------------- */
+  if (GS.hydrateIcons) GS.hydrateIcons();
   bootTitle();
   const st = GS.load();
   if (st) GS.state = st; else GS.state = GS.newState();
@@ -615,7 +616,7 @@
     const localHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if (location.protocol === 'https:' || localHost) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=6').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=7').catch(function () {});
       });
     }
   }
