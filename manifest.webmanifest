@@ -5,7 +5,7 @@
   "description": "이세계 말년병장 용병단 실시간 난타전 RPG — 탑뷰 전장에서 지휘관 강고마를 직접 조종하세요.",
   "lang": "ko",
   "dir": "ltr",
-  "start_url": "./?v=4b",
+  "start_url": "./?v=5",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "fullscreen", "minimal-ui"],
@@ -47,18 +47,18 @@
   ],
   "screenshots": [
     {
-      "src": "preview/v4/live/live_topdown.png",
+      "src": "preview/v5/v5_wide_battle.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "탑뷰 전장 — 지휘관 강고마 직접 조종"
+      "label": "넓어진 탑뷰 전장 — 10부대 100명 + 지휘관 강고마"
     },
     {
-      "src": "preview/v4/live/live_rally.png",
+      "src": "preview/v5/v5_rally_combat.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "집결 — 나를 따르라"
+      "label": "집결 — 부대를 이끌고 돌격"
     }
   ]
 }

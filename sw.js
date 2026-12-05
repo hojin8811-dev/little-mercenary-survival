@@ -1,19 +1,19 @@
 /* ============================================================
-   《꼬마용병생존기》 v4b — Service Worker
+   《꼬마용병생존기》 v5 — Service Worker
    Network-First: 항상 네트워크를 먼저 보고, 실패하면 캐시로 폴백.
    (?v= 캐시버스터·HTML 업데이트가 절대 막히지 않게 하기 위함)
    ============================================================ */
-const VER = 'lms-v4b';
+const VER = 'lms-v5';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/style.css?v=4b',
-  './js/data.js?v=4b',
-  './js/game.js?v=4b',
-  './js/ui.js?v=4b',
-  './js/battle.js?v=4b',
-  './js/main.js?v=4b',
+  './css/style.css?v=5',
+  './js/data.js?v=5',
+  './js/game.js?v=5',
+  './js/ui.js?v=5',
+  './js/battle.js?v=5',
+  './js/main.js?v=5',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png',
