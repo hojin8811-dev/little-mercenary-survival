@@ -28,9 +28,13 @@
 - **v3 세이브 호환**: `formation·barracks·meals·camp·pendingCamp·campDebuff·parts·engrave·perm` 필드를 지운 세이브를 주입 → `sanitize()`가 기본값(`ironwall` 등) 채우고 전투 진입 정상.
 - **가로 넘침 0** (`scrollWidth 390 == innerWidth 390`).
 
-### 1-2. 라이브(v4) 검증 — 아래 커밋 후 갱신 (2026-12-05)
+### 1-2. 라이브(v4) 검증 — 2026-12-05 18:5x KST
 
-- (배포 후 기록)
+- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=4` → HTTP 200, Pages `built` (커밋 `9466877`).
+- 스크립트 5종 모두 `?v=4` 서빙, `#btnRally`·컷인 배너 DOM 확인.
+- 실서버에서 새 게임 → 프롤로그 → 거점 → 모험 → 전투 준비 → **출전** → 드래그로 지휘관 이동(x 244·y 330) → 집결(부대가 `[[314,252],[253,316],[178,336]]`으로 따라붙음) → 일제 사격 화살비 → 일섬 컷인(라이브 `assets/cutins/sk1_goma.webp` 자연폭 1000 로드) → 스테이지 1 클리어·세이브 → 새로고침 복원.
+- 콘솔 에러 0 · pageerror 0 · 4xx 0 · 가로 넘침 0.
+- 라이브 캡처 6장 `preview/v4/live/` (`live_topdown`, `live_rally`, `live_arrows`, `live_arrow_rain`, `live_cutin`, `live_result`).
 
 ## 1-3. 최근 변경 내역
 
