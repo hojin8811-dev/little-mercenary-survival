@@ -3,7 +3,7 @@
 > 기준 **v8b · 2026-12-06 · 라이브 `?v=8b`** (가로 시작 긴급 핫픽스)
 > 저장소 `https://github.com/hojin8811-dev/little-mercenary-survival` · 브랜치 `main` = GitHub Pages 루트
 > 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=8b`
-> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`~`preview/v7/`, **v8 캡처는 `preview/v8/`(로컬) · `preview/v8/live/`(라이브)**, **v8b 캡처는 `preview/v8b/`**.
+> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`~`preview/v7/`, **v8 캡처는 `preview/v8/`(로컬) · `preview/v8/live/`(라이브)**, **v8b 캡처는 `preview/v8b/`(로컬) · `preview/v8b/live/`(라이브)**.
 
 ---
 
@@ -77,7 +77,16 @@
 
 **D. PWA** — `manifest.webmanifest?v=8b`(start_url `./?v=8b`, orientation landscape) · `sw.js`(SW `lms-v8b` active·controller) · `style.css?v=8b` · JS 7종 `?v=8b` · `title.jpg` · `town_bg.webp` · 아이콘 192 모두 **200**. 타이틀 표기 `v8b · LANDSCAPE`.
 
-### 1-2. 라이브(v8) 검증 — 2026-12-06 09:2x KST, 커밋 `4e96c23`, Pages `built`, `/workspace/tmp/v8qa/live_v8.py`
+### 1-2a. 라이브(v8b) 검증 — 2026-12-06 10:0x KST, 커밋 `1ba2dae`, Pages `built`, `/workspace/tmp/v8bqa/live_v8b.py`
+
+- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=8b` → **200**, Pages `built`(커밋 `1ba2dae`). 서빙 자원 `index.html`·`js/main.js?v=8b`·`js/battle.js?v=8b`·`css/style.css?v=8b`·`sw.js`·`manifest.webmanifest?v=8b` 모두 200, 스크립트 7종 전부 `?v=8b`.
+- **세로 390×844**: `#rotateGate` `flex` · **버튼 336×48 (27,489) 화면 안** → 클릭 → `force-landscape` · 게이트 none · `#app` **844×390** · `transform matrix(0,1,-1,0,390,0)` · `새로 시작` 화면 안 → **타이틀 → 프롤로그 → 거점**(명판 6, 출전 CTA 화면 안) → 모험 → 준비 → 출전 → **전투**(캔버스 1688×780 / 844×390). 화면 정중앙 탭이 게임 좌표 **(422,195)** 와 **정확히 일치**, **FPS 60**. 뷰포트를 844×390으로 바꾸자 **강제 회전 자동 해제** · 캔버스 재배치.
+- **가로 844×390**: 부팅 `v8b · LANDSCAPE` · 아이콘 59 · BGM `town` → 거점 → 모험 → 준비 → 전투(BGM `battle`, 캔버스 1688×780) **FPS 60** → `#sk1` **일섬 컷인**(naturalWidth 1000) → **고블린 두목** 보스 바 → 전투 중 뒤로가기 「전투 중」 확인. 세로 390×844로 바꾸자 **게이트 `flex` + 버튼(336×48)**.
+- **PWA**: SW `lms-v8b` **active true · controller true**, 스코프 라이브 루트, `manifest.webmanifest?v=8b`(start_url `./?v=8b`, orientation landscape, theme #0a0c12).
+- 오류 **0** — 콘솔 에러 0 · pageerror 0 · 4xx 0 · requestfailed 0(양쪽 뷰포트 모두).
+- 라이브 캡처 `preview/v8b/live/`: `live_portrait_gate`, `live_portrait_title`, `live_portrait_town`, `live_portrait_battle`, `live_portrait_to_land`, `live_land_title`, `live_land_town`, `live_land_stages`, `live_land_prep`, `live_land_battle`, `live_land_cutin`, `live_land_boss`.
+
+### 1-2. 라이브(v8) 검증 — 2026-12-06 09:2x KST, 커밋 `4e96c23`, Pages `built`, `/workspace/tmp/v8qa/live_v8.py``
 
 - `https://hojin8811-dev.github.io/little-mercenary-survival/?v=8` → **200**, Pages `built`(커밋 `4e96c23`). 서빙된 `js/battle.js?v=8` md5가 로컬과 일치 확인.
 - `window.__booted true`, **844×390 DPR2**, `scrollWidth 844 · scrollHeight 390`, 회전 안내 `display:none`. 스크립트 7종 모두 `?v=8` 서빙(`data/icons/game/sound/ui/battle/main.js`). **콘솔 에러 0 · 4xx 0 · pageerror 0**.
