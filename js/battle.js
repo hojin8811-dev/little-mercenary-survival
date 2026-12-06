@@ -1694,30 +1694,31 @@
     const px = a.x + dir * 12;
     const py = a.y - (a.core ? 26 : 18);
     const rot = dir > 0 ? 0 : PI;
+    const FXFULL = QUALITY >= 1;   // 대군전(저부하)에서는 장식용 웨이브를 줄인다
     if (kind === 'mace' || kind === 'club' || kind === 'clubBig' || kind === 'hammer') {
       B.fx.push({ type: 'shock', x: px + dir * 10, y: a.y, t: 0, life: .46, r: 22, color: '#ffe0a0' });
-      B.fx.push({ type: 'wave', x: px + dir * 16, y: py + 7, t: 0, life: .3, r: kind === 'clubBig' ? 27 : 20, w: 5.2, color: '#ffe6a8', rot: rot });
+      if (FXFULL) B.fx.push({ type: 'wave', x: px + dir * 16, y: py + 7, t: 0, life: .3, r: kind === 'clubBig' ? 27 : 20, w: 5.2, color: '#ffe6a8', rot: rot });
       for (let i = 0; i < 5; i++) spark(px + dir * 14 + rnd(-6, 6), a.y - 6 + rnd(-8, 8), '#ffe9b0');
     } else if (kind === 'spear' || kind === 'lance') {
       B.fx.push({ type: 'line', x0: px, y0: py, x1: px + dir * 44, y1: py + 3, t: 0, life: .22, color: '#fff6d0', w: 4.4 });
       B.fx.push({ type: 'muzzle', x: px + dir * 42, y: py + 3, t: 0, life: .22, r: 9.5, color: '#ffe9b0' });
-      B.fx.push({ type: 'wave', x: px + dir * 40, y: py + 3, t: 0, life: .2, r: 12, w: 3, color: '#fffdf0', rot: rot });
+      if (FXFULL) B.fx.push({ type: 'wave', x: px + dir * 40, y: py + 3, t: 0, life: .2, r: 12, w: 3, color: '#fffdf0', rot: rot });
     } else if (kind === 'bow' || kind === 'crossbow' || kind === 'shortbow') {
       B.fx.push({ type: 'muzzle', x: a.x + dir * 10, y: a.y - (a.core ? 26 : 18), t: 0, life: .24, r: 12, color: '#fff3b0' });
       B.fx.push({ type: 'ring', x: a.x + dir * 10, y: a.y - (a.core ? 26 : 18), t: 0, life: .26, r: 15, color: '#ffe8a3' });
-      B.fx.push({ type: 'wave', x: a.x + dir * 10, y: a.y - (a.core ? 26 : 18), t: 0, life: .18, r: 13, w: 3, color: '#fff3c0', rot: rot });
+      if (FXFULL) B.fx.push({ type: 'wave', x: a.x + dir * 10, y: a.y - (a.core ? 26 : 18), t: 0, life: .18, r: 13, w: 3, color: '#fff3c0', rot: rot });
     } else if (kind === 'staff' || kind === 'staffBig') {
       B.fx.push({ type: 'muzzle', x: a.x + dir * 9, y: a.y - (a.core ? 28 : 20), t: 0, life: .32, r: 13, color: '#9fe8ff' });
-      B.fx.push({ type: 'castRing', x: a.x, y: a.y, dy: (a.core ? 24 : 17), r: (a.core ? 20 : 15), t: 0, life: .42, color: '#b6f0ff', dir: dir });
+      if (FXFULL) B.fx.push({ type: 'castRing', x: a.x, y: a.y, dy: (a.core ? 24 : 17), r: (a.core ? 20 : 15), t: 0, life: .42, color: '#b6f0ff', dir: dir });
     } else if (kind === 'shield') {
-      B.fx.push({ type: 'wave', x: px + dir * 12, y: py, t: 0, life: .3, r: 22, w: 6, color: '#ffe8b0', rot: rot });
+      if (FXFULL) B.fx.push({ type: 'wave', x: px + dir * 12, y: py, t: 0, life: .3, r: 22, w: 6, color: '#ffe8b0', rot: rot });
       B.fx.push({ type: 'ring', x: px + dir * 12, y: py, t: 0, life: .34, r: 20, color: '#fff3c0', wide: 1 });
       for (let i = 0; i < 4; i++) spark(px + dir * 16, py + rnd(-10, 10), '#fff6c8');
     } else {
       const rr2 = a.core ? 24 : 16;
       B.fx.push({ type: 'slash', x: px + dir * 10, y: py, r: rr2, t: 0, life: .3, color: '#ffffff', rot: dir > 0 ? 0.35 : -0.35, dir: dir });
       B.fx.push({ type: 'slash', x: px + dir * 6, y: py + 3, r: rr2 * 0.72, t: 0, life: .26, color: '#ffe9a8', rot: dir > 0 ? 0.55 : -0.55, dir: dir });
-      B.fx.push({ type: 'wave', x: px + dir * 12, y: py, t: 0, life: .2, r: rr2 * 0.9, w: 3.6, color: '#fffdf0', rot: rot });
+      if (FXFULL) B.fx.push({ type: 'wave', x: px + dir * 12, y: py, t: 0, life: .2, r: rr2 * 0.9, w: 3.6, color: '#fffdf0', rot: rot });
     }
   }
 
@@ -1755,8 +1756,10 @@
       B.shake = Math.max(B.shake, 7);
       B.hitStop = Math.max(B.hitStop || 0, 0.045);
       B.fx.push({ type: 'hitSpark', x: t.x, y: t.y - sz(22), t: 0, life: .34, color: '#ffe28a', ang: rnd(-0.6, 0.6) });
-      B.fx.push({ type: 'wave', x: t.x, y: t.y - sz(18), t: 0, life: .26, r: sz(20), w: 5, color: '#ffe9a8', rot: dx > 0 ? 0 : PI });
-      for (let i = 0; i < 3; i++) B.fx.push({ type: 'dust', x: t.x + rnd(-8, 8), y: t.y + rnd(-2, 2), t: 0, life: .4, r: rnd(2.5, 5) });
+      if (QUALITY >= 1) {
+        B.fx.push({ type: 'wave', x: t.x, y: t.y - sz(18), t: 0, life: .26, r: sz(20), w: 5, color: '#ffe9a8', rot: dx > 0 ? 0 : PI });
+        for (let i = 0; i < 3; i++) B.fx.push({ type: 'dust', x: t.x + rnd(-8, 8), y: t.y + rnd(-2, 2), t: 0, life: .4, r: rnd(2.5, 5) });
+      }
     } else if (t.boss) {
       B.fx.push({ type: 'wave', x: t.x, y: t.y - sz(20), t: 0, life: .2, r: sz(14), w: 3.4, color: '#ffe9a8', rot: dx > 0 ? 0 : PI });
     }
@@ -3508,7 +3511,7 @@
     miniRing(u, x, y, hpx);
     const pose = poseOf(u, m.swing != null ? m.swing : 0, wk, u && !u.alive);
     // 대군전(저부하 모드)에서는 25px 병사의 4도 틸트를 생략하고 변환 없는 블릿으로 그린다
-    artUnit(path, x + lunge, y, hpx, flip, { bob: bob, tilt: QUALITY < 1 ? 0 : tilt, flash: m.flash || 0, shadowAlpha: QUALITY < 1 ? 0 : 0.2, pose: pose });
+    artUnit(path, x + lunge, y, hpx, flip, { bob: bob, tilt: QUALITY < 1 ? 0 : tilt, flash: QUALITY < 1 ? 0 : (m.flash || 0), shadowAlpha: QUALITY < 1 ? 0 : 0.2, pose: pose });
     if (trail) miniTrail(trail.kind, x + lunge, y, hpx, face, trail.p);
   }
 

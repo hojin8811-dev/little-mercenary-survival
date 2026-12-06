@@ -144,6 +144,16 @@
 
 **F. 캡처** — `preview/v9/` 29장: `v9_title_*`·`v9_town_*`·`v9_stages_*`·`v9_prep_*`·`v9_battle_*`·`v9_cutin_*` (844×390·780×310·740×300·800×275), `v9_town_fullscreen_fsbtn`, `v9_fstip_title_*`, `v9_portrait_gate/_title/_town` — 전부 눈으로 검수.
 
+### 1-2a''. 라이브(v10) 검증 — 2026-12-06, 커밋 `4650b65`, Pages `built`, `/workspace/tmp/v10qa/live.py` · `live_stress.py`
+
+- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=10` → **200**. 타이틀 표기 `v10 · LANDSCAPE`, 스크립트 7종 전부 `?v=10`, SW **controller true**·캐시 **`lms-v10`**.
+- **844×390 / 780×310**: 새 게임 → 프롤로그 건너뛰기 → 거점 → 모험 → 준비 → 출전 → 전투 캔버스 1688×780 / 1560×620. **FPS 61 / 60**, 문서 스크롤 = 뷰포트.
+- **액션 프레임 로드 100/100 장 성공**, 프레임 전환 실측(1.2초): 844×390 `idle 2,018 · run1 1,281 · run2 1,319 · atk 857` / 780×310 `idle 1,912 · run1 1,435 · run2 1,447 · atk 681`.
+- 스킬 컷인 「검도 머리치기 일섬」 img 1000, 보스 바 「고블린 두목」 표시 — 양 해상도 정상.
+- **대군전(아군 10부대 100명 + 적 164부대 984병사)**: **30 / 29 / 30 FPS**(저부하 튜닝 전), 튜닝 후 재측정 30~33, 일반 10부대 전투 **61 FPS**. 콘솔 오류 0 · 4xx 0.
+- PWA 자원 **200**: `manifest.webmanifest?v=10`(start `./?v=10`, landscape, `#0a0c12`) · `sw.js` · `css/style.css?v=10` · `js/battle.js?v=10` · `js/main.js?v=10` · `assets/anim/goma_atk.webp` · `sophie_hit.webp` · `bossGolem_atk.webp` · `preview/v10/v10_battle_844x390.png`.
+- 라이브 캡처 `preview/v10/live/`: `live_title_*` · `live_battle_*` · `live_cutin_*` · `live_boss_*`(844×390·780×310) · `live_stress.png`.
+
 ### 1-2a'. 라이브(v9) 검증 — 2026-12-06 10:5x KST, 커밋 `9ca88f4`, Pages `built`, `/workspace/tmp/v9qa/live_v9.py`
 
 - `https://hojin8811-dev.github.io/little-mercenary-survival/?v=9` → **200**. 타이틀 표기 `v9 · LANDSCAPE`, 스크립트 7종 전부 `?v=9`, `manifest.webmanifest?v=9`, SW **active·controller** (스코프 라이브 루트).
@@ -273,6 +283,7 @@
 - **지휘관 표식**: `drawCommanderMarker` — 머리 위 금색 아래 화살표 + 발밑 금색 오라 링. `drawSquadAlly`의 player 분기에도 방향 화살표 오라가 있다.
 - **v8 프리스케일 스프라이트**: `artUnit`은 이제 `preSprite(path, hDev, flip, white)` 캐시를 쓴다. 160px 원본을 **기기 픽셀 높이(2px 단위 버킷)** 로 한 번만 축소해 두고, 그리기는 회전·찍힘이 없으면 변환 없이 기기 픽셀 1:1 블릿(`ctx.drawImage(pre, round(x), round(y))`)이다. 피격 흰 실루엣도 같은 캐시(white=true)로 뽑는다. 캐시는 `PRE`(키 `path|hDev|flip|white`), 900개를 넘으면 오래된 것부터 비운다.
 - **저부하 모드**: `draw()`가 매 프레임 유닛 수를 세어 `QUALITY = load > 150 ? 0.45 : 1`. 낮으면 병사 그림자·팀 링을 생략하고, **병사(25px)의 틸트 회전도 생략**해 변환 없는 고속 블릿으로 그린다(회전 블릿이 소프트웨어 래스터라이저에서 가장 비쌌다). 유닛 자체는 절대 숨기지 않는다.
+- **v10 저부하 추가**: 대군전에서 **병사 개별 피격 실루엣**(`flash`)과 **장식용 웨이브**(`wave`·`castRing`)를 생략한다. 핵심 궤적(`slash`/`shock`/`line`)과 부대 단위 피격 플래시·데미지 숫자는 그대로 남아 타격감이 유지되고, 1,084 스프라이트에서 29~30 → **30~33 FPS** 로 돌아왔다.
 - **성능 실측(v8)**: 같은 조건(v7) 16~17 FPS → **31~35 FPS**. 프레임당 `drawImage` 1,306회·`save/restore` 1,748회 → 446회 수준으로 감소. 병사 배치 배열(`miniOffsets`)은 정렬 결과가 고정이라 한 번만 만들어 좌표만 갱신한다(프레임당 객체 ~1,000개·정렬 제거).
 - **팀 링**: 아군 병사 발밑 얇은 타원(코어=금색, 일반=푸른색, alpha 0.2).
 - **화살**: `launchArrow` → `B.shots`(꼬리 8점, 포물선, 박힌 화살). `arrowRain(30)`. `일제 사격` 3연사.
