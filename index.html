@@ -10,15 +10,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <!-- PWA · 홈 화면 추가 (v7 가로 전용) -->
-<link rel="manifest" href="manifest.webmanifest?v=8b">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=8b">
-<link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png?v=8b">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=8b">
+<link rel="manifest" href="manifest.webmanifest?v=9">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=9">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png?v=9">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="꼬마용병생존기">
-<link rel="stylesheet" href="css/style.css?v=8b">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 <div id="app">
@@ -48,7 +48,7 @@
         <span class="title-credit">기획 배호진 · 개발 키링</span>
       </div>
     </div>
-    <span class="title-ver">v8b · LANDSCAPE</span>
+    <span class="title-ver">v9 · LANDSCAPE</span>
   </section>
 
   <!-- ===== 4컷 프롤로그 (가로 웹툰) ===== -->
@@ -106,51 +106,63 @@
           <span class="tres" id="townClaw"><i data-ico="claw"></i><b>0</b></span>
           <span class="tres" id="townStone"><i data-ico="gem"></i><b>0</b></span>
         </div>
+        <button class="hud-fs" id="btnTownFs" aria-label="전체화면 켜기/끄기"><span data-ico="expand"></span></button>
         <div class="town-rank"><span class="rank-badge big" id="townRank">B</span></div>
       </header>
 
-      <button class="tsign t-castle" data-act="fac" data-fac="castle">
-        <span class="tsign-med" data-ico="castle"></span>
-        <span class="tsign-txt"><b>영주성</b><small>토벌 의뢰 · 훈장</small></span>
-        <span class="fac-dot" id="dotCastle" hidden></span>
-      </button>
-      <button class="tsign t-guild" data-act="fac" data-fac="guild">
-        <span class="tsign-med" data-ico="scroll"></span>
-        <span class="tsign-txt"><b>용병소</b><small>랭크 · 현상수배</small></span>
-        <span class="fac-dot" id="dotGuild" hidden></span>
-      </button>
-      <button class="tsign t-tavern" data-act="fac" data-fac="tavern">
-        <span class="tsign-med" data-ico="mug"></span>
-        <span class="tsign-txt"><b>여관 &amp; 주점</b><small>고용 · 10부대 편성</small></span>
-      </button>
-      <button class="tsign t-barracks" data-act="fac" data-fac="barracks">
-        <span class="tsign-med" data-ico="helmet"></span>
-        <span class="tsign-txt"><b>병영</b><small>점호 · 삽질 · 취사반</small></span>
-        <span class="fac-dot" id="dotBarracks" hidden></span>
-      </button>
-      <button class="tsign t-forge" data-act="fac" data-fac="forge">
-        <span class="tsign-med" data-ico="anvil"></span>
-        <span class="tsign-txt"><b>대장간</b><small>제작 · 강화 · 각인</small></span>
-      </button>
-      <button class="tsign t-shop" data-act="fac" data-fac="shop">
-        <span class="tsign-med" data-ico="cart"></span>
-        <span class="tsign-txt"><b>상점</b><small>물약 · 야영 · 전술</small></span>
-      </button>
+      <!-- v9 — 높이 밴드(flex) 로 겹침 0: 레일 2열 + 하단 패널/출전 -->
+      <div class="town-stage">
+        <div class="town-rails">
+          <div class="trail tl">
+            <button class="tsign t-castle" data-act="fac" data-fac="castle">
+              <span class="tsign-med" data-ico="castle"></span>
+              <span class="tsign-txt"><b>영주성</b><small>토벌 의뢰 · 훈장</small></span>
+              <span class="fac-dot" id="dotCastle" hidden></span>
+            </button>
+            <button class="tsign t-tavern" data-act="fac" data-fac="tavern">
+              <span class="tsign-med" data-ico="mug"></span>
+              <span class="tsign-txt"><b>여관 &amp; 주점</b><small>고용 · 10부대 편성</small></span>
+            </button>
+            <button class="tsign t-forge" data-act="fac" data-fac="forge">
+              <span class="tsign-med" data-ico="anvil"></span>
+              <span class="tsign-txt"><b>대장간</b><small>제작 · 강화 · 각인</small></span>
+            </button>
+          </div>
+          <div class="trail tr">
+            <button class="tsign t-guild" data-act="fac" data-fac="guild">
+              <span class="tsign-med" data-ico="scroll"></span>
+              <span class="tsign-txt"><b>용병소</b><small>랭크 · 현상수배</small></span>
+              <span class="fac-dot" id="dotGuild" hidden></span>
+            </button>
+            <button class="tsign t-barracks" data-act="fac" data-fac="barracks">
+              <span class="tsign-med" data-ico="helmet"></span>
+              <span class="tsign-txt"><b>병영</b><small>점호 · 삽질 · 취사반</small></span>
+              <span class="fac-dot" id="dotBarracks" hidden></span>
+            </button>
+            <button class="tsign t-shop" data-act="fac" data-fac="shop">
+              <span class="tsign-med" data-ico="cart"></span>
+              <span class="tsign-txt"><b>상점</b><small>물약 · 야영 · 전술</small></span>
+            </button>
+          </div>
+        </div>
 
-      <div class="town-panel">
-        <button class="tp-squad" data-act="fac" data-fac="tavern">
-          <span class="tp-faces" id="townFaces"></span>
-          <span class="tp-txt"><b id="townSquad">3/10부대 출진</b><small>전투력 <em id="townPower">0</em> · <span id="townRankName">B급 용병단</span></small></span>
-          <span class="tp-go">편성<span data-ico="chevron"></span></span>
-        </button>
-        <div class="tp-daily" id="townDaily"></div>
+        <div class="town-foot">
+          <div class="town-panel">
+            <button class="tp-squad" data-act="fac" data-fac="tavern">
+              <span class="tp-faces" id="townFaces"></span>
+              <span class="tp-txt"><b id="townSquad">3/10부대 출진</b><small>전투력 <em id="townPower">0</em> · <span id="townRankName">B급 용병단</span></small></span>
+              <span class="tp-go">편성<span data-ico="chevron"></span></span>
+            </button>
+            <div class="tp-daily" id="townDaily"></div>
+          </div>
+
+          <button class="town-cta" id="btnAdventure">
+            <span class="cta-med" data-ico="map"></span>
+            <span class="cta-txt"><b>모험 출전</b><small id="advSub">고블린 부락 · 스테이지 1</small></span>
+            <span class="cta-arrow" data-ico="chevron"></span>
+          </button>
+        </div>
       </div>
-
-      <button class="town-cta" id="btnAdventure">
-        <span class="cta-med" data-ico="map"></span>
-        <span class="cta-txt"><b>모험 출전</b><small id="advSub">고블린 부락 · 스테이지 1</small></span>
-        <span class="cta-arrow" data-ico="chevron"></span>
-      </button>
     </div>
   </section>
 
@@ -344,6 +356,7 @@
           <div class="bb-track"><div class="bb-fill" id="bossFill"></div></div>
         </div>
         <div class="bh-right">
+          <button class="hud-btn" id="btnBattleFs" aria-label="전체화면 켜기/끄기"><span data-ico="expand"></span></button>
           <button class="hud-btn" id="btnSound" aria-label="소리 켜기/끄기"><span data-ico="sound"></span></button>
           <button class="hud-btn" id="btnSpeed"><span data-ico="speed"></span><b>×1</b></button>
           <button class="hud-btn" id="btnAuto"><span data-ico="gear"></span><b>자동</b></button>
@@ -395,6 +408,14 @@
   <div id="overlay" hidden><div class="ov-card" id="ovCard"></div></div>
   <div id="toast" hidden></div>
 
+  <!-- ===== v9: 전체화면 안내 (주소창이 남는 브라우저에서 1회·닫기 가능) ===== -->
+  <div id="fsTip" hidden>
+    <span class="fst-ico" data-ico="expand"></span>
+    <p class="fst-txt">주소창 없이 <b>전체화면</b>으로 즐기기</p>
+    <button class="btn btn-mini btn-gold" id="btnFsTipGo">전체화면</button>
+    <button class="fst-x" id="btnFsTipClose" aria-label="안내 닫기"><span data-ico="cross"></span></button>
+  </div>
+
 </div>
 
 <!-- ===== 세로 화면 가로 회전 안내 (v8b: 화면이 안 돌아가도 시작 가능) ===== -->
@@ -411,16 +432,16 @@
     <p>《꼬마용병생존기》는 <b>가로 전용</b>(844×390)으로 제작된 게임입니다.<br>기기를 옆으로 눕히면 바로 시작됩니다.</p>
     <button class="btn btn-gold rg-start" id="btnForceLandscape"><span data-ico="refresh"></span><b>가로 모드로 시작</b></button>
     <p class="rg-note">자동 회전이 꺼져 있거나 화면이 안 돌아가면 위 버튼을 눌러 주세요.<br>지금 화면 그대로 <b>가로로 돌려서</b> 게임이 시작됩니다.</p>
-    <span class="rg-ver">v8b · LANDSCAPE 844×390</span>
+    <span class="rg-ver">v9 · LANDSCAPE 844×390</span>
   </div>
 </div>
 
-<script src="js/data.js?v=8b"></script>
-<script src="js/icons.js?v=8b"></script>
-<script src="js/game.js?v=8b"></script>
-<script src="js/sound.js?v=8b"></script>
-<script src="js/ui.js?v=8b"></script>
-<script src="js/battle.js?v=8b"></script>
-<script src="js/main.js?v=8b"></script>
+<script src="js/data.js?v=9"></script>
+<script src="js/icons.js?v=9"></script>
+<script src="js/game.js?v=9"></script>
+<script src="js/sound.js?v=9"></script>
+<script src="js/ui.js?v=9"></script>
+<script src="js/battle.js?v=9"></script>
+<script src="js/main.js?v=9"></script>
 </body>
 </html>

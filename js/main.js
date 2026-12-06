@@ -54,6 +54,7 @@
     },
     /* 진짜 가로 전환 시도 — 실패해도 폴백은 이미 켜져 있다 */
     lockNative: function () {
+      if (GS.FS) { GS.FS.request(); return; }
       try {
         const root = document.documentElement;
         const req = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
@@ -74,6 +75,119 @@
   }
   window.addEventListener('resize', syncRotate);
   window.addEventListener('orientationchange', function () { setTimeout(syncRotate, 240); });
+
+  /* ============================================================
+     v9 — 전체화면 (주소창·시스템 바 제거)
+     · 시작 버튼 제스처 안에서 requestFullscreen({navigationUI:'hide'}) 시도
+     · 성공하면 screen.orientation.lock('landscape')까지 시도
+     · 인앱 브라우저처럼 거절되는 환경은 레이아웃(낮은 뷰포트)으로 버틴다
+     ============================================================ */
+  const FS = {
+    TIP_KEY: 'lms-fs-tip-v9',
+    supported: function () {
+      const d = document;
+      return !!(d.fullscreenEnabled || d.webkitFullscreenEnabled || d.msFullscreenEnabled);
+    },
+    isOn: function () {
+      const d = document;
+      return !!(d.fullscreenElement || d.webkitFullscreenElement || d.msFullscreenElement);
+    },
+    standalone: function () {
+      try {
+        /* 설치된 앱(홈 화면 추가)만 해당 — 우리가 켠 전체화면(display-mode:fullscreen)은 제외 */
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+      } catch (e) { return false; }
+    },
+    lockLandscape: function () {
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          const p = screen.orientation.lock('landscape');
+          if (p && p.catch) p.catch(function () { });
+        }
+      } catch (e) { }
+    },
+    request: function () {
+      return new Promise(function (resolve) {
+        if (FS.isOn()) return resolve(true);
+        const root = document.documentElement;
+        const fn = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
+        if (!fn) return resolve(false);
+        let p;
+        try { p = fn.call(root, { navigationUI: 'hide' }); }
+        catch (e) {
+          try { p = fn.call(root); } catch (e2) { return resolve(false); }
+        }
+        if (p && p.then) {
+          p.then(function () { FS.lockLandscape(); FS.sync(); resolve(true); },
+            function () { FS.sync(); resolve(false); });
+        } else {
+          setTimeout(function () { FS.lockLandscape(); FS.sync(); resolve(FS.isOn()); }, 80);
+        }
+      });
+    },
+    exit: function () {
+      return new Promise(function (resolve) {
+        if (!FS.isOn()) return resolve(true);
+        const fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        try {
+          const p = fn && fn.call(document);
+          if (p && p.then) p.then(function () { FS.sync(); resolve(true); }, function () { resolve(false); });
+          else setTimeout(function () { FS.sync(); resolve(true); }, 80);
+        } catch (e) { resolve(false); }
+      });
+    },
+    /* 시작 제스처 안에서 부르는 "조용한" 시도 — 실패해도 아무 말 없이 넘어간다 */
+    boost: function () {
+      if (!FS.supported() || FS.isOn() || FS.standalone()) return;
+      FS.request();
+    },
+    toggle: function () { return FS.isOn() ? FS.exit() : FS.request(); },
+    /* 토글 버튼 아이콘·상태 동기화 (지원 안 하면 버튼 자체를 숨긴다) */
+    sync: function () {
+      const on = FS.isOn();
+      const usable = FS.supported() && !FS.standalone();
+      ['#btnTownFs', '#btnBattleFs'].forEach(function (sel) {
+        const b = $(sel);
+        if (!b) return;
+        b.hidden = !usable;
+        b.classList.toggle('on', on);
+        b.innerHTML = GS.ic(on ? 'compress' : 'expand');
+        b.setAttribute('aria-label', on ? '전체화면 끄기' : '전체화면 켜기');
+      });
+    }
+  };
+  GS.FS = FS;
+
+  /* 전체화면 안내 — 주소창이 남아 화면이 낮은 브라우저에서 1회 */
+  const FsTip = {
+    timer: 0,
+    seen: function () {
+      try { return localStorage.getItem(FS.TIP_KEY) === 'off'; } catch (e) { return false; }
+    },
+    hide: function (remember) {
+      const el = $('#fsTip');
+      if (this.timer) { clearTimeout(this.timer); this.timer = 0; }
+      if (el) el.hidden = true;
+      if (remember) { try { localStorage.setItem(FS.TIP_KEY, 'off'); } catch (e) { } }
+    },
+    should: function () {
+      if (FS.standalone() || FS.isOn() || this.seen()) return false;
+      return window.innerHeight < 380 || !FS.supported();
+    },
+    show: function () {
+      const el = $('#fsTip');
+      if (!el || !this.should()) return;
+      const go = $('#btnFsTipGo');
+      const txt = el.querySelector('.fst-txt');
+      if (!FS.supported()) {
+        if (txt) txt.innerHTML = '홈 화면에 추가하면 <b>주소창 없이</b> 즐길 수 있어요.';
+        if (go) go.hidden = true;
+      }
+      el.hidden = false;
+      this.timer = setTimeout(function () { FsTip.hide(true); }, 12000);
+    }
+  };
+  GS.FsTip = FsTip;
 
 
   /* ---------------- 프롤로그 ---------------- */
@@ -571,13 +685,15 @@
 
   /* 타이틀/프롤로그 정적 버튼 */
   $('#btnNew').addEventListener('click', function () {
+    FS.boost();               // v9 — 제스처 안에서 전체화면 시도(주소창 제거)
+    FsTip.hide(false);        // 타이틀을 떠나면 안내는 접는다
     if (GS.hasSave()) {
       UI.overlay('<div class="ov-title">새로 시작</div><p class="ov-sub">기존 저장 기록이 있습니다. 새로 시작하면 지금까지의 용병단 기록이 사라집니다.</p>' +
         '<div class="ov-actions"><button class="btn btn-ghost" data-act="confirm-cancel">취소</button>' +
         '<button class="btn btn-primary" data-act="confirm-new">새로 시작</button></div>');
     } else startNewGame();
   });
-  $('#btnContinue').addEventListener('click', continueGame);
+  $('#btnContinue').addEventListener('click', function () { FS.boost(); FsTip.hide(false); continueGame(); });
   $('#btnTitleHelp').addEventListener('click', function () { UI.help(); });
   $('#btnNextCut').addEventListener('click', function () {
     if (intro.i < GS.INTRO.length - 1) showCut(intro.i + 1);
@@ -585,6 +701,7 @@
   });
   $('#btnSkipIntro').addEventListener('click', finishIntro);
   $('#btnAdventure').addEventListener('click', function () {
+    FS.boost();               // v9 — 전투로 넘어갈 때도 주소창 없는 화면을 시도
     setRegion(GS.maxCleared() >= 10 ? 1 : 0);
     UI.show('scr-stages', { noStack: true });
   });
@@ -669,6 +786,7 @@
   if (forceBtn) {
     forceBtn.addEventListener('click', function () {
       if (GS.Sound) { GS.Sound.unlock(); GS.Sound.click(); }
+      FsTip.hide(false);
       Rotate.forced = true;
       Rotate.apply();            // ① 즉시 폴백 — 지금 화면을 90도 돌려 게임 표시
       Rotate.refresh();
@@ -678,13 +796,43 @@
     });
   }
 
+  /* ---------------- v9: 전체화면 토글 + 안내 ---------------- */
+  function fsToggle() {
+    FS.toggle().then(function (ok) {
+      if (ok) { FsTip.hide(true); UI.toast(FS.isOn() ? '전체화면으로 전환했습니다.' : '전체화면을 껐습니다.', 1500); }
+      else UI.toast('이 브라우저는 전체화면을 막고 있어요. 홈 화면에 추가하거나 크롬에서 열면 주소창 없이 즐길 수 있습니다.', 3000);
+    });
+  }
+  ['#btnTownFs', '#btnBattleFs'].forEach(function (sel) {
+    const b = $(sel);
+    if (b) b.addEventListener('click', fsToggle);
+  });
+  const fsGo = $('#btnFsTipGo');
+  if (fsGo) fsGo.addEventListener('click', function () {
+    FS.request().then(function (ok) {
+      if (ok) { FsTip.hide(true); UI.toast('전체화면으로 전환했습니다.', 1600); }
+      else UI.toast('지금 브라우저가 막고 있어요. 홈 화면에 추가하거나 크롬에서 열어 주세요.', 3000);
+    });
+  });
+  const fsClose = $('#btnFsTipClose');
+  if (fsClose) fsClose.addEventListener('click', function () { FsTip.hide(true); });
+  ['fullscreenchange', 'webkitfullscreenchange', 'msfullscreenchange'].forEach(function (ev) {
+    document.addEventListener(ev, function () {
+      FS.sync();
+      Rotate.refresh();
+      setTimeout(syncRotate, 320);
+    });
+  });
+
   /* ---------------- 부팅 ---------------- */
   if (GS.hydrateIcons) GS.hydrateIcons();
   bootTitle();
+  FS.sync();
   const st = GS.load();
   if (st) GS.state = st; else GS.state = GS.newState();
   showCut(0);
   UI.show('scr-title', { noStack: true });
+  setTimeout(function () { FsTip.show(); }, 1100);   // v9 — 주소창 남는 브라우저 1회 안내
   if (GS.Sound && GS.Sound.playBgm) GS.Sound.playBgm('town');   // v8 거점 BGM (첫 제스처에서 재생)
   Guard.init();          // 뒤로가기 가드 — 히스토리 한 칸 확보
 
@@ -693,7 +841,7 @@
     const localHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if (location.protocol === 'https:' || localHost) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=8b').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=9').catch(function () {});
       });
     }
   }

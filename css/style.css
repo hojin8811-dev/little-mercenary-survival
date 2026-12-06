@@ -153,7 +153,7 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 .title-wrap {
   position: absolute; right: 0; top: 0; bottom: 0; width: 430px; z-index: 2;
   display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-  padding: 10px 30px 12px 0;
+  padding: 10px calc(30px + var(--sar)) 12px 0;
 }
 .title-kicker {
   display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; margin-bottom: 7px;
@@ -204,7 +204,7 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 .title-foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .title-credit { color: #7f7767; font-size: 10px; letter-spacing: .04em; }
 .title-ver {
-  position: absolute; left: 12px; bottom: calc(10px + var(--sab)); z-index: 2;
+  position: absolute; left: calc(12px + var(--sal)); bottom: calc(10px + var(--sab)); z-index: 2;
   padding: 3px 9px; border-radius: 3px; font-size: 9.5px; letter-spacing: 1.6px; color: #e2c98d;
   background: rgba(8,8,10,.62); border: 1px solid rgba(217,180,94,.35);
 }
@@ -281,7 +281,15 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 /* ============================================================
    거점 — 요새 마을 일러스트 로비
    ============================================================ */
-#scr-town { padding-top: 0; background: #0b0d12; }
+#scr-town { padding-top: 0; background: #0b0d12;
+  /* v9 — 높이에 따라 줄어드는 거점 레이아웃 변수(겹침 0 보장) */
+  --th-h: 42px;   /* 상단 HUD 높이 */
+  --ts-h: 46px;   /* 시설 명패 높이 */
+  --ts-w: 140px;  /* 시설 명패 폭 */
+  --tsq-h: 44px;  /* 용병단 패널 상단 줄 */
+  --tp-h: 84px;   /* 용병단 패널 전체 높이 */
+  --tc-h: 62px;   /* 모험 출전 높이 */
+}
 .town-scene { position: absolute; inset: 0; overflow: hidden; }
 .town-bg {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -297,7 +305,7 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 }
 .town-hud {
   position: absolute; top: calc(6px + var(--sat)); left: calc(8px + var(--sal)); right: calc(8px + var(--sar));
-  height: 42px; z-index: 5; display: flex; align-items: center; gap: 10px;
+  height: var(--th-h); z-index: 6; display: flex; align-items: center; gap: 10px;
   padding: 0 10px;
   background:
     repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 1px, rgba(0,0,0,.06) 1px 3px, transparent 3px 7px),
@@ -331,12 +339,39 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 .tres .ico { font-size: 14px; }
 .tres b { font-family: "Gowun Dodum", sans-serif; font-weight: 400; }
 .town-rank { display: flex; align-items: center; }
+/* v9 — 전체화면 토글 (HUD 안) */
+.hud-fs {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 26px; height: 26px; border-radius: 4px;
+  background: linear-gradient(180deg, rgba(14,12,9,.92), rgba(32,26,18,.92));
+  border: 1px solid rgba(217,180,94,.42); color: #f0e2c0;
+  box-shadow: inset 0 1px 0 rgba(255,230,170,.18), 0 1px 0 rgba(0,0,0,.55);
+}
+.hud-fs .ico { font-size: 14px; }
+.hud-fs:active { transform: translateY(1px); }
+.hud-fs.on { background: var(--gold-btn); border-color: #f7e6b4; color: #2c1b05; }
+
+/* ============================================================
+   v9 — 거점 높이 밴드: 레일 2열(space-between) + 하단 패널/출전
+   · 280~390px 어떤 높이에서도 명패끼리·HUD·하단과 겹치지 않는다
+   ============================================================ */
+.town-stage {
+  position: absolute; z-index: 4;
+  left: calc(8px + var(--sal)); right: calc(8px + var(--sar));
+  top: calc(6px + var(--sat) + var(--th-h) + 6px);
+  bottom: calc(6px + var(--sab));
+  display: flex; flex-direction: column; min-height: 0;
+}
+.town-rails { flex: 1 1 auto; min-height: 0; display: flex; justify-content: space-between; gap: 8px; padding: 2px 0 6px; }
+.trail { width: 26%; max-width: 232px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.trail.tr { align-items: flex-end; }
+.trail > .tsign { flex: 0 0 auto; }
+.town-foot { flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
 
 /* --- 건물 명패 --- */
 .tsign {
-  position: absolute; z-index: 4; width: 140px; height: 46px;
+  position: relative; z-index: 4; width: var(--ts-w); height: var(--ts-h);
   display: flex; align-items: center; gap: 7px; padding: 4px 8px 4px 4px;
-  transform: translate(-50%, -50%);
   background:
     linear-gradient(180deg, rgba(255,255,255,.07), transparent 28%),
     linear-gradient(180deg, #3a3024 0%, #241d15 52%, #14100c 100%);
@@ -354,7 +389,7 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
   content: ''; position: absolute; inset: -3px; border-radius: 10px; pointer-events: none;
   background: radial-gradient(ellipse at 50% 0%, rgba(255,214,140,.14), transparent 70%);
 }
-.tsign:active { transform: translate(-50%, calc(-50% + 2px)) scale(.985); filter: brightness(1.12); border-color: #d9b45e; }
+.tsign:active { transform: translateY(2px) scale(.985); filter: brightness(1.12); border-color: #d9b45e; }
 .tsign-med {
   width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; font-size: 29px;
   border-radius: 50%;
@@ -372,17 +407,18 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 }
 @keyframes dotPulse { 50% { box-shadow: 0 0 0 4px rgba(232,82,74,.12), 0 0 10px rgba(232,82,74,.7); } }
 
-.t-castle { left: 17.5%; top: 23%; }
-.t-guild { left: 82%; top: 25.5%; }
-.t-tavern { left: 20%; top: 43.5%; }
-.t-barracks { left: 80.5%; top: 55%; }
-.t-forge { left: 15.5%; top: 68%; }
-.t-shop { left: 84.5%; top: 70.5%; }
+/* 명패 가로 위치 — 트레일 폭 대비 % (뷰포트 단위 아님 → 강제 가로 회전에서도 동일) */
+.trail.tl .t-castle { margin-left: 32%; }
+.trail.tl .t-tavern { margin-left: 42%; }
+.trail.tl .t-forge { margin-left: 24%; }
+.trail.tr .t-guild { margin-right: 34%; }
+.trail.tr .t-barracks { margin-right: 40%; }
+.trail.tr .t-shop { margin-right: 25%; }
 
 /* --- 좌하단 용병단 패널 --- */
 .town-panel {
-  position: absolute; left: calc(9px + var(--sal)); bottom: calc(9px + var(--sab)); z-index: 5;
-  width: 384px; height: 84px;
+  position: relative; z-index: 5;
+  width: min(384px, 52%); height: var(--tp-h); min-height: 0;
   display: flex; flex-direction: column;
   border-radius: 8px; border: 1px solid #7a5e2c;
   background:
@@ -391,7 +427,7 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
   box-shadow: inset 0 1px 0 rgba(255,230,170,.2), 0 5px 16px rgba(0,0,0,.55);
   backdrop-filter: blur(5px);
 }
-.tp-squad { display: flex; align-items: center; gap: 8px; padding: 6px 8px 4px; text-align: left; height: 44px; border-radius: 8px 8px 0 0; }
+.tp-squad { display: flex; align-items: center; gap: 8px; padding: 6px 8px 4px; text-align: left; height: var(--tsq-h); flex: 0 0 auto; border-radius: 8px 8px 0 0; }
 .tp-faces { display: flex; flex: 0 0 auto; }
 .tp-faces img {
   width: 30px; height: 30px; border-radius: 50%; object-fit: contain; padding: 1px;
@@ -409,8 +445,8 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 }
 .tp-go .ico { font-size: 10px; }
 .tp-daily {
-  flex: 1; display: flex; align-items: center; gap: 6px; padding: 0 8px 6px;
-  border-top: 1px solid rgba(217,180,94,.22);
+  flex: 1 1 auto; min-height: 0; display: flex; align-items: center; gap: 6px; padding: 0 8px 6px;
+  border-top: 1px solid rgba(217,180,94,.22); overflow: hidden;
 }
 .tp-daily .tp-d-title { font-size: 9px; color: #b8a98c; letter-spacing: .04em; white-space: nowrap; }
 .tp-d-chips { display: flex; gap: 4px; flex: 1; }
@@ -424,8 +460,8 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 
 /* --- 우하단 모험 출전 --- */
 .town-cta {
-  position: absolute; right: calc(10px + var(--sar)); bottom: calc(9px + var(--sab)); z-index: 5;
-  width: 258px; height: 62px;
+  position: relative; z-index: 5;
+  width: min(258px, 38%); height: var(--tc-h); flex: 0 0 auto;
   display: flex; align-items: center; gap: 9px; padding: 0 16px 0 11px;
   clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0 50%);
   background:
@@ -455,7 +491,7 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 /* ============================================================
    하위 화면 공통
    ============================================================ */
-.screen.sub { padding-top: calc(var(--tb) + var(--sat)); background: radial-gradient(ellipse at 50% 0%, #1a1712, #0b0a08 70%); }
+.screen.sub { padding-top: calc(var(--tb) + var(--sat)); padding-bottom: 1px; background: radial-gradient(ellipse at 50% 0%, #1a1712, #0b0a08 70%); }
 .sub-head {
   flex: 0 0 auto; display: flex; align-items: center; gap: 9px; min-height: 40px;
   padding: 4px calc(10px + var(--sar)) 4px calc(10px + var(--sal));
@@ -756,7 +792,7 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 .bt-hud {
   position: absolute; top: calc(6px + var(--sat)); left: 0; right: 0; z-index: 7;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 0 8px; pointer-events: none;
+  padding: 0 calc(8px + var(--sar)) 0 calc(8px + var(--sal)); pointer-events: none;
 }
 .bt-hud > * { pointer-events: auto; }
 .bh-left, .bh-right, .bh-boss {
@@ -794,14 +830,14 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 .bh-right { gap: 4px; margin-left: auto; }
 
 .joy-hint {
-  position: absolute; left: 12px; bottom: 9px; z-index: 3;
+  position: absolute; left: calc(12px + var(--sal)); bottom: calc(9px + var(--sab)); z-index: 3;
   display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 6px; border-radius: 999px;
   background: rgba(8,8,10,.55); border: 1px solid rgba(217,180,94,.35);
   color: #e6ddc8; font-size: 10px; opacity: .82; pointer-events: none; transition: opacity .6s ease;
 }
 .joy-hint.off { opacity: 0; }
 .joy-ring { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,224,140,.85); box-shadow: inset 0 0 0 3px rgba(255,224,140,.15); }
-.bt-actions { position: absolute; right: 10px; bottom: 8px; z-index: 6; display: flex; align-items: flex-end; gap: 8px; }
+.bt-actions { position: absolute; right: calc(10px + var(--sar)); bottom: calc(8px + var(--sab)); z-index: 6; display: flex; align-items: flex-end; gap: 8px; }
 .act-rally {
   position: relative; width: 64px; height: 64px; border-radius: 50%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
@@ -866,7 +902,7 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
    ============================================================ */
 #overlay {
   position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
-  padding: calc(10px + var(--sat)) 12px calc(10px + var(--sab));
+  padding: calc(10px + var(--sat)) calc(12px + var(--sar)) calc(10px + var(--sab)) calc(12px + var(--sal));
   background: rgba(3,4,7,.74); backdrop-filter: blur(2px); animation: fadeIn .16s ease;
 }
 #overlay[hidden] { display: none; }
@@ -974,7 +1010,8 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
    세로 화면 가로 회전 안내
    ============================================================ */
 #rotateGate {
-  display: none; position: fixed; inset: 0; z-index: 300; align-items: center; justify-content: center; text-align: center; padding: 28px 22px;
+  display: none; position: fixed; inset: 0; z-index: 300; align-items: center; justify-content: center; text-align: center;
+  padding: calc(28px + var(--sat)) calc(22px + var(--sar)) calc(28px + var(--sab)) calc(22px + var(--sal));
   background: radial-gradient(ellipse at 50% 26%, rgba(90,130,220,.18), transparent 60%), linear-gradient(180deg, #14110c 0%, #07060a 100%);
   color: #f3e9d4; overflow-y: auto;
 }
@@ -1032,13 +1069,122 @@ body.force-landscape { overscroll-behavior: none; }
 
 /* ---------- 좁은/낮은 화면 보정 ---------- */
 @media (max-height: 340px) {
-  .title-feats, .title-credit, .tp-daily { display: none; }
+  .title-feats, .title-credit { display: none; }
   .logo-l2 { font-size: 42px; }
   .act-skill { width: 48px; height: 48px; }
   .act-rally { width: 58px; height: 58px; }
-  .town-panel { height: 62px; }
-  .town-cta { height: 54px; }
 }
+
+/* ============================================================
+   v9 — 거점 컴팩트 단계: 주소창 있는 실기 가로(높이 280~350)
+   · flex 밴드가 겹침을 구조적으로 막고, 여기서는 크기·글자만 줄인다
+   ============================================================ */
+@media (max-height: 352px) {
+  #scr-town { --th-h: 38px; --ts-h: 42px; --ts-w: 134px; --tsq-h: 40px; --tp-h: 72px; --tc-h: 56px; }
+  .town-hud { gap: 8px; padding: 0 8px; }
+  .town-realm { gap: 6px; }
+  .town-realm small { display: none; }
+  .realm-crest { width: 26px; height: 26px; font-size: 18px; }
+  .tres { height: 22px; min-width: 48px; padding: 0 6px 0 4px; font-size: 10.5px; }
+  .tres .ico { font-size: 12px; }
+  .rank-badge.big { width: 28px; height: 32px; font-size: 16px; }
+  .hud-fs { width: 24px; height: 24px; }
+  .tsign { gap: 6px; padding: 3px 7px 3px 3px; }
+  .tsign-med { width: 32px; height: 32px; flex-basis: 32px; font-size: 24px; }
+  .tsign-txt b { font-size: 12px; }
+  .tsign-txt small { font-size: 8px; }
+  .tp-txt b { font-size: 12px; }
+  .tp-txt small { font-size: 9px; }
+  .tp-faces img { width: 26px; height: 26px; margin-right: -8px; }
+  .tp-go { font-size: 9px; padding: 2px 4px 2px 6px; }
+  .cta-txt b { font-size: 17px; }
+  .cta-med { width: 34px; height: 34px; flex-basis: 34px; font-size: 23px; }
+  .tp-daily .tp-d-title { font-size: 8.5px; }
+  .tp-chip { font-size: 8.5px; padding: 1px 4px; }
+}
+@media (max-height: 302px) {
+  #scr-town { --th-h: 34px; --ts-h: 38px; --ts-w: 126px; --tsq-h: 36px; --tp-h: 60px; --tc-h: 50px; }
+  .town-hud { gap: 6px; padding: 0 7px; }
+  .town-realm b { font-size: 12px; }
+  .realm-crest { width: 22px; height: 22px; font-size: 16px; }
+  .tres { height: 20px; min-width: 44px; font-size: 10px; }
+  .tres .ico { font-size: 11px; }
+  .rank-badge.big { width: 24px; height: 27px; font-size: 14px; }
+  .hud-fs { width: 22px; height: 22px; }
+  .hud-fs .ico { font-size: 12px; }
+  .tsign { gap: 5px; padding: 2px 6px 2px 2px; }
+  .tsign-med { width: 30px; height: 30px; flex-basis: 30px; font-size: 22px; }
+  .tsign-txt b { font-size: 11.5px; }
+  .tsign-txt small { font-size: 7.5px; }
+  .tp-squad { padding: 4px 7px 3px; gap: 6px; }
+  .tp-txt b { font-size: 11.5px; }
+  .tp-txt small { font-size: 8.5px; }
+  .tp-txt em { font-size: 10px; }
+  .tp-faces img { width: 22px; height: 22px; margin-right: -7px; }
+  .tp-go { font-size: 8.5px; padding: 2px 3px 2px 5px; }
+  .tp-daily { padding: 0 7px 4px; gap: 4px; }
+  .tp-daily .tp-d-title { display: none; }
+  .tp-chip { font-size: 8px; padding: 1px 4px; gap: 2px; }
+  .tp-chip .ico { font-size: 9px; }
+  .cta-txt b { font-size: 16px; }
+  .cta-txt small { font-size: 8.5px; }
+  .cta-med { width: 30px; height: 30px; flex-basis: 30px; font-size: 20px; }
+  .town-cta { padding: 0 10px 0 8px; gap: 6px; }
+}
+/* 아주 낮은 화면(주소창 + 시스템 바가 큰 기기) — 마지막 안전판 */
+@media (max-height: 264px) {
+  #scr-town { --th-h: 30px; --ts-h: 34px; --ts-w: 118px; --tsq-h: 32px; --tp-h: 52px; --tc-h: 44px; }
+  .tsign-med { width: 26px; height: 26px; flex-basis: 26px; font-size: 19px; }
+  .tsign-txt b { font-size: 11px; }
+  .tsign-txt small { font-size: 7px; }
+  .tp-daily { display: none; }
+}
+
+/* ============================================================
+   v9 — 낮은 가로 화면의 오버레이(전투 준비 등) 컴팩트
+   · 카드가 스크롤 없이 화면 안에 들어오게 여백·글자·안내문을 줄인다
+   ============================================================ */
+@media (max-height: 384px) {
+  #overlay { padding-top: calc(6px + var(--sat)); padding-bottom: calc(6px + var(--sab)); }
+  .ov-card { padding: 8px 12px 6px; }
+  .ov-title { font-size: 15px; }
+  .ov-sub { margin-bottom: 3px; }
+  .prep-2col { gap: 10px; }
+  .prep-squad { padding: 4px 8px; }
+  .prep-2col .sec-title { margin-top: 4px; margin-bottom: 2px; }
+  .form-btn { padding: 2px 3px 3px; }
+  .form-btn .form-ico { font-size: 14px; }
+  .pick-row { padding: 3px 8px; }
+  .buff-summary { padding: 4px 8px; margin-top: 3px; }
+  .prep-tip { margin-top: 4px; padding: 4px 8px; font-size: 9px; line-height: 1.3; }
+  .ov-actions { margin-top: 4px; padding-top: 4px; }
+  .ov-actions .btn { padding: 5px 12px; }
+}
+@media (max-height: 344px) {
+  .ov-card { padding: 7px 11px 6px; }
+  .ov-title { font-size: 14px; margin-bottom: 0; }
+  .ov-title .ico { font-size: 14px; }
+  .ov-sub { font-size: 10px; line-height: 1.35; margin-bottom: 3px; }
+  .prep-squad { padding: 4px 7px; }
+  .prep-squad-top .prep-power b { font-size: 12px; }
+  .prep-2col .equip-row { margin-top: 3px; }
+  .prep-chip img { width: 15px; height: 15px; }
+  .form-row { gap: 4px; }
+  .form-btn { padding: 2px 2px 3px; }
+  .form-btn .form-ico { font-size: 13px; }
+  .form-btn b { font-size: 10px; }
+  .form-btn small { display: none; }
+  .meal-opt { padding: 3px 7px; font-size: 10px; }
+  .pick-row { padding: 3px 7px; font-size: 11px; }
+  .pick-row small { font-size: 9px; margin-top: 0; }
+  .ov-list { gap: 3px; }
+  .buff-summary { padding: 4px 7px; font-size: 9.5px; margin-top: 3px; }
+  .prep-tip { display: none; }
+  .prep-col > p.small.muted { display: none; }
+  .ov-actions { margin-top: 5px; padding-top: 4px; }
+  .ov-actions .btn { padding: 5px 10px; font-size: 12px; }
+}
+
 /* 좁은 '가로' 화면 보정 — 세로 강제 회전(force-landscape)에서는 뷰포트 폭이 390이라
    이 블록이 걸리면 844 레이아웃이 깨진다. orientation:landscape로 한정한다. */
 @media (max-width: 720px) and (orientation: landscape) {
@@ -1047,6 +1193,25 @@ body.force-landscape { overscroll-behavior: none; }
   .three-col { grid-template-columns: 1fr 1fr; }
   .three-col > .col:last-child { display: none; }
   .title-wrap { width: 390px; }
-  .town-panel { width: 330px; }
-  .town-cta { width: 226px; }
 }
+
+/* ============================================================
+   v9 — 전체화면 안내 배너 (주소창이 남는 브라우저에서 1회·닫기 가능)
+   ============================================================ */
+#fsTip {
+  position: absolute; left: calc(10px + var(--sal)); top: calc(7px + var(--sat));
+  z-index: 95; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 20px);
+  padding: 5px 6px 5px 10px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(40,33,23,.97), rgba(16,13,9,.97));
+  border: 1px solid rgba(217,180,94,.55);
+  box-shadow: 0 6px 18px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,230,170,.2);
+  animation: tipIn .22s ease;
+}
+#fsTip[hidden] { display: none; }
+.fst-ico { display: inline-flex; flex: 0 0 auto; font-size: 13px; color: #ffe3a1; }
+.fst-txt { font-size: 10.5px; color: #e6dcc6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fst-txt b { color: #ffe3a1; font-family: "Gowun Dodum", sans-serif; }
+#fsTip .btn { padding: 3px 9px; font-size: 10.5px; flex: 0 0 auto; }
+.fst-x { width: 20px; height: 20px; flex: 0 0 auto; display: grid; place-items: center; color: #b7a98d; font-size: 11px; border-radius: 50%; }
+.fst-x:active { background: rgba(255,255,255,.12); }
+@keyframes tipIn { from { opacity: 0; transform: translateY(-7px); } }

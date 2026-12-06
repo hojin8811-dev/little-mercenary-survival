@@ -232,7 +232,12 @@
       '<path d="M12 4.8v14.4M8.4 9h7.2" stroke="#2a7d96" stroke-width=".8" fill="none"/>'),
     crusade: g('<path d="M4 20V9l8-5 8 5v11H4Z" fill="#8a95ab"/><path d="M9 20v-6h6v6" fill="#3b2a1d"/><path d="M4 20V9l8-5 8 5v11" fill="none" stroke="#c9a44a" stroke-width="1.3"/>'),
     hourglass: g('<path d="M6.4 2.6h11.2M6.4 21.4h11.2" stroke="#c9a44a" stroke-width="2"/>' +
-      '<path d="M7.4 3.6h9.2L12 12l4.6 8.4H7.4L12 12z" fill="#c9d3e6"/><path d="M9 18h6L12 12z" fill="#e0b03a"/>')
+      '<path d="M7.4 3.6h9.2L12 12l4.6 8.4H7.4L12 12z" fill="#c9d3e6"/><path d="M9 18h6L12 12z" fill="#e0b03a"/>'),
+    /* ------ v9: 전체화면 토글 ------ */
+    expand: g('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#dfe6f5" stroke-width="2.1"/>' +
+      '<path d="M9.4 9.4h5.2v5.2H9.4z" fill="#8fa0bd" opacity=".55"/>'),
+    compress: g('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="#dfe6f5" stroke-width="2.1"/>' +
+      '<path d="M9.4 9.4h5.2v5.2H9.4z" fill="#8fa0bd" opacity=".55"/>')
   };
 
   GS.ICON = ICONS;

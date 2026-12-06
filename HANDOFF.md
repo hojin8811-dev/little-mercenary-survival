@@ -1,17 +1,18 @@
 # 인수인계 — 《꼬마용병생존기》 (`little-mercenary-survival`)
 
-> 기준 **v8b · 2026-12-06 · 라이브 `?v=8b`** (가로 시작 긴급 핫픽스)
+> 기준 **v9 · 2026-12-06 · 라이브 `?v=9`** (모바일 실기 가로 최적화 + 전체화면)
 > 저장소 `https://github.com/hojin8811-dev/little-mercenary-survival` · 브랜치 `main` = GitHub Pages 루트
-> 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=8b`
-> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`~`preview/v7/`, **v8 캡처는 `preview/v8/`(로컬) · `preview/v8/live/`(라이브)**, **v8b 캡처는 `preview/v8b/`(로컬) · `preview/v8b/live/`(라이브)**.
+> 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=9`
+> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`~`preview/v8b/`, **v9 캡처는 `preview/v9/`(로컬) · `preview/v9/live/`(라이브)**.
 
 ---
 
 ## 1. 현재 상태 (실제로 확인한 값)
 
-- **버전 v8b** — **가로 시작 긴급 핫픽스**(12-06). 사용자 제보 「시작시 가로로 눕혔는데 시작안됨」. 자동 회전이 꺼진 기기·인앱 웹뷰에서는 뷰포트가 portrait로 남아 `#rotateGate`가 화면 전체를 덮고 **누를 버튼이 없어 게임에 진입할 수 없었다**. → ① `#rotateGate`에 **[가로 모드로 시작] 버튼(`#btnForceLandscape`)** 추가 ② 전체화면+방향고정 시도 실패 시 **`body.force-landscape`(90도 회전 폴백)** 으로 즉시 플레이 ③ 회전 상태의 캔버스 터치 좌표 역변환 ④ `v8b · LANDSCAPE` 표기. 게임 내용·세이브 구조는 v8과 동일(`v:2`).
-- **index.html 로드**: `css/style.css?v=8b`, `js/data.js?v=8b`, `js/icons.js?v=8b`, `js/game.js?v=8b`, `js/sound.js?v=8b`, `js/ui.js?v=8b`, `js/battle.js?v=8b`, `js/main.js?v=8b`. `<head>`에 `manifest.webmanifest?v=8b`, 192/512 아이콘, `apple-touch-icon(180)`, `mobile-web-app-capable`, `theme-color #0a0c12`.
-- **PWA**: `manifest.webmanifest` — `orientation: "landscape"`, `start_url "./?v=8b"`, `display standalone`, 스크린샷 2장(`preview/v8/v8_battle.png`·`preview/v8/v8_town.png`, 1688×780) + `sw.js`(**Network-First**, 프리캐시 `lms-v8b`, `icons.js`·`town_bg.webp` 포함).
+- **버전 v9** — **모바일 실기 가로 최적화 + 주소창 없는 전체화면**(12-06). 사용자가 Android 인앱 브라우저(Custom Tab: 상단 주소창 + 시스템 바) 가로 스크린샷과 함께 "최적화", 이어서 **"주소창을 없애야지"**를 지시. → ① 거점을 **높이 밴드(flex) 레이아웃**으로 재구성해 **높이 260~390px 어느 구간에서도 명패·HUD·하단 패널 겹침 0** ② 낮은 화면에서도 `.tp-daily`(오늘의 할 일)를 한 줄로 유지 ③ 시작 버튼 제스처 안에서 `requestFullscreen({navigationUI:'hide'})` + `screen.orientation.lock('landscape')`, 거점·전투 HUD에 **전체화면 토글** ④ 주소창이 남는 브라우저에 **1회 닫기 가능한 전체화면 안내 팁** ⑤ 오버레이(준비·도움말·야영·암상인·배치·승패) 높이 압축으로 **스크롤 0**. 게임 내용·세이브 구조는 v8b와 동일(`v:2`).
+- **index.html 로드**: `css/style.css?v=9`, `js/data.js?v=9`, `js/icons.js?v=9`, `js/game.js?v=9`, `js/sound.js?v=9`, `js/ui.js?v=9`, `js/battle.js?v=9`, `js/main.js?v=9`. `<head>`에 `manifest.webmanifest?v=9`, 192/512 아이콘, `apple-touch-icon(180)`, `mobile-web-app-capable`, `theme-color #0a0c12`. 타이틀 표기 `v9 · LANDSCAPE`.
+- **PWA**: `manifest.webmanifest` — `orientation: "landscape"`, `start_url "./?v=9"`, `display standalone`(display_override에서 fullscreen 우선), 스크린샷 2장(`preview/v8/v8_battle.png`·`preview/v8/v8_town.png`, 1688×780) + `sw.js`(**Network-First**, 프리캐시 `lms-v9`, `icons.js`·`town_bg.webp` 포함).
+- **전체화면(v9)**: `js/main.js`의 `FS` — 시작 버튼(`#btnNew`·`#btnContinue`·`#btnAdventure`·`#btnForceLandscape`) 클릭 제스처에서 `FS.boost()` → `requestFullscreen({navigationUI:'hide'})`, 성공 시 `screen.orientation.lock('landscape')`. `#btnTownFs`(거점 HUD)·`#btnBattleFs`(전투 HUD)로 언제든 토글. **지원하지 않는 브라우저(`document.fullscreenEnabled === false`)·설치된 앱(standalone)에서는 버튼을 숨기고** 자동 시도도 하지 않는다. 아이콘은 `expand`/`compress`(v9 신규), 켜짐 상태는 금장 배경.
 - **가로 회전 안내**: `#rotateGate` — `#app` **밖(</body> 직전)** 의 `position:fixed` 레이어. CSS `@media (orientation: portrait)`에서만 `display:flex`. 844×390 가로에서는 `display:none`. 안에 **[가로 모드로 시작] 버튼**이 있다(v8b).
 - **강제 가로 모드**(v8b): `body.force-landscape`일 때 `#app` = `position:fixed; width:100dvh; height:100dvw; transform-origin:0 0; transform: rotate(90deg) translateY(-100%)`. 레이아웃 크기는 그대로 844×390이라 게임 좌표계는 손대지 않고, **캔버스 터치 좌표만 `battle.js`의 `localXY()`가 역변환**한다. 실제 기기가 가로가 되면(`innerWidth > innerHeight`) 자동 해제되고, 세로로 돌아오면 사용자가 고른 적이 있을 때 다시 걸린다.
 - **세이브 키**: `little-mercenary-survival-save` (버전 `v:2` — v8b에서 저장 구조 변경 없음). v1~v8 세이브 그대로 이어진다.
@@ -78,6 +79,34 @@
 
 **D. PWA** — `manifest.webmanifest?v=8b`(start_url `./?v=8b`, orientation landscape) · `sw.js`(SW `lms-v8b` active·controller) · `style.css?v=8b` · JS 7종 `?v=8b` · `title.jpg` · `town_bg.webp` · 아이콘 192 모두 **200**. 타이틀 표기 `v8b · LANDSCAPE`.
 
+### 1-1d. v9 로컬 검증 (2026-12-06, 8해상도 × DPR2 모바일 터치, `/workspace/tmp/v9qa/qa_v9.py` · `chk2.py` · `chk3.py`)
+
+측정 해상도: **844×390 · 880×350 · 800×320 · 800×315 · 780×310 · 740×300 · 720×290 · 800×275** (+ 경계 스윕 900×390~740×260, 안전영역 시뮬 780×310, 세로 390×844).
+
+**A. 거점 — boundingRect 자동 겹침 검사(부모-자식 포함관계 제외)**
+- 8해상도 **전부 `overlaps []` · `outside []`** — `.town-hud` / 명패 6개(`.t-castle`~`.t-shop`) / `.town-panel` / `.town-cta` 상호 겹침 **0건**, 화면 밖 **0건**. 경계 스윕(260·266·275·300·330·345·353·360·390)에서도 0건이며, HUD↔영주성 간격 **8px**, 대장간↔패널 간격 **6px** 로 일정하다.
+- 컴팩트 단계 실측(변수 `--th-h/--ts-h/--tp-h`): 390·360·353 → `42/46/84` · 350·345·330·320 → `38/42/72` · 300·275 → `34/38/60`.
+- `.tp-daily`(오늘의 할 일) **전 해상도 표시**(38→30→22px 한 줄). 264px 미만에서만 숨김(설계상 마지막 안전판). `.town-panel` 은 `scrollHeight == clientHeight`(내부 넘침 0).
+- 문서 스크롤 `scrollWidth/Height == viewport`, 회전 안내 `display:none`, 주입 아이콘 SVG 63개.
+
+**B. 전체화면·안내 팁**
+- `document.fullscreenEnabled true`. 타이틀 `새로 시작` 클릭 → **`document.fullscreenElement` true**, 프롤로그 진입.
+- 거점 HUD `#btnTownFs` **표시·`on` 상태·아이콘 `compress`·aria "전체화면 끄기"** → 클릭 끄기(`false`, aria "켜기") → 다시 켜기(`true`) **정상**. 전투 HUD `#btnBattleFs` 동일.
+- 팁: 높이 380 미만에서만 노출(844×390에서는 미노출), ✕ 닫으면 `localStorage['lms-fs-tip-v9']='off'` 로 저장되어 **새로고침 후에도 다시 뜨지 않는다**. 타이틀 요소와 겹침 0(`tipOv []`, 좌상단 10,7~281,39).
+- 전체화면 중 `display-mode` 변화와 무관하게 토글 버튼은 계속 보인다(standalone 판정에서 fullscreen 제외).
+
+**C. 하위 화면·오버레이·전투**
+- 6개 시설 + 모험: 활성 화면 `scrollWidth/Height == viewport`, 화면 밖 요소 **0**, 상단 탭 줄(`.tabs`/`.region-tabs`) 가로 넘침 0.
+- 오버레이 8종(전투 준비·도움말·야영·암상인·부대배치·장비·승리·패배·일시정지): **`scrollHeight - clientHeight = 0`** — 카드가 스크롤 없이 화면 안. 높이 경계 스윕 268/275/285/300/315/330/340/345/350/360/380/384 에서도 준비·도움말·암상인 모두 0.
+- 전투: `.bt-hud`·`.bh-left/.bh-right`·`.bt-actions`·`.act-rally`·`.act-skills`·`.joy-hint` 화면 밖 **0**, HUD 좌/우 겹침 false, 캔버스 `intrinsic = CSS×2`(예: 1600×630 / 800×315), **FPS 60~61**, `#sk1` 컷인 이미지 naturalWidth 1000.
+- 콘솔 에러 **0**, pageerror **0**, 4xx **0** (전 해상도).
+
+**D. 세로 390×844 (강제 가로 회귀)** — `#rotateGate` flex·버튼(27,489,336×48) 화면 안 → 클릭 → `force-landscape` · `#app` **844×390** · transform `matrix(0,1,-1,0,390,0)` · **전체화면 성공** → 새 게임 → 거점 **겹침 0** → 뷰포트를 844×390으로 바꾸자 **자동 해제**.
+
+**E. 안전영역** — `--sat:6 --sab:8 --sal:22 --sar:22` 을 주입한 780×310에서 거점 **겹침 0·화면 밖 0**, 문서 스크롤 780×310 유지(HUD/명패/패널/출전이 인셋만큼 안쪽으로).
+
+**F. 캡처** — `preview/v9/` 29장: `v9_title_*`·`v9_town_*`·`v9_stages_*`·`v9_prep_*`·`v9_battle_*`·`v9_cutin_*` (844×390·780×310·740×300·800×275), `v9_town_fullscreen_fsbtn`, `v9_fstip_title_*`, `v9_portrait_gate/_title/_town` — 전부 눈으로 검수.
+
 ### 1-2a. 라이브(v8b) 검증 — 2026-12-06 10:0x KST, 커밋 `1ba2dae`, Pages `built`, `/workspace/tmp/v8bqa/live_v8b.py`
 
 - `https://hojin8811-dev.github.io/little-mercenary-survival/?v=8b` → **200**, Pages `built`(커밋 `1ba2dae`). 서빙 자원 `index.html`·`js/main.js?v=8b`·`js/battle.js?v=8b`·`css/style.css?v=8b`·`sw.js`·`manifest.webmanifest?v=8b` 모두 200, 스크립트 7종 전부 `?v=8b`.
@@ -116,6 +145,7 @@
 
 | 커밋 | 날짜 | 내용 |
 | --- | --- | --- |
+| (v9) | 12-06 | **모바일 실기 가로 최적화 + 전체화면** — ① 거점을 높이 밴드(flex) 레이아웃으로 재구성(`.town-stage/.town-rails/.trail/.town-foot`, 명패 절대 % 배치 폐지) → 높이 260~390 겹침 0 ② 낮은 화면 3단계 컴팩트 변수(`--th-h/--ts-h/--tp-h`) + `.tp-daily` 유지 ③ 시작 제스처에서 `requestFullscreen({navigationUI:'hide'})`+방향 고정, 거점/전투 HUD 전체화면 토글(`expand`/`compress` 아이콘) ④ 1회 닫기 가능한 전체화면 안내 팁(`lms-fs-tip-v9`) ⑤ 오버레이 컴팩트(≤384/≤344)로 전투 준비·도움말·야영·암상인·배치·승패 스크롤 0 ⑥ safe-area 보강(거점/전투 HUD/오버레이/회전 안내/타이틀) |
 | (v8b) | 12-06 | **가로 시작 긴급 핫픽스** — `#rotateGate`에 「가로 모드로 시작」 버튼, 전체화면+방향고정 시도 → 실패 시 `body.force-landscape` 90도 폴백으로 즉시 플레이, 회전 캔버스 터치 좌표 역변환(`localXY`), `(max-width:720px)` 미디어쿼리를 `orientation:landscape`로 한정, `title-hero` pointer-events:none, SW `lms-v8b`·`?v=8b` |
 | (v8) | 12-06 | **v8 상용화 폴리싱** — ① 랭크 방패 글자 가독성 복구(`.rank-badge::before` z-index:-1 + 아이보리 글자/그림자) ② 판석길 재작업(사각 타일 → 길을 따라 흐르는 풍화 판석 띠, 테마 톤 혼합·엇갈린 줄눈·빠진 판·이끼·자갈) ③ 대군전 FPS 2배(표시 크기별 1:1 프리스케일 스프라이트 캐시·회전 없는 고속 블릿·저부하 모드 틸트 생략·병사 배치 배열 재사용·사각 HP바, 16~17 → 31~35) ④ Web Audio BGM(거점·전투·보스 루프 + 스케줄러·크로스페이드·토글/제스처/탭숨김 연동) ⑤ 전 화면 전수조사 |
 | (v7) | 12-05 | **v7 탈웹게임 비주얼 대개편** — 커스텀 SVG 아이콘 70종(`js/icons.js`), 요새 마을 일러스트 로비(`town_bg.webp`)+건물 명패 6개, 타이틀 풀블리드+금장 로고 플레이트, 가죽/무쇠/금장 패널·버튼 일괄 재질감, 전투 플로팅 메탈 HUD+커스텀 스킬 슬롯, 수관 텍스처 개선, SW `lms-v7` |
@@ -133,11 +163,11 @@
 | 파일 | 크기 | 역할 |
 | --- | --- | --- |
 | `index.html` | ~21KB | 가로 화면 10개, **거점 로비 씬**, **플로팅 전투 HUD**, 컷인, 오버레이, **회전 안내**, PWA 메타 |
-| `css/style.css` | ~66KB | 전체 가로 스타일 — 가죽/무쇠/금장 질감, 거점 씬, 플로팅 HUD, 컷인, 회전 안내, **v8 랭크 방패 판독성** |
+| `css/style.css` | ~70KB | 전체 가로 스타일 — 가죽/무쇠/금장 질감, 거점 **높이 밴드 레이아웃(v9)**, 플로팅 HUD, 컷인, 회전 안내, 전체화면 토글·안내 팁 |
 | `manifest.webmanifest` | 2KB | PWA — standalone·**landscape**·`?v=8b`·가로 스크린샷 |
 | `sw.js` | 2KB | Service Worker — Network-First + 프리캐시(`lms-v8b`) |
 | `assets/icons/*` | — | 1024 원본, 512/192 any+maskable, apple-touch 180 |
-| `js/icons.js` | ~28KB | **v7 신규** 커스텀 판타지 SVG 아이콘 70종 — `GS.ICON`, `GS.ic()`, `GS.hydrateIcons()` |
+| `js/icons.js` | ~29KB | **v7 신규** 커스텀 판타지 SVG 아이콘 72종 — `GS.ICON`, `GS.ic()`, `GS.hydrateIcons()` (v9 `expand`/`compress` 추가) |
 | `js/data.js` | ~23KB | 코어 3인방·병과 7·적 10·스테이지 20·장비·상점·의뢰·랭크·프롤로그·스킬 + 진형 3·보급식 3·보스 파츠 4·야영 3·암상인 4 |
 | `js/game.js` | ~28KB | 상태/세이브(`v:2`)·스탯·고용/편성/훈련·병영·진형·보급식·야영·각인 API |
 | `js/sound.js` | ~19KB | Web Audio 합성 사운드 + **v8 BGM 엔진**(거점/전투/보스 루프, 스케줄러·크로스페이드) — `GS.Sound` |
@@ -151,6 +181,7 @@
 | `assets/town_bg.webp` | 1장 | **v7 거점 요새 마을 일러스트** (1672×941) |
 | `preview/v8b/*` | 14장 | **v8b 검증 캡처** — `v8b_portrait_gate`(세로 안내+버튼) / `v8b_portrait_title`·`intro`·`town`·`battle`·`pause`(강제 가로) / `v8b_portrait_rotated_to_land`(실제 가로 전환) / `v8b_portrait_back` / `v8b_small_gate`·`small_title`(360×640) / `v8b_land_title`·`town`·`battle`·`cutin` |
 | `preview/v8/*` | 11장 | **v8 검증 캡처** — `v8_title/town/battle/shop/tavern/forge/prep/cutin/stress_fps` + 비교 이미지 `v8_rank_badge`(v7|v8), `v8_stone_path`(v7|v8) |
+| `preview/v9/*` | 29장 | **v9 검증 캡처** — 844×390·880×350·800×275·780×310·740×300 타이틀/거점/모험/준비/전투/컷인, `v9_town_fullscreen_fsbtn`, `v9_fstip_title_*`, `v9_portrait_gate/_title/_town` |
 | `preview/v7/*` | 8장 | v7 검증 캡처(타이틀·거점·전장·상점·주점·대장간·준비·컷인) |
 | `preview/v6/*` | 6장 | v6 검증 캡처(타이틀·거점·전장·이펙트·보스·컷인) |
 
@@ -219,9 +250,9 @@
 - `.screen` = absolute inset 0, flex column. `.screen.sub`는 `padding-top: calc(var(--tb)+sat)`.
 - **타이틀**: `#scr-title` — `.title-hero`(absolute 풀블리드 `title.jpg` + `.title-shade` 그라데이션/비네트) + `.title-wrap`(우측 430px, 금장 `.logo` 플레이트·`.title-btns`·`.title-feats`).
 - **프롤로그**: `#scr-intro` flex-row, `.intro-main`(comic) + `.intro-side` 176px.
-- **거점**: `.town-scene` absolute inset 0. `.town-bg`(cover) + `.town-shade` + `.town-hud`(상단 메탈 리본 42px) + `.tsign` 6개(건물 명패, `transform:translate(-50%,-50%)`) + `.town-panel`(좌하 384×84 가죽) + `.town-cta`(우하 258×62 금장 리본).
-  - 명패 좌표(CSS): `.t-castle 17.5%/23%` · `.t-guild 82%/25.5%` · `.t-tavern 20%/43.5%` · `.t-barracks 80.5%/55%` · `.t-forge 15.5%/68%` · `.t-shop 84.5%/70.5%`.
-  - 배경 일러스트의 건물 위치와 명패가 어긋나면 이 값만 조정한다.
+- **거점(v9)**: `.town-scene` absolute inset 0. `.town-bg`(cover) + `.town-shade` + `.town-hud`(상단 메탈 리본, 높이 `--th-h`) + **`.town-stage`**(HUD 아래 ~ 바닥, flex column) 안에 **`.town-rails`**(좌·우 `.trail` 2열, `justify-content:space-between` 으로 명패 3개씩 세로 분배) + **`.town-foot`**(`.town-panel` + `.town-cta` 가로 배치).
+  - **명패는 절대좌표가 아니다.** `#scr-town`의 변수 `--th-h`(HUD) `--ts-h/--ts-w`(명패) `--tsq-h/--tp-h`(패널) `--tc-h`(출전)가 높이 단계(≤352 / ≤302 / ≤264)마다 줄어들고, 남는 세로 공간은 flex가 나눠 갖는다 → **높이 260~390 겹침 0**. 명패 가로 위치만 `.trail.tl .t-castle{margin-left:32%}` 처럼 트레일 폭 대비 % 로 준다(뷰포트 단위 금지 — 강제 가로 회전에서 깨진다).
+  - 배경 그림과 명패 위치가 어긋나면 `.trail.* .t-*` 의 margin %만 조정한다(트레일 폭이 기준).
 - **서브**: `.sub-head` 39px(back + 제목 + 인라인 탭), `.sub-body` 2단/3단. `.card-grid.three` 3열, `.two` 2열.
 - **주점**: 상단 가로 탭, 고용 3열 카드, 편성 2열×5행(`grid-auto-flow:column`), 대기 3열.
 - **대장간**: 상단 가로 탭, 제작/보유 3열, 장착 2열, 각인 3열(`.engrave-list`).
@@ -237,7 +268,7 @@
 - **가드 위치** — `js/main.js`의 `GS.Guard`(IIFE). 부팅 직후 `Guard.init()`이 `history.pushState({lmGuard:1}, '', location.href)`로 히스토리 한 칸을 미리 쌓고 `popstate`를 잡는다.
 - **popstate 처리 순서** — ① 전투 화면: 끝난 전투면 결과창 걷고 거점, 오버레이(일시정지/후퇴)면 닫고 재개, 아니면 `Battle.pause(true)` + “전투 중입니다. 거점으로 돌아갈까요?” ② 열린 오버레이 → 닫기 ③ 프롤로그 → 타이틀 ④ 서브 화면 → `UI.back()` ⑤ 타이틀/거점 → 첫 번째는 토스트 “한 번 더 누르면 종료됩니다”(2초), 2초 안 두 번째는 “용병단을 떠날까요?” 확인 → `나가기`에서 `history.back()` 되감기.
 - **중요** — 처리 후 **항상 `arm()`**. 서브 화면/오버레이 처리 시 2초 종료 타이머(`lastBack`) 리셋.
-- **PWA** — `sw.js`는 Network-First: 성공분만 `lms-v7` 캐시, 실패 시 `caches.match(ignoreSearch:true)` → 내비게이션이면 캐시된 `index.html`. **절대 Cache-First로 바꾸지 말 것**(`?v=` 갱신이 막힌다).
+- **PWA** — `sw.js`는 Network-First: 성공분만 `lms-v9` 캐시, 실패 시 `caches.match(ignoreSearch:true)` → 내비게이션이면 캐시된 `index.html`. **절대 Cache-First로 바꾸지 말 것**(`?v=` 갱신이 막힌다).
 - **가로 고정** — manifest `orientation:landscape`. 설치된 앱(standalone)에서는 첫 pointerdown에 `screen.orientation.lock('landscape')` 시도(실패 무시). 브라우저 탭에서는 회전 안내 오버레이로 안내.
 - `UI.overlay()`는 토스트를 숨겨 모달을 가리지 않는다. `UI.toast(msg, ms)`.
 
@@ -259,6 +290,7 @@
 - 전투 결과 오버레이 `ov-close` → `scr-battle`이면 `Battle.stop()` 후 거점, 아니면 대기 중인 야영(`GS.campPending()`) 표시.
 - 주요 버튼은 `data-act` 위임. 액션: `fac, back, claim, rank-up, bounty, hire, reroll, slot, assign, unassign, train, release, craft, enhance, sell, gearpick, equip, buy, stage, prep-tent, prep-scroll, prep-form, prep-meal, drill, dig, cook, camp, camp-done, merchant-buy, engrave, unengrave, prep-start, ov-close, nextstage, retry, flee-yes/no, back-stay/town, exit-no/yes, pause-resume/flee, title-help, confirm-new/cancel`.
 - 화면 id: `scr-title, scr-intro, scr-town, scr-castle, scr-guild, scr-tavern, scr-forge, scr-shop, scr-barracks, scr-stages, scr-battle`.
+- **v9 DOM 변경**: `.town-stage > .town-rails > .trail(.tl/.tr)` + `.town-foot > .town-panel/.town-cta`, 거점 HUD `#btnTownFs`, 전투 HUD `#btnBattleFs`, `#app` 안의 `#fsTip`(전체화면 안내 배너). JS는 `GS.FS`(`supported/isOn/request/exit/toggle/sync/boost`) · `GS.FsTip`.
 - **v7 DOM 변경**: `.bt-top` 폐지 → `.bt-hud`(`.bh-left/.bh-boss/.bh-right`), `.town-scene/.town-hud/.tsign×6/.town-panel/.town-cta`, `.title-hero`. `#townNote`·`.town-wrap`·`.facility-grid` 제거. `#townSquad`·`#townPower`·`#townRankName`·`#townFaces`·`#townDaily` 신설, 상단/거점 자원은 `<i data-ico>` + `<b>` 값 구조.
 - Canvas 조이스틱·목표 링·지휘관 마커는 **DOM 없이 Canvas에 직접** 그린다.
 
@@ -275,9 +307,9 @@ engrave: { goma, auden, sophie },
 perm: { allHp, gomaHp, ... }
 settings: { auto: false, speed: 1 }   // auto는 전투 시작 시 항상 OFF(수동 진입)
 ```
-- 별도 키: `localStorage['lms-sound']` = `'0'`(음소거) / `'1'`.
+- 별도 키: `localStorage['lms-sound']` = `'0'`(음소거) / `'1'`, `localStorage['lms-fs-tip-v9']` = `'off'`(전체화면 안내 다시 보지 않기).
 
-## 10. v9에서 이어갈 것 (우선순위 제안)
+## 10. v10에서 이어갈 것 (우선순위 제안)
 
 1. **조종 손맛 확장** — 강고마 회피/구르기, 대시 쿨, 길게 눌러 강공격, 자동 조준 보조.
 2. **집결 응용** — 부대별 개별 집결(1~10부대), 진형 유지 전진, 집결 중 공격력 버프.
@@ -294,17 +326,18 @@ settings: { auto: false, speed: 1 }   // auto는 전투 시작 시 항상 OFF(�
 ```bash
 cd /workspace/work-mercenary   # = 이 작업 폴더
 # index.html·sw.js·manifest의 ?v=·VER를 함께 올린 뒤
-git add -A && git commit -m "v8b: ..." && git push origin main
+git add -A && git commit -m "v9: ..." && git push origin main
 gh api repos/hojin8811-dev/little-mercenary-survival/pages --jq '.html_url,.status'
 ```
 
 - Pages는 `main` 루트에서 자동 빌드. 라이브 확인은 `?v=` 쿼리로 캐시를 피한다.
-- `sw.js` 프리캐시 목록을 바꾸면 `VER`(`lms-v8b`)을 올린다. Network-First이므로 HTML·JS 갱신은 `VER`을 안 올려도 네트워크 우선으로 반영된다.
+- `sw.js` 프리캐시 목록을 바꾸면 `VER`(`lms-v9`)을 올린다. Network-First이므로 HTML·JS 갱신은 `VER`을 안 올려도 네트워크 우선으로 반영된다.
 
 ## 12. 주의
 
 - **시스템 이모지 금지 (v7 규칙).** 새 아이콘은 `js/icons.js`의 `ICONS`에 24×24 SVG로 추가하고 `GS.ic('이름')`으로 렌더한다. 정적 HTML은 `<span data-ico="이름">`(부팅 시 `GS.hydrateIcons()`가 주입). `ui.js`/`battle.js`/`main.js`에서 `textContent`로 아이콘 자리에 문자열을 넣지 말 것 — `innerHTML` + `GS.ic()`.
-- **거점 명패 좌표**는 배경 그림과 한 몸이다. `town_bg.webp`를 바꾸면 `.t-*` left/top을 새 그림의 건물 위치로 다시 맞춘다.
+- **거점 명패 위치**는 배경 그림과 한 몸이다. `town_bg.webp`를 바꾸면 `.trail.tl/.tr .t-*` 의 margin %를 새 그림의 건물 위치로 다시 맞춘다. **명패를 다시 `position:absolute; top:%` 로 되돌리지 말 것** — 낮은 가로(주소창 포함 실기)에서 반드시 겹친다.
+- **전체화면은 사용자 제스처 안에서만** 요청할 수 있다. `FS.request()`를 클릭 핸들러 밖(타이머·부팅)에서 부르면 조용히 거절된다. 거절·미지원 환경을 전제로 레이아웃이 항상 성립해야 한다.
 - **전장 위 DOM에 `backdrop-filter` 금지** — 캔버스가 매 프레임 바뀌어 성능이 급락한다(측정: 60→17fps).
 
 - 일러스트는 전부 이 프로젝트에서 새로 생성한 오리지널이다. 새 몬스터·보스·컷인도 같은 화풍(굵은 외곽선 SD)으로 생성해 넣는다.
