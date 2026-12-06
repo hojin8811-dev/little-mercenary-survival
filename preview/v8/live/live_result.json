@@ -1,0 +1,147 @@
+{
+ "status": 200,
+ "boot": {
+  "booted": true,
+  "w": 844,
+  "h": 390,
+  "dpr": 2,
+  "sw": 844,
+  "sh": 390,
+  "rot": "none",
+  "scripts": [
+   "data.js?v=8",
+   "icons.js?v=8",
+   "game.js?v=8",
+   "sound.js?v=8",
+   "ui.js?v=8",
+   "battle.js?v=8",
+   "main.js?v=8"
+  ]
+ },
+ "town": {
+  "screen": "scr-town",
+  "sw": 844,
+  "sh": 390,
+  "signs": 6,
+  "icons": 62,
+  "rank": "B",
+  "rankColor": "rgb(255, 244, 210)",
+  "bgm": "town"
+ },
+ "fac": {
+  "castle": {
+   "cur": "scr-castle",
+   "sw": 844,
+   "sh": 390
+  },
+  "guild": {
+   "cur": "scr-guild",
+   "sw": 844,
+   "sh": 390
+  },
+  "tavern": {
+   "cur": "scr-tavern",
+   "sw": 844,
+   "sh": 390
+  },
+  "barracks": {
+   "cur": "scr-barracks",
+   "sw": 844,
+   "sh": 390
+  },
+  "forge": {
+   "cur": "scr-forge",
+   "sw": 844,
+   "sh": 390
+  },
+  "shop": {
+   "cur": "scr-shop",
+   "sw": 844,
+   "sh": 390
+  }
+ },
+ "battle": {
+  "cur": "scr-battle",
+  "cv": [
+   1688,
+   780,
+   844,
+   390
+  ],
+  "sw": 844,
+  "sh": 390,
+  "cds": [
+   "",
+   "",
+   ""
+  ],
+  "bgm": "battle"
+ },
+ "fps": 60,
+ "cutin": {
+  "hidden": true,
+  "img": 1000,
+  "title": "검도 머리치기 일섬"
+ },
+ "boss": {
+  "hidden": false,
+  "name": "고블린 두목"
+ },
+ "back": {
+  "ov": true,
+  "title": "전투 중"
+ },
+ "fps_normal": 60,
+ "stress": {
+  "allies": 10,
+  "allyMinis": 100,
+  "enemies": 164,
+  "enemyMinis": 984
+ },
+ "fps_stress": [
+  33,
+  32
+ ],
+ "pwa": {
+  "manifest.webmanifest?v=8": 200,
+  "sw.js": 200,
+  "css/style.css?v=8": 200,
+  "js/data.js?v=8": 200,
+  "js/icons.js?v=8": 200,
+  "js/game.js?v=8": 200,
+  "js/sound.js?v=8": 200,
+  "js/ui.js?v=8": 200,
+  "js/battle.js?v=8": 200,
+  "js/main.js?v=8": 200,
+  "assets/town_bg.webp": 200,
+  "assets/title.jpg": 200,
+  "preview/v8/v8_battle.png": 200,
+  "preview/v8/v8_town.png": 200
+ },
+ "sw": {
+  "scope": "https://hojin8811-dev.github.io/little-mercenary-survival/",
+  "active": true,
+  "controller": true
+ },
+ "manifest": {
+  "start": "./?v=8",
+  "ori": "landscape",
+  "theme": "#0a0c12",
+  "shots": [
+   [
+    "preview/v8/v8_battle.png",
+    "1688x780"
+   ],
+   [
+    "preview/v8/v8_town.png",
+    "1688x780"
+   ]
+  ]
+ },
+ "errs": [],
+ "bad": [],
+ "fail": [
+  "https://hojin8811-dev.github.io/little-mercenary-survival/preview/v8/v8_town.png"
+ ],
+ "rotate": "flex"
+}

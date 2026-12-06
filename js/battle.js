@@ -565,7 +565,7 @@
       norm.push({ x: Math.cos(ang + PI / 2), y: Math.sin(ang + PI / 2), a: ang });
       const ed = Math.min(1, Math.min(i + 0.5, steps - i + 0.5) / 11);
       const taper = 0.55 + 0.45 * Math.sin(ed * PI / 2);
-      half.push((16.6 + Math.sin(i * 0.36 + 0.8) * 1.8 + rng() * 2.2) * taper);
+      half.push((17.8 + Math.sin(i * 0.36 + 0.8) * 1.1 + rng() * 1.2) * taper);
     }
     g.save();
     g.lineCap = 'round'; g.lineJoin = 'round';
@@ -585,7 +585,7 @@
     g.fillStyle = joint; g.globalAlpha = 0.75; g.fill(); g.globalAlpha = 1;
 
     // 2) 판석 — 줄마다 폭을 나눠 깔고, 모서리를 흔들어 다듬는다
-    const rows = Math.max(4, Math.round(span / 11.4));
+    const rows = Math.max(4, Math.round(span / 11.2));
     function slab(cx, cy, ang, w, h, col, mossy) {
       // 네 모서리를 살짝 흔든 판석 (둥근 정도는 2px 안팎)
       const rad = 1.8;
@@ -629,18 +629,18 @@
       const h = half[idx];
       const fade = Math.min(1, Math.min(r + 0.9, rows - 0.9 - r) / 1.4);
       // 줄마다 2~3칸
-      const cells = (h > 13.5 && rng() > 0.42) ? 3 : 2;
+      const cells = (h > 17.4 && rng() > 0.55) ? 3 : 2;
       let pos = -h;
       const cellW = (h * 2) / cells;
       for (let c = 0; c < cells; c++) {
-        const w = cellW - 2.3 + (rng() - 0.5) * 1.3;
+        const w = cellW - 2.0 + (rng() - 0.5) * 1.1;
         const off = pos + w / 2 + 0.6;
         pos += cellW;
         if (rng() < 0.02) continue;                        // 드물게 빠진 판
         const cx = p.x + n.x * off, cy = p.y + n.y * off;
         const col = mixHex(base, rng() > 0.5 ? '#ece0c4' : '#5b4b31', 0.03 + rng() * 0.12);
         g.globalAlpha = 0.55 + 0.45 * fade;
-        slab(cx, cy, ang + (rng() - 0.5) * 0.10, w, 10.8 + rng() * 2.4, col, rng() > 0.78);
+        slab(cx, cy, ang + (rng() - 0.5) * 0.09, w, 10.6 + rng() * 2.6, col, rng() > 0.78);
         g.globalAlpha = 1;
       }
     }
