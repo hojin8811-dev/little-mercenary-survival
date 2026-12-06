@@ -645,6 +645,18 @@
       }
     }
 
+    // 2b) 끝단 페더 — 구간 밖으로 흩어진 잔판 (판석 띠가 뚝 끊기지 않게)
+    [[t0, -1], [t1, 1]].forEach(function (end) {
+      for (let i = 0; i < 7; i++) {
+        const t = clamp(end[0] + end[1] * (0.004 + rng() * 0.032), 0, 1);
+        const p = routeAt(route, t);
+        g.globalAlpha = 0.22 + rng() * 0.38;
+        slab(p.x + (rng() - 0.5) * 30, p.y + (rng() - 0.5) * 13, (rng() - 0.5) * 0.9,
+             6.5 + rng() * 6, 5 + rng() * 3.6, mixHex(base, '#f2e7cc', 0.04 + rng() * 0.10), false);
+      }
+    });
+    g.globalAlpha = 1;
+
     // 3) 가장자리 자갈 · 모래 · 풀 — 판석 띠를 흙길에 풀어 놓는다
     for (let i = 0; i < 95; i++) {
       const idx = Math.floor(rng() * (steps + 1));

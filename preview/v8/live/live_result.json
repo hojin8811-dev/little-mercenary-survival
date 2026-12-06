@@ -100,7 +100,7 @@
  },
  "fps_stress": [
   33,
-  32
+  33
  ],
  "pwa": {
   "manifest.webmanifest?v=8": 200,
@@ -141,6 +141,7 @@
  "errs": [],
  "bad": [],
  "fail": [
+  "https://hojin8811-dev.github.io/little-mercenary-survival/preview/v8/v8_battle.png",
   "https://hojin8811-dev.github.io/little-mercenary-survival/preview/v8/v8_town.png"
  ],
  "rotate": "flex"
