@@ -976,12 +976,12 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 #rotateGate {
   display: none; position: fixed; inset: 0; z-index: 300; align-items: center; justify-content: center; text-align: center; padding: 28px 22px;
   background: radial-gradient(ellipse at 50% 26%, rgba(90,130,220,.18), transparent 60%), linear-gradient(180deg, #14110c 0%, #07060a 100%);
-  color: #f3e9d4;
+  color: #f3e9d4; overflow-y: auto;
 }
 @media (orientation: portrait) { #rotateGate { display: flex; } }
 /* v8b — 강제 가로 모드가 켜지면 안내는 즉시 숨긴다(미디어쿼리보다 우선) */
 body.force-landscape #rotateGate { display: none !important; }
-.rg-inner { max-width: 360px; }
+.rg-inner { max-width: 360px; margin: auto; }
 .rg-phone {
   position: relative; width: 84px; height: 138px; margin: 0 auto 22px; border-radius: 14px;
   border: 3px solid #9a824f; background: linear-gradient(180deg, #35291a, #17120c);
