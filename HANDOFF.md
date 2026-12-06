@@ -56,12 +56,12 @@
 - **BGM 레벨 실측**(마스터 출력 analyser, 3초 창): 거점 RMS 0.0166 / 피크 0.105, 전투 RMS 0.0133 / 피크 0.142, 전투+효과음 피크 0.150 → BGM이 효과음 트랜지언트를 덮지 않는다. 음소거 시 오실레이터 생성 0(정지), 해제 시 원래 모드로 복귀.
 - 캡처: `preview/v8/v8_title.png`, `v8_town.png`, `v8_battle.png`, `v8_shop.png`, `v8_tavern.png`, `v8_forge.png`, `v8_prep.png`, `v8_cutin.png`, `v8_stress_fps.png`, `v8_rank_badge.png`(v7|v8 비교), `v8_stone_path.png`(v7|v8 비교) — 전부 눈으로 검수.
 
-### 1-2. 라이브(v8) 검증 — 2026-12-06 08:5x KST, 커밋 `aa4a592`, Pages `built`, `/workspace/tmp/v8qa/live_v8.py`
+### 1-2. 라이브(v8) 검증 — 2026-12-06 09:2x KST, 커밋 `4e96c23`, Pages `built`, `/workspace/tmp/v8qa/live_v8.py`
 
-- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=8` → **200**, Pages `built`(커밋 `aa4a592`).
+- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=8` → **200**, Pages `built`(커밋 `4e96c23`). 서빙된 `js/battle.js?v=8` md5가 로컬과 일치 확인.
 - `window.__booted true`, **844×390 DPR2**, `scrollWidth 844 · scrollHeight 390`, 회전 안내 `display:none`. 스크립트 7종 모두 `?v=8` 서빙(`data/icons/game/sound/ui/battle/main.js`). **콘솔 에러 0 · 4xx 0 · pageerror 0**.
 - 실서버 흐름: 새 게임 → 프롤로그 건너뛰기 → **거점(명패 6개·아이콘 62개)** + 랭크 방패 `B`(글자색 `rgb(255,244,210)`) + **BGM `town`** → 6개 시설 전부 진입(`844×390`) → 모험 → 전투 준비 → 출전 → 캔버스 **1688×780(844×390)** + **BGM `battle`** → **일섬 컷인(naturalWidth 1000)** → **고블린 두목 보스 바** → 전투 중 뒤로가기 "전투 중" 확인.
-- FPS: 일반 전투·화면 **60**, 대군전(10부대 + 적 157부대 = 스프라이트 1,084개) **33 / 32**.
+- FPS: 일반 전투·화면 **60**, 대군전(10부대 + 적 157부대 = 스프라이트 1,084개) **33 / 32**(2회 재측정 동일).
 - PWA 자원 200: `manifest`·`sw.js`·`style.css?v=8`·JS 7종·`town_bg.webp`·`title.jpg`·`preview/v8/v8_battle.png`·`v8_town.png`. SW 스코프 `https://hojin8811-dev.github.io/little-mercenary-survival/`, `active true`, `controller true`.
 - manifest `start_url ./?v=8` · `orientation landscape` · `theme #0a0c12` · v8 스크린샷 2장(1688×780, `preview/v8/v8_battle.png`·`v8_town.png`).
 - 세로 390×844 → 회전 안내 `display:flex`.

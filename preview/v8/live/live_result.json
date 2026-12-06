@@ -79,7 +79,7 @@
  },
  "fps": 60,
  "cutin": {
-  "hidden": true,
+  "hidden": false,
   "img": 1000,
   "title": "검도 머리치기 일섬"
  },
@@ -100,7 +100,7 @@
  },
  "fps_stress": [
   33,
-  33
+  32
  ],
  "pwa": {
   "manifest.webmanifest?v=8": 200,
