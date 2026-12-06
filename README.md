@@ -1,6 +1,6 @@
 # ⚔️ 꼬마용병생존기 (Little Mercenary Survival)
 
-> **v7 탈웹게임 대개편 · 커스텀 판타지 아이콘 · 요새 일러스트 로비 · 금속/가죽 게임 UI · 2026-12-05** · 라이브 **https://hojin8811-dev.github.io/little-mercenary-survival/?v=7**
+> **v8 상용화 폴리싱 · 대군전 FPS 2배 · BGM · 판석길·랭크 배지 가독성 · 2026-12-06** · 라이브 **https://hojin8811-dev.github.io/little-mercenary-survival/?v=8**
 > 이세계로 환생한 말년병장이 B급 용병단을 차려 10부대 100명을 이끌고 몬스터 웨이브와 실시간으로 맞붙는 **844×390 가로 전용** 난타전 RPG.
 
 기획 **배호진** · 개발 **키링** · 100% 한국어 UI · HTML5 Canvas 60Hz · **844×390 가로 최적화**
@@ -14,11 +14,19 @@
 | 장르 | 이세계 환생 판타지 용병단 배틀 RPG (실시간 부대 난타전 + 지휘관 직접 조종 + 군단 경영) |
 | 화면 | **모바일 가로 844×390 기준(Landscape only)**. 세로로 들면 회전 안내 오버레이. 가로 넘침 0 |
 | 기술 | 빌드 없는 정적 HTML/CSS/JS. 전투는 Canvas 60Hz |
-| 사운드 | **Web Audio API 합성음**(외부 음원 없음) — 검·활·타격·나팔·팡파르·버튼 |
+| 사운드 | **Web Audio API 합성음**(외부 음원 없음) — 검·활·타격·나팔·팡파르·버튼 + **거점/전투/보스 BGM 루프(v8)** |
 | 저장 | `localStorage` 키 **`little-mercenary-survival-save`** — 자동 저장 (`v:2`, v1~v6 세이브 호환) |
-| 설치 | **홈 화면에 추가(PWA)** — `manifest.webmanifest`(orientation landscape) + `sw.js`(Network-First, `lms-v7`) |
+| 설치 | **홈 화면에 추가(PWA)** — `manifest.webmanifest`(orientation landscape) + `sw.js`(Network-First, `lms-v8`) |
 | 배포 | `main` 브랜치 루트 = GitHub Pages |
-| 라이브 | `https://hojin8811-dev.github.io/little-mercenary-survival/?v=7` |
+| 라이브 | `https://hojin8811-dev.github.io/little-mercenary-survival/?v=8` |
+
+## 1-1. v8에서 새로 달라진 것 (2026-12-06)
+
+1. **거점 랭크 방패 글자 복구** — 남색 방패판(`.rank-badge::before`)이 글자를 덮고 있던 CSS 문제를 고쳐, B/A/S가 아이보리 글자 + 외곽 그림자로 또렷하게 보입니다(등급별 금빛·진홍 판 색 구분 유지).
+2. **전장 판석길 재작업** — 정사각 타일 그리드를 걷어내고, 길을 따라 흐르는 **풍화 판석 띠**로 다시 깔았습니다. 테마 흙길 톤에 섞은 돌 색, 엇갈린 줄눈, 빠진 판, 금·이끼, 가장자리 자갈·풀, 양 끝은 폭이 줄어 흙길에 스며듭니다.
+3. **250명+ 대군전 FPS 2배** — 표시 크기별 **1:1 프리스케일 스프라이트 캐시**, 회전 없는 고속 블릿, 저부하 모드에서 병사 틸트 생략, 병사 배치 배열 재사용, 사각 HP바. 같은 조건(10부대 100명 + 적 157부대 = 스프라이트 1,084개) **16~17 → 31~35 FPS**, 일반 전투는 60 유지.
+4. **BGM** — 외부 음원 없이 Web Audio로 합성한 루프. 거점(84BPM C–Am–F–G), 전투(132BPM D단조), 보스(144BPM). 첫 제스처에서 안전 재생, 🔈 토글·탭 숨김과 연동, 효과음을 덮지 않는 볼륨.
+5. **전 화면 실기 전수조사** — 타이틀→거점→6개 시설→모험→전투 준비→전투→컷인→보스→결과, 오버레이 6종, 세이브/이어하기, 리사이즈, 테마 5종. 넘침 0 · 콘솔 오류 0 · 4xx 0.
 
 ## 2. v7에서 새로 달라진 것 — "웹 게임"에서 "상용 모바일 RPG"로
 
@@ -52,7 +60,7 @@ v6까지는 구조가 완성됐지만 화면이 **네모난 웹 카드 + 시스�
 ### ⑤ 검증 · 배포
 - Playwright **844×390 DPR2** 로컬 + 라이브 전수 검증: 모든 화면 `scrollWidth 844 / scrollHeight 390`, 주요 버튼 화면 안, 콘솔/pageerror 0, 4xx 0.
 - 상시 전투·테마 5종 **FPS 60**, 거점/서브 화면 넘침 0. 거점 6개 건물 → 6개 서브 화면 정상 진입.
-- 스트레스(10부대 100명 + 적 157명)는 v6와 동일한 **17~18 FPS**(동일 조건 v6 18 FPS) — v7 회귀 없음.
+- 스트레스(10부대 100명 + 적 157명) 17~18 FPS — **v8에서 31~35 FPS로 개선**(아래 1-1 참고).
 - `preview/v7/`에 타이틀·거점·전장·상점·주점·대장간·전투 준비·컷인 캡처.
 
 ### 그대로 유지
@@ -81,15 +89,15 @@ v6까지는 구조가 완성됐지만 화면이 **네모난 웹 카드 + 시스�
 
 ```
 index.html            껍데기 — 가로 화면 10개, 거점 로비 씬, 플로팅 전투 HUD, 컷인, 오버레이, 회전 안내, PWA 메타
-manifest.webmanifest  PWA 매니페스트 (standalone·landscape·start_url ?v=7·v7 가로 스크린샷)
-sw.js                 Service Worker — Network-First + 앱 껍데기 프리캐시 (VER lms-v7)
+manifest.webmanifest  PWA 매니페스트 (standalone·landscape·start_url ?v=8·v8 가로 스크린샷)
+sw.js                 Service Worker — Network-First + 앱 껍데기 프리캐시 (VER lms-v8)
 css/style.css         전체 가로 UI — 가죽/무쇠/금장 질감, 거점 씬, 플로팅 전투 HUD
 js/icons.js           v7 커스텀 판타지 SVG 아이콘 70종 (GS.ICON / GS.ic / GS.hydrateIcons)
 js/data.js            세계관 데이터 — 코어 3인방, 병과 7, 적 10, 스테이지 20, 진형 3, 보급식 3, 보스 파츠 4, 야영 3
 js/game.js            상태·세이브(v:2)·성장·병영·진형·보급식·야영·각인
 js/sound.js           v6 Web Audio 합성 사운드 엔진 (GS.Sound)
 js/ui.js              화면 렌더링, 카드/모달, 2단 전투 준비, 병영, 야영, 마석 각인
-js/battle.js          Canvas 탑뷰 엔진 — v7 수관 텍스처, 지휘관 조종/집결, 초상 캐시 유닛, 화살/화살비, 컷인
+js/battle.js          Canvas 탑뷰 엔진 — v8 판석길·프리스케일 스프라이트 캐시, 지휘관 조종/집결, 화살/화살비, 컷인
 js/main.js            부팅, 아이콘 주입, 프롤로그, 입력 위임, 사운드 토글, 뒤로가기 가드(GS.Guard)·SW 등록
 assets/icons/         앱 아이콘 — 1024 원본, 512/192 any+maskable, apple-touch 180
 assets/portraits/     오리지널 SD 캐릭터 20종, 투명 PNG — 영웅·병사·몬스터·보스 전부 이 그림으로 그린다
@@ -98,6 +106,7 @@ assets/intro/         4컷 웹툰 일러스트 (JPG)
 assets/title.jpg      타이틀 키 아트 (v7 풀블리드 배경)
 assets/town_bg.webp   v7 거점 요새 마을 일러스트 (1672×941)
 preview/v1 … v6        버전별 검증 스크린샷
+preview/v8            v8 스크린샷 — 타이틀·거점·전장·상점·주점·대장간·준비·컷인·대군전 + v7|v8 비교 2장
 preview/v7            v7 스크린샷 — 타이틀·거점·전장·상점·주점·대장간·전투 준비·컷인
 ```
 
@@ -106,7 +115,7 @@ preview/v7            v7 스크린샷 — 타이틀·거점·전장·상점·주
 - **100% 한국어 UI**, **844×390 가로 전용**, 가로 넘침 0. 세로 대응은 회전 안내 오버레이(`#rotateGate`)만.
 - **시스템 이모지를 쓰지 않는다.** 새 아이콘이 필요하면 `js/icons.js`에 24×24 SVG로 추가하고 `GS.ic('name')`으로 쓴다. (`<span data-ico="name">`은 부팅 시 자동 주입)
 - 파일을 고치면 `index.html`의 `?v=` 쿼리를 함께 올린다(캐시 방지).
-- `sw.js`는 **Network-First를 유지**한다. 프리캐시 목록을 바꾸면 `VER`(`lms-v7`)을 올린다.
+- `sw.js`는 **Network-First를 유지**한다. 프리캐시 목록을 바꾸면 `VER`(`lms-v8`)을 올린다.
 - 뒤로가기 가드는 `GS.Guard` 하나로만 다룬다. popstate 처리 뒤에는 반드시 `arm()`으로 히스토리를 다시 쌓는다.
 - 새 콘텐츠·밸런스 변경 시 `HANDOFF.md`의 **현재 버전**과 **최근 변경 내역**을 갱신한다.
 - 오류는 `window.__ERRS` 배열로 수집한다. 배포 전 빈 배열인지 확인.

@@ -228,23 +228,221 @@
     muted = !!m;
     try { localStorage.setItem(LS_KEY, muted ? '0' : '1'); } catch (e) { }
     if (master) master.gain.value = muted ? 0 : 0.42;
-    if (!muted) { ensure(); S.click(); }
+    if (!muted) { ensure(); S.click(); syncBgm(); }
+    else stopBgm(0.35);
     return muted;
   };
   S.toggle = function () { return S.setMuted(!muted); };
-  S.unlock = function () { ensure(); };
+  S.unlock = function () { ensure(); syncBgm(); };
+
+  /* ============================================================
+     v8 BGM — 외부 음원 없이 Web Audio 로 만드는 루프 (거점 / 전투)
+     · 짧은 스케줄러가 0.3초 앞을 미리 예약해 박자가 흔들리지 않는다
+     · 모드 전환은 짧은 크로스페이드, 음소거·탭 숨김은 즉시 정지/재개
+     · SFX 아래에 깔리도록 전용 버스 게인을 낮게 잡는다
+     ============================================================ */
+  const BGM = {
+    mode: null, want: null, bus: null, timer: null,
+    step: 0, nextT: 0, stepDur: 0.125, total: 64, beat: 0
+  };
+  function midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+
+  function bgmBus() {
+    if (!ac) return null;
+    if (!BGM.bus) {
+      BGM.bus = ac.createGain();
+      BGM.bus.gain.value = 0;
+      // 살짝 어두운 톤으로 다듬어 SFX 와 겹쳐도 시끄럽지 않게
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 7200;
+      BGM.bus.connect(lp); lp.connect(master);
+    }
+    return BGM.bus;
+  }
+
+  function bTone(type, f, at, dur, gain, opt) {
+    if (!ac || !BGM.bus) return;
+    opt = opt || {};
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'triangle';
+    o.frequency.setValueAtTime(f, at);
+    if (opt.f2) o.frequency.exponentialRampToValueAtTime(Math.max(20, opt.f2), at + dur);
+    if (opt.detune) o.detune.value = opt.detune;
+    const peak = gain;
+    const atk = opt.attack == null ? 0.012 : opt.attack;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(peak, at + atk);
+    if (opt.sustain) g.gain.setValueAtTime(peak, at + dur * 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    let node = o;
+    if (opt.lp) {
+      const filt = ac.createBiquadFilter();
+      filt.type = 'lowpass'; filt.frequency.value = opt.lp; filt.Q.value = opt.q || 1;
+      o.connect(filt); node = filt;
+    }
+    node.connect(g); g.connect(BGM.bus);
+    o.start(at); o.stop(at + dur + 0.03);
+  }
+
+  function bNoise(at, dur, gain, type, f, f2, q) {
+    if (!ac || !BGM.bus) return;
+    const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.6);
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const bp = ac.createBiquadFilter();
+    bp.type = type || 'bandpass'; bp.frequency.value = f || 2400; bp.Q.value = q || 1;
+    if (f2) bp.frequency.exponentialRampToValueAtTime(Math.max(60, f2), at + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(gain, at);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    src.connect(bp); bp.connect(g); g.connect(BGM.bus);
+    src.start(at); src.stop(at + dur);
+  }
+
+  /* --- 거점 테마: 느긋한 3화음 아르페지오 + 따뜻한 패드 (C–Am–F–G) --- */
+  const TOWN_STEPS = 64;                 // 16분음표 4마디 x 4
+  const TOWN_CHORDS = [
+    [60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]
+  ];
+  function townStep(s, t, bpm) {
+    const bar = Math.floor(s / 16) % 4;
+    const st = s % 16;
+    const ch = TOWN_CHORDS[bar];
+    const barLen = 16 * (60 / bpm / 4);
+    // 패드 (마디 시작)
+    if (st === 0) {
+      ch.slice(0, 3).forEach(function (n, i) {
+        bTone('sine', midi(n - 12), t, barLen * 0.98, 0.07, { attack: 0.5, detune: i * 3 });
+      });
+    }
+    // 아르페지오 (플럭)
+    const arp = [0, 1, 2, 3, 2, 1, 2, 3];
+    if (st % 2 === 0) {
+      const n = ch[arp[(st / 2) % 8]];
+      bTone('triangle', midi(n + 12), t, 0.42, 0.075, { attack: 0.008, lp: 3200 });
+    }
+    // 가믈란 같은 낮은 울림 (2마디마다)
+    if (st === 8 && s % 32 === 8) bTone('sine', midi(ch[0] - 24), t, 1.1, 0.09, { attack: 0.02 });
+    // 멜로디 — 3·4마디에 짧게
+    if (bar >= 2 && (st === 4 || st === 6 || st === 10 || st === 14)) {
+      const mel = [[67, 69, 72, 69], [67, 64, 62, 59]][bar - 2];
+      const n = mel[[4, 6, 10, 14].indexOf(st)];
+      bTone('sine', midi(n + 12), t, 0.5, 0.055, { attack: 0.03 });
+    }
+  }
+
+  /* --- 전투 테마: 빠른 오스티나토 베이스 + 북 + 금관 스탭 (D단조) --- */
+  const BATTLE_STEPS = 64;
+  function battleStep(s, t, bpm, intense) {
+    const st = s % 16;
+    const bar = Math.floor(s / 16) % 4;
+    const root = [50, 50, 46, 48][bar];           // D2 D2 Bb1 C2
+    const fifth = root + 7;
+    const stepDur = 60 / bpm / 4;
+    // 베이스 오스티나토 (8분)
+    if (st % 2 === 0) {
+      const n = (st % 8 === 0) ? root : (st % 8 === 4 ? fifth : root + 12);
+      bTone('sawtooth', midi(n), t, stepDur * 1.5, 0.085, { attack: 0.005, lp: 700, q: 3 });
+    }
+    // 드럼
+    if (st === 0 || st === 6 || st === 8) bTone('sine', 120, t, 0.16, 0.22, { f2: 46, attack: 0.002 });
+    if (st === 4 || st === 12) bNoise(t, 0.13, 0.095, 'bandpass', 1900, 900, 0.9);
+    if (st % 2 === 1) bNoise(t, 0.04, 0.028, 'highpass', 7000, null, 0.6);
+    if (intense && s % 32 === 30) for (let i = 0; i < 4; i++) bNoise(t + i * stepDur * 0.25, 0.05, 0.035, 'bandpass', 2200, 1200, 0.8);
+    // 금관 스탭 (2마디마다)
+    if (st === 0 && s % 32 === 0) {
+      const chord = intense ? [root + 12, root + 15, root + 19] : [root + 12, root + 15];
+      chord.forEach(function (n) {
+        bTone('sawtooth', midi(n), t, 0.55, 0.075, { attack: 0.02, lp: 2600, detune: 4 });
+      });
+    }
+    // 위험한 고음 리프 (4마디 후반)
+    if (bar === 3 && (st === 8 || st === 10 || st === 12 || st === 15)) {
+      const n = [74, 72, 70, 69][[8, 10, 12, 15].indexOf(st)];
+      bTone('square', midi(n), t, 0.22, 0.028, { attack: 0.01, lp: 4000 });
+    }
+  }
+
+  function scheduleBgm() {
+    if (!ac || ac.state !== 'running' || !BGM.mode || muted) return;
+    const horizon = ac.currentTime + 0.32;
+    let guard = 0;
+    while (BGM.nextT < horizon && guard++ < 64) {
+      const bpm = BGM.mode === 'town' ? 84 : (BGM.mode === 'boss' ? 144 : 132);
+      if (BGM.mode === 'town') townStep(BGM.step, BGM.nextT, bpm);
+      else battleStep(BGM.step, BGM.nextT, bpm, BGM.mode === 'boss');
+      BGM.step = (BGM.step + 1) % BGM.total;
+      BGM.nextT += 60 / bpm / 4;
+    }
+  }
+
+  function stopBgm(fade) {
+    if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; }
+    BGM.mode = null;
+    if (BGM.bus && ac) {
+      const t = ac.currentTime;
+      try {
+        BGM.bus.gain.cancelScheduledValues(t);
+        BGM.bus.gain.setValueAtTime(BGM.bus.gain.value, t);
+        BGM.bus.gain.linearRampToValueAtTime(0.0001, t + (fade == null ? 0.5 : fade));
+      } catch (e) { }
+    }
+  }
+
+  function startBgm(mode, fade) {
+    if (!mode) { stopBgm(fade); return; }
+    if (!ensure()) { BGM.want = mode; return; }
+    BGM.want = mode;
+    const bus = bgmBus();
+    if (!bus) return;
+    if (ac.state !== 'running') return;      // 첫 제스처 전에는 예약하지 않는다(몰아치기 방지)
+    const t = ac.currentTime;
+    if (BGM.mode === mode && BGM.timer) {           // 이미 같은 곡 — 볼륨만 복구
+      try { bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value), t); bus.gain.linearRampToValueAtTime(0.9, t + 0.4); } catch (e) { }
+      return;
+    }
+    if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; }
+    BGM.mode = mode;
+    BGM.step = 0;
+    BGM.total = mode === 'town' ? TOWN_STEPS : BATTLE_STEPS;
+    const bpm = mode === 'town' ? 84 : (mode === 'boss' ? 144 : 132);
+    BGM.stepDur = 60 / bpm / 4;
+    BGM.nextT = t + 0.08;
+    try {
+      bus.gain.cancelScheduledValues(t);
+      bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value), t);
+      bus.gain.linearRampToValueAtTime(0.9, t + (fade == null ? 0.8 : fade));
+    } catch (e) { }
+    scheduleBgm();
+    BGM.timer = setInterval(scheduleBgm, 120);
+  }
+
+  function syncBgm() {
+    // 소리 꺼짐·탭 숨김이면 멈추고, 돌아오면 원래 곡을 다시 켠다
+    if (!BGM.want) return;
+    if (muted || (document.hidden)) { stopBgm(0.25); return; }
+    if (!BGM.timer) startBgm(BGM.want, 0.5);
+  }
+
+  S.playBgm = function (mode) { startBgm(mode); };
+  S.stopBgm = function (fade) { BGM.want = null; stopBgm(fade); };
+  S.bgmMode = function () { return BGM.mode; };
 
   /* 첫 사용자 제스처에서 컨텍스트 unlock */
   function bindUnlock() {
     if (S._bound) return;
     S._bound = true;
-    const on = function () { ensure(); };
+    const on = function () { ensure(); syncBgm(); };
     ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (ev) {
       global.addEventListener(ev, on, { passive: true, once: false });
     });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden && ac && ac.state === 'running') { try { ac.suspend(); } catch (e) { } }
       else if (!document.hidden) { if (ac && !muted) { try { ac.resume(); } catch (e) { } } }
+      syncBgm();
     });
   }
   bindUnlock();

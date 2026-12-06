@@ -609,6 +609,7 @@
   if (st) GS.state = st; else GS.state = GS.newState();
   showCut(0);
   UI.show('scr-title', { noStack: true });
+  if (GS.Sound && GS.Sound.playBgm) GS.Sound.playBgm('town');   // v8 거점 BGM (첫 제스처에서 재생)
   Guard.init();          // 뒤로가기 가드 — 히스토리 한 칸 확보
 
   /* PWA: 홈 화면 추가용 서비스 워커 (Network-First) */
