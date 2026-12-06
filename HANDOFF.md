@@ -117,6 +117,8 @@
 - **전투**: 캔버스 1560×620(780×310) · 1480×600(740×300) · 1688×780(844×390), `.bt-hud`·`.bt-actions`·`#btnBattleFs` 화면 안, **FPS 60**, `#sk1` 컷인 naturalWidth 1000 「검도 머리치기 일섬」.
 - **PWA 자원 200**: `css/style.css?v=9` · `js/main.js?v=9` · `js/icons.js?v=9` · `sw.js` · `manifest.webmanifest?v=9`(start `./?v=9`, landscape, display_override `fullscreen` 우선) · `assets/town_bg.webp` · `preview/v9/v9_town_780x310.png`.
 - 오류 **0** — 콘솔 에러 0 · pageerror 0 · 4xx 0 · requestfailed 0 (세 해상도 모두).
+- **세이브/이어하기·뒤로가기 가드 재확인** — `gold 1234` 저장 → 새로고침 → `이어하기` 노출 → 클릭 시 **전체화면 + `scr-town` + gold 1234 유지**, 거점에서 뒤로가기 → 토스트 "한 번 더 누르면 종료됩니다", 오류 0.
+- `800×320`(주소창 포함 실기 폭) 타이틀·거점·준비·전투 캡처도 `preview/v9/v9_*_800x320.png`로 추가(명패 y 52~94/123~165/194~236, 패널과 6px 여유).
 - 라이브 캡처 `preview/v9/live/`: `live_title_*`·`live_town_*`·`live_stages_*`·`live_prep_*`·`live_battle_*`·`live_cutin_*` (780×310 · 844×390 · 740×300) + `live_v9.json`.
 
 ### 1-2a. 라이브(v8b) 검증 — 2026-12-06 10:0x KST, 커밋 `1ba2dae`, Pages `built`, `/workspace/tmp/v8bqa/live_v8b.py`
