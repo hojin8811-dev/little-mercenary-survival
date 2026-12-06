@@ -10,15 +10,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <!-- PWA · 홈 화면 추가 (v7 가로 전용) -->
-<link rel="manifest" href="manifest.webmanifest?v=10">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=10">
-<link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png?v=10">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=10">
+<link rel="manifest" href="manifest.webmanifest?v=11">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=11">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png?v=11">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=11">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="꼬마용병생존기">
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 <div id="app">
@@ -48,7 +48,7 @@
         <span class="title-credit">기획 배호진 · 개발 키링</span>
       </div>
     </div>
-    <span class="title-ver">v10 · LANDSCAPE</span>
+    <span class="title-ver">v11 · LANDSCAPE</span>
   </section>
 
   <!-- ===== 4컷 프롤로그 (가로 웹툰) ===== -->
@@ -364,7 +364,13 @@
         </div>
       </div>
 
-      <div class="joy-hint" id="joyHint"><span class="joy-ring"></span>드래그 / 탭으로 지휘관 조종</div>
+      <!-- v11: 전장 줌 토글 (근접 전투 ↔ 전선 조망) -->
+      <div class="bt-zoom">
+        <button class="hud-btn zoom-btn" id="btnZoomIn" aria-label="근접 전투 시점으로"><span data-ico="zoomIn"></span></button>
+        <button class="hud-btn zoom-btn" id="btnZoomOut" aria-label="전선 조망 시점으로"><span data-ico="zoomOut"></span></button>
+      </div>
+
+      <div class="joy-hint" id="joyHint"><span class="joy-ring"></span>드래그 / 탭으로 지휘관 조종 · 두 손가락으로 확대</div>
 
       <div class="bt-actions">
         <button id="btnRally" class="act-rally" aria-label="나를 따르라">
@@ -432,16 +438,16 @@
     <p>《꼬마용병생존기》는 <b>가로 전용</b>(844×390)으로 제작된 게임입니다.<br>기기를 옆으로 눕히면 바로 시작됩니다.</p>
     <button class="btn btn-gold rg-start" id="btnForceLandscape"><span data-ico="refresh"></span><b>가로 모드로 시작</b></button>
     <p class="rg-note">자동 회전이 꺼져 있거나 화면이 안 돌아가면 위 버튼을 눌러 주세요.<br>지금 화면 그대로 <b>가로로 돌려서</b> 게임이 시작됩니다.</p>
-    <span class="rg-ver">v10 · LANDSCAPE 844×390</span>
+    <span class="rg-ver">v11 · LANDSCAPE 844×390</span>
   </div>
 </div>
 
-<script src="js/data.js?v=10"></script>
-<script src="js/icons.js?v=10"></script>
-<script src="js/game.js?v=10"></script>
-<script src="js/sound.js?v=10"></script>
-<script src="js/ui.js?v=10"></script>
-<script src="js/battle.js?v=10"></script>
-<script src="js/main.js?v=10"></script>
+<script src="js/data.js?v=11"></script>
+<script src="js/icons.js?v=11"></script>
+<script src="js/game.js?v=11"></script>
+<script src="js/sound.js?v=11"></script>
+<script src="js/ui.js?v=11"></script>
+<script src="js/battle.js?v=11"></script>
+<script src="js/main.js?v=11"></script>
 </body>
 </html>

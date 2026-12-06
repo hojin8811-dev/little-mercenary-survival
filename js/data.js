@@ -126,14 +126,15 @@
         const BOSS = { 5: 'bossGoblin', 10: 'bossWolf', 15: 'bossGolem', 20: 'bossDragon' };
         list.push({ type: BOSS[no] || (no <= 10 ? 'bossGoblin' : 'bossWolf'), side: 300, y: 0.5, delay: 0.2 });
         const adds = no <= 10 ? 'goblinBrute' : 'wolfWhite';
-        for (let k = 0; k < 3; k++) list.push({ type: adds, y: 0.2 + k * 0.3, delay: 0.9 + k * 0.4 });
+        for (let k = 0; k < 5; k++) list.push({ type: adds, y: 0.14 + k * 0.19, delay: 0.9 + k * 0.3 });
       } else {
-        const count = Math.min(10, 4 + Math.floor(no / 2) + w);
+        /* v11 — 대규모 군단전: 한 웨이브 부대 수를 늘려 방진이 겹쳐 밀려오게 한다 */
+        const count = Math.min(16, 6 + Math.floor(no / 2) + w * 2);
         for (let k = 0; k < count; k++) {
           let t = pool[0];
           if (no >= 4 && k % 4 === 3) t = pool[1];
           if (no >= 7 && k % 5 === 4) t = pool[2];
-          list.push({ type: t, y: 0.12 + ((k * 0.21) % 0.76), delay: k * 0.45 + w * 0.2 });
+          list.push({ type: t, y: 0.10 + ((k * 0.163) % 0.80), delay: k * 0.34 + w * 0.2 });
         }
       }
     }
@@ -142,7 +143,7 @@
       let idx = 0;
       for (let w = 0; w < stage.waves; w++) {
         const last = w === stage.waves - 1;
-        const n = (boss && last) ? 4 : Math.min(10, 4 + Math.floor(no / 2) + w);
+        const n = (boss && last) ? 6 : Math.min(16, 6 + Math.floor(no / 2) + w * 2);
         out.push(flat.slice(idx, idx + n)); idx += n;
       }
       return out;

@@ -1,21 +1,21 @@
 /* ============================================================
-   《꼬마용병생존기》 v10 — Service Worker (가로 전용)
+   《꼬마용병생존기》 v11 — Service Worker (가로 전용)
    Network-First: 항상 네트워크를 먼저 보고, 실패하면 캐시로 폴백.
    (?v= 캐시버스터·HTML 업데이트가 절대 막히지 않게 하기 위함)
    ============================================================ */
-const VER = 'lms-v10';
+const VER = 'lms-v11';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/style.css?v=10',
-  './js/data.js?v=10',
-  './js/icons.js?v=10',
-  './js/game.js?v=10',
-  './js/sound.js?v=10',
-  './js/ui.js?v=10',
-  './js/battle.js?v=10',
-  './js/main.js?v=10',
+  './css/style.css?v=11',
+  './js/data.js?v=11',
+  './js/icons.js?v=11',
+  './js/game.js?v=11',
+  './js/sound.js?v=11',
+  './js/ui.js?v=11',
+  './js/battle.js?v=11',
+  './js/main.js?v=11',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png',

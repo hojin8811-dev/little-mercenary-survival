@@ -44,8 +44,46 @@
   function sz(v) { return v * SC(); }
   const SPD_K = 1.55;
 
+  /* ============================================================
+     v11 — 넓은 전장(화면 폭의 2.4배) · 부드러운 추적 카메라 · 줌
+     좌표계는 전부 '전장(월드)' 좌표다. 화면 좌표는 toScreen() 으로만 만든다.
+     WORLD.pad = 최대 줌아웃 때 필드 위/아래로 보이는 여백(배경을 그려 둔다)
+     ============================================================ */
+  /* 화면 기준 좌우 패닝(-1..1) — 넓은 전장에서도 화면 안 위치로 소리가 난다 */
+  function panOf(x) { return clamp(((x - CAM.x) * CAM.z / W) * 1.25, -1, 1); }
+
+  const WORLD_K = 2.4;
+  const Z_MIN = 0.6, Z_DEF = 1.0, Z_MAX = 1.5;
+  const ZOOMS = [Z_MIN, Z_DEF, Z_MAX];           // 전선 조망 → 기본 → 근접 전투
+  const WORLD = { w: 844 * WORLD_K, h: 390, pad: 130 };
+  const CAM = { x: 330, y: 195, z: Z_DEF, tz: Z_DEF, shakeX: 0 };
+  let CAM_MODE = 'basic';
+
+  function worldSetup() {
+    WORLD.w = Math.round(W * WORLD_K);
+    WORLD.h = H;
+    WORLD.pad = Math.ceil(H * (1 / Z_MIN - 1) / 2);
+    ROAD_DOTS = null;
+  }
+  function viewW() { return W / CAM.z; }
+  function viewH() { return H / CAM.z; }
+  function clampCam() {
+    const vw = viewW(), vh = viewH();
+    CAM.x = vw >= WORLD.w ? WORLD.w / 2 : clamp(CAM.x, vw / 2, WORLD.w - vw / 2);
+    if (vh >= WORLD.h) CAM.y = WORLD.h / 2;
+    else CAM.y = clamp(CAM.y, vh / 2, WORLD.h - vh / 2);
+  }
+  /* 화면(캔버스 CSS px) → 전장 좌표 */
+  function toWorld(px, py) { return { x: CAM.x + (px - W / 2) / CAM.z, y: CAM.y + (py - H / 2) / CAM.z }; }
+  function toScreen(wx, wy) { return { x: (wx - CAM.x) * CAM.z + W / 2, y: (wy - CAM.y) * CAM.z + H / 2 }; }
+  /* 화면 밖 컬링 — 여유 m(월드 px) */
+  function inView(x, y, m) {
+    const mx = viewW() / 2 + (m || 80), my = viewH() / 2 + (m || 80);
+    return x > CAM.x - mx && x < CAM.x + mx && y > CAM.y - my && y < CAM.y + my;
+  }
+
   /* 전장 범위 — 성벽 없이 화면 전체가 들판 (왼쪽 끝만 얇은 마지노선) */
-  function field() { return { x0: 13, y0: 8, x1: W - 6, y1: H - 7 }; }
+  function field() { return { x0: 13, y0: 8, x1: WORLD.w - 6, y1: H - 7 }; }
   function clampField(p) {
     const f = field();
     p.x = clamp(p.x, f.x0 + 4, f.x1);
@@ -85,12 +123,12 @@
   /* 경로 위 점들 (프롭 배치 회피용) */
   let ROAD_DOTS = null;
   function roadDots() {
-    if (ROAD_DOTS && ROAD_DOTS.w === W && ROAD_DOTS.h === H) return ROAD_DOTS.pts;
+    if (ROAD_DOTS && ROAD_DOTS.w === WORLD.w && ROAD_DOTS.h === H) return ROAD_DOTS.pts;
     const pts = [];
     ROUTES.forEach(function (r) {
-      for (let i = 0; i <= 60; i++) pts.push(routeAt(r, i / 60));
+      for (let i = 0; i <= 110; i++) pts.push(routeAt(r, i / 110));
     });
-    ROAD_DOTS = { w: W, h: H, pts: pts };
+    ROAD_DOTS = { w: WORLD.w, h: H, pts: pts };
     return pts;
   }
   function nearRoad(x, y, pad) {
@@ -820,7 +858,11 @@
   function paintScene(g, theme, scene) {
     const pal = PAL[theme] || PAL.meadow;
     const f = field();
-    const rng = mulberry32(theme.length * 977 + Math.round(W) + Math.round(H) * 7);
+    /* v11 — 화면 폭이 아니라 '전장 폭'까지 배경을 그린다. 카메라가 좌우로 움직여도 배경이 이어진다.
+       장식 밀도는 넓어진 만큼(DN) 늘려 줌아웃했을 때 성기지 않게 한다. */
+    const BW = WORLD.w;
+    const DN = Math.max(1, BW / W);
+    const rng = mulberry32(theme.length * 977 + Math.round(BW) + Math.round(H) * 7);
     scene = scene || makeSceneData(theme);
 
     // 1) 바닥 — 다층 그라데이션
@@ -828,22 +870,22 @@
     gg.addColorStop(0, pal.ground[0]);
     gg.addColorStop(0.48, pal.ground[1]);
     gg.addColorStop(1, pal.ground[2]);
-    g.fillStyle = gg; g.fillRect(0, 0, W, H);
+    g.fillStyle = gg; g.fillRect(0, 0, BW, H);
     // 가로 광원
-    const hg = g.createLinearGradient(0, 0, W * 0.9, H);
+    const hg = g.createLinearGradient(0, 0, BW * 0.9, H);
     hg.addColorStop(0, 'rgba(255,255,220,.16)');
     hg.addColorStop(0.45, 'rgba(255,255,220,.04)');
     hg.addColorStop(1, 'rgba(255,255,220,0)');
-    g.fillStyle = hg; g.fillRect(0, 0, W, H);
+    g.fillStyle = hg; g.fillRect(0, 0, BW, H);
 
     // 2) 얼룩 · 빛/그늘 덩어리
-    for (let i = 0; i < 120; i++) {
-      const x = rng() * W, y = rng() * H, r = 10 + rng() * 46;
+    for (let i = 0; i < 120 * DN; i++) {
+      const x = rng() * BW, y = rng() * H, r = 10 + rng() * 46;
       g.fillStyle = pal.mottle;
       g.beginPath(); g.ellipse(x, y, r, r * (0.4 + rng() * 0.6), rng() * PI, 0, TAU); g.fill();
     }
-    for (let i = 0; i < 12; i++) {
-      const x = rng() * W, y = rng() * H;
+    for (let i = 0; i < 12 * DN; i++) {
+      const x = rng() * BW, y = rng() * H;
       const rad = g.createRadialGradient(x, y, 0, x, y, 90 + rng() * 120);
       rad.addColorStop(0, pal.shade);
       rad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -851,8 +893,8 @@
     }
     // 잔풀 텍스처 (지면 결)
     g.globalAlpha = 0.5;
-    for (let i = 0; i < 420; i++) {
-      const x = rng() * W, y = rng() * H;
+    for (let i = 0; i < 420 * DN; i++) {
+      const x = rng() * BW, y = rng() * H;
       g.strokeStyle = pal.tuft; g.lineWidth = 0.9;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x - 1, y - 2.4 - rng() * 2); g.stroke();
     }
@@ -905,7 +947,7 @@
     stonePath(g, ROUTES[1], 0.50, 0.68, pal, rng);
     stonePath(g, ROUTES[0], 0.63, 0.70, pal, rng);
     // 길가 자갈
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 150 * DN; i++) {
       const r = ROUTES[Math.floor(rng() * ROUTES.length)];
       const p = routeAt(r, rng());
       const a = rng() * TAU, rr2 = 14 + rng() * 11;
@@ -919,9 +961,9 @@
     scene.puddles.forEach(function (p) { pond(g, p.x, p.y, p.rx, p.ry, pal, rng); });
 
     // 5) 풀 포기 / 꽃 군락
-    const tuftN = theme === 'rock' || theme === 'volcano' ? 150 : 340;
+    const tuftN = (theme === 'rock' || theme === 'volcano' ? 150 : 340) * DN;
     for (let i = 0; i < tuftN; i++) {
-      const x = f.x0 + rng() * (W - f.x0), y = rng() * H;
+      const x = f.x0 + rng() * (BW - f.x0), y = rng() * H;
       if (nearRoad(x, y, 22)) continue;
       if (x < f.x0 + 74 && Math.abs(y - H / 2) < 44) continue;   // 야영지 화덕 자리
       const s = 0.7 + rng() * 1.0;
@@ -933,9 +975,9 @@
       g.stroke();
     }
     if (theme !== 'rock' && theme !== 'volcano') {
-      for (let i = 0; i < 26; i++) {
+      for (let i = 0; i < 26 * DN; i++) {
         // 꽃 군락 (한 자리에 5~10송이)
-        const cx = f.x0 + rng() * (W - f.x0), cy = rng() * H;
+        const cx = f.x0 + rng() * (BW - f.x0), cy = rng() * H;
         if (nearRoad(cx, cy, 26)) continue;
         const n = 4 + Math.floor(rng() * 6);
         for (let k = 0; k < n; k++) {
@@ -953,14 +995,14 @@
     }
 
     // 6) 바위 · 돌무더기 · 목책 · 통나무 · 버섯
-    for (let i = 0; i < (theme === 'rock' ? 34 : 18); i++) {
-      const x = f.x0 + 18 + rng() * (W - f.x0 - 40), y = 14 + rng() * (H - 28);
+    for (let i = 0; i < (theme === 'rock' ? 34 : 18) * DN; i++) {
+      const x = f.x0 + 18 + rng() * (BW - f.x0 - 40), y = 14 + rng() * (H - 28);
       if (nearRoad(x, y, 30)) continue;
       if (x < f.x0 + 80 && Math.abs(y - H / 2) < 50) continue;
       rockTop(g, x, y, 4.5 + rng() * 7.5, pal, rng);
     }
-    for (let i = 0; i < (theme === 'rock' ? 10 : 6); i++) {
-      const x = f.x0 + 24 + rng() * (W - f.x0 - 60), y = 16 + rng() * (H - 32);
+    for (let i = 0; i < (theme === 'rock' ? 10 : 6) * DN; i++) {
+      const x = f.x0 + 24 + rng() * (BW - f.x0 - 60), y = 16 + rng() * (H - 32);
       if (nearRoad(x, y, 38) || x < f.x0 + 80) continue;
       stonePile(g, x, y, pal, rng);
     }
@@ -972,15 +1014,15 @@
       brokenFence(g, x, y, (rng() - 0.5) * 0.5, 46 + rng() * 18, pal, rng);
     }
     if (theme === 'forest' || theme === 'night' || theme === 'meadow') {
-      for (let i = 0; i < 2; i++) {
-        const x = f.x0 + 70 + rng() * (W - f.x0 - 100), y = 24 + rng() * (H - 48);
+      for (let i = 0; i < 2 * DN; i++) {
+        const x = f.x0 + 70 + rng() * (BW - f.x0 - 100), y = 24 + rng() * (H - 48);
         if (nearRoad(x, y, 32) || x < f.x0 + 90) continue;
         fallenLog(g, x, y, rng() * 0.6 - 0.3, 34 + rng() * 22, pal);
       }
     }
     if (theme === 'forest' || theme === 'night') {
-      for (let i = 0; i < 10; i++) {
-        const x = f.x0 + 30 + rng() * (W - f.x0 - 60), y = 18 + rng() * (H - 36);
+      for (let i = 0; i < 10 * DN; i++) {
+        const x = f.x0 + 30 + rng() * (BW - f.x0 - 60), y = 18 + rng() * (H - 36);
         if (nearRoad(x, y, 26) || x < f.x0 + 84) continue;
         g.fillStyle = '#e8dcc0'; g.beginPath(); g.ellipse(x, y - 2, 3.2, 2.2, 0, PI, TAU); g.fill();
         g.fillStyle = '#c85a4a'; g.beginPath(); g.ellipse(x, y - 3.4, 3.4, 2.2, 0, 0, PI); g.fill();
@@ -988,8 +1030,8 @@
       }
     }
     if (theme === 'rock') {
-      for (let i = 0; i < 8; i++) {
-        const x = f.x0 + 40 + rng() * (W - f.x0 - 90), y = 20 + rng() * (H - 40);
+      for (let i = 0; i < 8 * DN; i++) {
+        const x = f.x0 + 40 + rng() * (BW - f.x0 - 90), y = 20 + rng() * (H - 40);
         if (nearRoad(x, y, 32)) continue;
         const cg = g.createRadialGradient(x, y, 1, x, y, 16);
         cg.addColorStop(0, 'rgba(180,245,255,.9)');
@@ -1000,8 +1042,8 @@
       }
     }
     if (theme === 'volcano') {
-      for (let i = 0; i < 10; i++) {
-        const x = f.x0 + 30 + rng() * (W - f.x0 - 70), y = 16 + rng() * (H - 34);
+      for (let i = 0; i < 10 * DN; i++) {
+        const x = f.x0 + 30 + rng() * (BW - f.x0 - 70), y = 16 + rng() * (H - 34);
         if (nearRoad(x, y, 28)) continue;
         g.save();
         g.strokeStyle = 'rgba(255,130,50,.85)'; g.lineWidth = 2 + rng() * 2; g.lineCap = 'round';
@@ -1028,10 +1070,10 @@
     });
 
     // 8) 나무숲 (y 정렬)
-    const treeN = theme === 'forest' ? 44 : theme === 'night' ? 38 : theme === 'meadow' ? 20 : theme === 'rock' ? 15 : 8;
+    const treeN = Math.round((theme === 'forest' ? 44 : theme === 'night' ? 38 : theme === 'meadow' ? 20 : theme === 'rock' ? 15 : 8) * DN);
     const trees = [];
     for (let i = 0; i < treeN * 3; i++) {
-      const x = f.x0 + 14 + rng() * (W - f.x0 - 34), y = 10 + rng() * (H - 20);
+      const x = f.x0 + 14 + rng() * (BW - f.x0 - 34), y = 10 + rng() * (H - 20);
       if (nearRoad(x, y, 38)) continue;
       if (x < f.x0 + 96) continue;
       if (Math.abs(y - H / 2) < 34 && x < f.x0 + 200) continue;
@@ -1042,8 +1084,8 @@
     trees.forEach(function (t) { treeTop(g, t.x, t.y, t.r, pal, t.kind, rng); });
 
     // 9) 관목
-    for (let i = 0; i < (theme === 'meadow' ? 20 : 15); i++) {
-      const x = f.x0 + 24 + rng() * (W - f.x0 - 40), y = 16 + rng() * (H - 32);
+    for (let i = 0; i < (theme === 'meadow' ? 20 : 15) * DN; i++) {
+      const x = f.x0 + 24 + rng() * (BW - f.x0 - 40), y = 16 + rng() * (H - 32);
       if (nearRoad(x, y, 30) || x < f.x0 + 88) continue;
       bushTop(g, x, y, 4.5 + rng() * 5, pal, rng);
     }
@@ -1054,21 +1096,27 @@
 
     // 11) 채광 · 비네트
     if (theme === 'night') {
-      const mg = g.createRadialGradient(W * 0.72, H * 0.18, 6, W * 0.72, H * 0.18, 210);
-      mg.addColorStop(0, 'rgba(180,220,255,.20)');
-      mg.addColorStop(1, 'rgba(180,220,255,0)');
-      g.fillStyle = mg; g.beginPath(); g.arc(W * 0.72, H * 0.18, 210, 0, TAU); g.fill();
+      for (let m = 0; m < DN; m++) {
+        const mx = BW * (m + 0.72) / DN;
+        const mg = g.createRadialGradient(mx, H * 0.18, 6, mx, H * 0.18, 210);
+        mg.addColorStop(0, 'rgba(180,220,255,.20)');
+        mg.addColorStop(1, 'rgba(180,220,255,0)');
+        g.fillStyle = mg; g.beginPath(); g.arc(mx, H * 0.18, 210, 0, TAU); g.fill();
+      }
     } else if (theme === 'volcano') {
-      const vg = g.createRadialGradient(W * 0.55, H * 1.03, 10, W * 0.55, H * 1.03, 300);
-      vg.addColorStop(0, 'rgba(255,110,40,.24)');
-      vg.addColorStop(1, 'rgba(255,110,40,0)');
-      g.fillStyle = vg; g.beginPath(); g.arc(W * 0.55, H * 1.03, 300, 0, TAU); g.fill();
+      for (let m = 0; m < DN; m++) {
+        const vx = BW * (m + 0.55) / DN;
+        const vg = g.createRadialGradient(vx, H * 1.03, 10, vx, H * 1.03, 300);
+        vg.addColorStop(0, 'rgba(255,110,40,.24)');
+        vg.addColorStop(1, 'rgba(255,110,40,0)');
+        g.fillStyle = vg; g.beginPath(); g.arc(vx, H * 1.03, 300, 0, TAU); g.fill();
+      }
     } else {
       // 사선 빛줄기
       g.save();
       g.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 4; i++) {
-        const lx = W * (0.12 + i * 0.24);
+      for (let i = 0; i < 4 * DN; i++) {
+        const lx = BW * ((i % (4 * DN)) / (4 * DN)) + (i * 13) % 60;
         const lg2 = g.createLinearGradient(lx, 0, lx + 150, H);
         lg2.addColorStop(0, 'rgba(255,255,210,.09)');
         lg2.addColorStop(1, 'rgba(255,255,210,0)');
@@ -1077,21 +1125,80 @@
       }
       g.restore();
     }
-    const vg2 = g.createRadialGradient(W * 0.5, H * 0.5, H * 0.34, W * 0.5, H * 0.5, H * 1.02);
-    vg2.addColorStop(0, 'rgba(0,0,0,0)');
-    vg2.addColorStop(1, 'rgba(6,10,18,.46)');
-    g.fillStyle = vg2; g.fillRect(0, 0, W, H);
+    // 비네트는 화면이 아니라 전장 전체 기준(섹션별)으로 — 카메라가 움직여도 가장자리만 어둡다
+    for (let m = 0; m < DN; m++) {
+      const cx = BW * (m + 0.5) / DN;
+      const vg2 = g.createRadialGradient(cx, H * 0.5, H * 0.42, cx, H * 0.5, H * 1.12);
+      vg2.addColorStop(0, 'rgba(0,0,0,0)');
+      vg2.addColorStop(1, 'rgba(6,10,18,.40)');
+      g.fillStyle = vg2; g.fillRect(cx - BW / DN / 2, 0, BW / DN, H);
+    }
   }
 
+  /* v11 — 배경 캔버스는 '전장 폭 × (필드 높이 + 위아래 여백)'.
+     줌아웃(0.6배)했을 때 화면에 검은 띠가 보이지 않도록 위아래로 WORLD.pad 만큼 더 그린다. */
+  const BGDPR_MAX = 1.5;
   function buildBackground() {
     if (!canvas) return;
+    worldSetup();
+    const bd = Math.min(DPR, BGDPR_MAX);
+    const P = WORLD.pad, TH = H + P * 2;
     bgCanvas = document.createElement('canvas');
-    bgCanvas.width = Math.round(W * DPR);
-    bgCanvas.height = Math.round(H * DPR);
+    bgCanvas.width = Math.round(WORLD.w * bd);
+    bgCanvas.height = Math.round(TH * bd);
     const g = bgCanvas.getContext('2d');
-    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    g.setTransform(bd, 0, 0, bd, 0, 0);
     B.scene = makeSceneData(B.theme);
+    const pal = PAL[B.theme] || PAL.meadow;
+
+    // 여백까지 이어지는 바닥
+    const base = g.createLinearGradient(0, 0, 0, TH);
+    base.addColorStop(0, pal.ground[0]);
+    base.addColorStop(P / TH, pal.ground[0]);
+    base.addColorStop((P + H * 0.48) / TH, pal.ground[1]);
+    base.addColorStop((P + H) / TH, pal.ground[2]);
+    base.addColorStop(1, pal.ground[2]);
+    g.fillStyle = base; g.fillRect(0, 0, WORLD.w, TH);
+
+    g.save();
+    g.translate(0, P);
     paintScene(g, B.theme, B.scene);
+    g.restore();
+
+    // 여백 구간 마감 — 흙·풀 텍스처로 이음매를 감추고 위/아래를 살짝 어둡게
+    const rng = mulberry32(9109 + B.theme.length * 313);
+    g.save();
+    g.beginPath(); g.rect(0, 0, WORLD.w, P); g.rect(0, P + H, WORLD.w, P); g.clip();
+    g.globalAlpha = 0.55;
+    for (let i = 0; i < 320; i++) {
+      const x = rng() * WORLD.w, y = rng() * TH, r = 10 + rng() * 44;
+      g.fillStyle = pal.mottle;
+      g.beginPath(); g.ellipse(x, y, r, r * (0.4 + rng() * 0.6), rng() * PI, 0, TAU); g.fill();
+    }
+    g.globalAlpha = 1;
+    g.strokeStyle = pal.tuft; g.lineWidth = 1.1;
+    for (let i = 0; i < 900; i++) {
+      const x = rng() * WORLD.w, y = rng() * TH;
+      if (y > P && y < P + H) continue;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - 1.4, y - 4); g.stroke();
+    }
+    // 여백에도 나무·관목을 이어 심어 필드 경계가 드러나지 않게
+    for (let i = 0; i < 30; i++) {
+      const top = i % 2 === 0;
+      const x = rng() * WORLD.w;
+      const y = top ? rng() * P * 0.82 : P + H + rng() * P * 0.82;
+      if (x < 26) continue;
+      if (rng() > 0.42) treeTop(g, x, y, 7 + rng() * 9, pal, rng() > 0.6 ? 'pine' : 'round', rng);
+      else bushTop(g, x, y, 4 + rng() * 5, pal, rng);
+    }
+    // 전장 경계 밖은 어둡게 물러나며 마감 — 땅이 허옇게 남지 않는다
+    const fadeT = g.createLinearGradient(0, 0, 0, P);
+    fadeT.addColorStop(0, 'rgba(6,10,18,.68)'); fadeT.addColorStop(0.55, 'rgba(6,10,18,.42)'); fadeT.addColorStop(1, 'rgba(6,10,18,.14)');
+    g.fillStyle = fadeT; g.fillRect(0, 0, WORLD.w, P);
+    const fadeB = g.createLinearGradient(0, TH, 0, TH - P);
+    fadeB.addColorStop(0, 'rgba(6,10,18,.68)'); fadeB.addColorStop(0.55, 'rgba(6,10,18,.42)'); fadeB.addColorStop(1, 'rgba(6,10,18,.14)');
+    g.fillStyle = fadeB; g.fillRect(0, TH - P, WORLD.w, P);
+    g.restore();
   }
 
   /* ============================================================
@@ -1134,7 +1241,7 @@
       cds: { 1: 2.5, 2: 6, 3: 4 }, pending: [], bubbleT: 3.4, lastHit: 0, lastEnemyDamage: 0,
       potions: st.items.potion || 0, kills: 0, spark: 0, flash: 0,
       cmd: { tx: null, ty: null }, joy: null, keys: {}, rally: { t: 0, cd: 0 },
-      hint: 4.2, gatePulse: 0, autoT: 0
+      hint: 4.2, gatePulse: 0, autoT: 0, contactT: 0
     };
     st.settings.speed = st.settings.speed || 1;
     B.speed = st.settings.speed;
@@ -1153,6 +1260,13 @@
     resize();
     buildBackground();
     buildAllies();
+    /* v11 — 카메라를 아군 전열(지휘관)에 맞추고 기본 줌으로 시작 */
+    CAM.z = CAM.tz = Z_DEF; CAM.hold = 0; CAM_MODE = 'basic';
+    CAM.x = B.goma ? B.goma.x + sz(70) : WORLD.w * 0.16;
+    CAM.y = H / 2;
+    clampCam();
+    syncZoomHud();
+    B.contactT = 0;
     if (scroll === 'scrollVolley') { scheduleVolley(0.8, 1.5); }
     if (scroll === 'scrollShield') { B.shieldBuff = 12; }
     if (scroll === 'scrollCharge') { B.chargeBuff = 12; }
@@ -1176,8 +1290,8 @@
     const groups = [];
     for (let w = 0; w < 2; w++) {
       const g = [];
-      const n = 4 + w;
-      for (let i = 0; i < n; i++) g.push({ type: def.enemy, y: 0.14 + (i * 0.18) % 0.72, delay: i * 0.22 });
+      const n = 7 + w * 2;
+      for (let i = 0; i < n; i++) g.push({ type: def.enemy, y: 0.12 + (i * 0.16) % 0.78, delay: i * 0.2 });
       groups.push(g);
     }
     const bossType = no <= 10 ? 'goblinBrute' : 'wolfWhite';
@@ -1186,20 +1300,25 @@
   };
 
   /* ---------------- 아군 편성 ---------------- */
-  /* 부대당 병사 정확히 10명 — 지휘관 뒤 3열 대열 */
-  const FORM10 = [
-    [-12, -25], [-12, -8.5], [-12, 8.5], [-12, 25],
-    [-30, -27], [-30, -9], [-30, 9], [-30, 27],
-    [-47, -14], [-47, 14]
+  /* v11 — 부대 방진: 지휘관 뒤 3열 × 4행 사각 대열(12명).
+     유닛이 작아진 만큼 간격을 좁혀 '빽빽한 대군'으로 보이게 한다. */
+  const FORM12 = [
+    [-12, -18.5], [-12, -6.2], [-12, 6.2], [-12, 18.5],
+    [-26.5, -18.5], [-26.5, -6.2], [-26.5, 6.2], [-26.5, 18.5],
+    [-41, -18.5], [-41, -6.2], [-41, 6.2], [-41, 18.5]
   ];
+  const MINI_ALLY = 12, MINI_ENEMY = 6, MINI_WOLF = 4;
   function makeMinis(n, cls, side) {
     const out = [];
     for (let i = 0; i < n; i++) {
-      const f = FORM10[i % FORM10.length];
+      const f = FORM12[i % FORM12.length];
       out.push({
         ox: f[0] * SC(), oy: f[1] * SC(),
-        sc: 0.92 + ((i * 7) % 5) * 0.035,
+        sc: 0.9 + ((i * 7) % 5) * 0.04,
         ph: rnd(0, TAU), walkPh: rnd(0, TAU),
+        runK: rnd(0.82, 1.2),              // 병사마다 다른 달리기 속도 — 기계 같이 안 움직이게
+        sway: rnd(0.5, 1.4), swayPh: rnd(0, TAU),
+        press: 0, col: i < 4 ? 0 : (i < 8 ? 1 : 2),
         atk: null, kind: 'sword', flash: 0, cls: cls, next: rnd(0.4, 2.4),
         side: side
       });
@@ -1212,7 +1331,7 @@
     const f = field();
     const top = f.y0 + 40, bot = f.y1 - 34;
     const span = bot - top;
-    const X = function (k) { return f.x0 + (f.x1 - f.x0) * k; };
+    const X = function (k) { return X0 + XW * k; };
     const melee = [], mid = [], ranged = [], cav = [];
     items.forEach(function (it) {
       if (it.cls === 'cavalry') cav.push(it);
@@ -1221,8 +1340,10 @@
       else melee.push(it);
     });
     melee.sort(function (a, b) { return (b.def || 0) - (a.def || 0); });
-    // 병사 10명이 지휘관 뒤로 50px까지 서므로, 가장 뒤 열도 화면 안에 들어오게 X를 잡는다
-    const BACK = 58 * SC();
+    // v11 — 아군 배치 구역은 전장 왼쪽 1/4 (넓은 들판 오른쪽에서 적군이 행군해 온다)
+    const X0 = f.x0 + sz(80), XW = Math.min(WORLD.w * 0.46, sz(620));
+    // 병사 12명이 지휘관 뒤로 40px까지 서므로, 가장 뒤 열도 화면 안에 들어오게 X를 잡는다
+    const BACK = 48 * SC();
     const place = function (list, x, y0, y1) {
       const n = list.length;
       list.forEach(function (it, i) {
@@ -1317,7 +1438,7 @@
         bubble: null, lunge: 0, miniCls: miniCls, engrave: eng,
         engraveFx: eng === 'goblinHorn' ? '화염일섬' : eng === 'wolfFang' ? '관통' : eng === 'golemCore' ? '쉴드' : eng === 'dragonTooth' ? '화염화살비' : null,
         hitCount: 0, stoneT: 8, player: isPlayer, bowPull: 0, atkCd: rnd(0.1, 0.5),
-        minis: makeMinis(10, it.cls, 'ally')
+        minis: makeMinis(MINI_ALLY, it.cls, 'ally')
       });
     });
     B.goma = B.allies.find(function (a) { return a.player; }) || B.allies[0];
@@ -1348,6 +1469,8 @@
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    worldSetup();
+    clampCam();
   }
   window.addEventListener('resize', function () {
     if (!B || !canvas) return;
@@ -1357,6 +1480,8 @@
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     buildBackground();
+    clampCam();
+    if (B.goma) { B.goma.x = clamp(B.goma.x, field().x0 + 4, field().x1); }
   });
 
   /* ---------------- 웨이브 ---------------- */
@@ -1364,7 +1489,10 @@
     B.waveIndex = i;
     B.betweenWaves = false;
     const group = B.waveGroups[i] || [];
-    B.spawnQueue = group.map(function (g) { return { g: g, t: (g.delay || 0) + 0.35 }; });
+    /* 첫 웨이브는 전장 오른쪽 1/3 지점에서 시작 — 넓어진 전장에서 대기 시간이 길어지지 않게.
+       다음 웨이브부터는 먼 곳(전장 끝)에서 행군해 온다. */
+    const st = i === 0 ? 0.42 : 0;
+    B.spawnQueue = group.map(function (g) { return { g: g, t: (g.delay || 0) + 0.35, st: st }; });
     setWaveLabel();
     if (i > 0) showMsg('웨이브 ' + (i + 1) + '!', 1.2);
   }
@@ -1375,21 +1503,22 @@
 
   function gearOfEnemy(type) { return GEAR[type] || GEAR.goblin; }
 
-  function makeEnemy(type, yPct) {
+  function makeEnemy(type, yPct, startT) {
     const base = GS.ENEMIES[type];
     const sc = GS.enemyScale(B.stageNo);
     const hp = Math.round(base.hp * sc.hp);
     const isWolf = type === 'wolf' || type === 'wolfWhite';
-    const n = base.boss ? 0 : (isWolf ? 4 : 6);
+    const n = base.boss ? 0 : (isWolf ? MINI_WOLF : MINI_ENEMY);
     const route = clamp(Math.floor(clamp(yPct, 0, 1) * 3), 0, 2);
-    const start = routeAt(ROUTES[route], 0);
+    const st = clamp(startT || 0, 0, 0.75);
+    const start = routeAt(ROUTES[route], st);
     const f = field();
     return {
       side: 'enemy', type: type, name: base.name, wolf: isWolf,
       hp: hp, maxHp: hp, atk: Math.round(base.atk * sc.atk), def: Math.round(base.def * sc.def),
       aspd: base.aspd, range: base.range, spd: base.spd * SPD_K * SC(),
       x: start.x + rnd(4, 40), y: clamp(start.y + rnd(-16, 16), f.y0 + 10, f.y1 - 6),
-      route: ROUTES[route], wp: 1, laneY: start.y,
+      route: ROUTES[route], wp: Math.max(1, Math.min(6, Math.floor(st * 6) + 1)), laneY: start.y,
       size: base.size, color: base.color, boss: !!base.boss, img: base.img,
       gear: gearOfEnemy(type),
       alive: true, atkTimer: rnd(0.5, 1.3), swing: 0, swingT: 0, swingDur: 0.55, swingKind: 'club',
@@ -1409,12 +1538,13 @@
     while (n && n !== app) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
     return { x: x, y: y };
   }
-  function localXY(e) {
+  /* 캔버스 CSS 좌표(회전 역변환 포함) */
+  function canvasXY(e) {
     if (rotatedView()) {
       /* #app = position:fixed 0,0 · transform-origin 0 0
          · rotate(90deg) translateY(-100%)
          ⇒ 화면(clientX, clientY) = (ah - y, x)
-         ⇒ 게임(x, y) = (clientY - ox, ah - clientX - oy)   [ah = #app 레이아웃 높이] */
+         ⇒ 캔버스(x, y) = (clientY - ox, ah - clientX - oy)   [ah = #app 레이아웃 높이] */
       const app = document.getElementById('app');
       const ah = app.offsetHeight;
       const o = layoutOrigin(canvas);
@@ -1424,36 +1554,121 @@
     const r = canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
   }
+  /* 전장 좌표 — 카메라·줌 반영 */
+  function localXY(e) {
+    const p = canvasXY(e);
+    return toWorld(p.x, p.y);
+  }
+
+  /* ---------------- v11 줌 · 미니맵 ---------------- */
+  function minimapRect() {
+    const y = 42, h = 17;
+    // 우측 줌 버튼 자리를 비워 둔다
+    return { x: 10, y: y, w: Math.max(120, W - 20 - 38), h: h };
+  }
+  function syncZoomHud() {
+    const bi = document.getElementById('btnZoomIn'), bo = document.getElementById('btnZoomOut');
+    if (bi) { bi.classList.toggle('on', CAM.tz >= Z_MAX - 0.01); bi.disabled = CAM.tz >= Z_MAX - 0.01; }
+    if (bo) { bo.classList.toggle('on', CAM.tz <= Z_MIN + 0.01); bo.disabled = CAM.tz <= Z_MIN + 0.01; }
+    if (window.__ZOOMDBG) window.__ZOOMDBG.z = CAM.tz;
+  }
+  function setZoom(z, mode) {
+    CAM.tz = clamp(z, Z_MIN, Z_MAX);
+    CAM_MODE = mode || (CAM.tz <= Z_MIN + 0.01 ? 'far' : CAM.tz >= Z_MAX - 0.01 ? 'close' : 'basic');
+    clampCam();
+    syncZoomHud();
+  }
+  Battle.zoomIn = function () {
+    const i = ZOOMS.findIndex(function (z) { return z > CAM.tz + 0.02; });
+    setZoom(i < 0 ? Z_MAX : ZOOMS[i]);
+    if (GS.Sound) GS.Sound.click();
+    if (CAM.tz >= Z_MAX - 0.01) showMsg('근접 전투 시점', 0.8);
+    else if (CAM.tz <= Z_MIN + 0.01) showMsg('전선 조망', 0.8);
+  };
+  Battle.zoomOut = function () {
+    const list = ZOOMS.slice().reverse();
+    const i = list.findIndex(function (z) { return z < CAM.tz - 0.02; });
+    setZoom(i < 0 ? Z_MIN : list[i]);
+    if (GS.Sound) GS.Sound.click();
+    if (CAM.tz >= Z_MAX - 0.01) showMsg('근접 전투 시점', 0.8);
+    else if (CAM.tz <= Z_MIN + 0.01) showMsg('전선 조망', 0.8);
+  };
+  Battle.setZoom = setZoom;
+  Battle.camera = function () { return CAM; };
+  function jumpCameraFromMinimap(sx) {
+    const r = minimapRect();
+    const wx = clamp((sx - r.x) / r.w, 0, 1) * WORLD.w;
+    CAM.x = wx;
+    const vw = viewW();
+    CAM.x = vw >= WORLD.w ? WORLD.w / 2 : clamp(CAM.x, vw / 2, WORLD.w - vw / 2);
+    CAM.hold = 2.4;
+  }
+
   function bindInput() {
     if (inputBound || !canvas) return;
     inputBound = true;
+    const ptrs = {};
+    let ptrN = 0, pinch = null;
     const down = function (e) {
       if (!B || B.over || B.paused) return;
+      const c = canvasXY(e);
+      // 미니맵 탭 → 카메라 점프
+      const mr = minimapRect();
+      if (c.x >= mr.x - 6 && c.x <= mr.x + mr.w + 6 && c.y >= mr.y - 8 && c.y <= mr.y + mr.h + 8) {
+        e.preventDefault();
+        jumpCameraFromMinimap(c.x);
+        return;
+      }
       if (B.auto) return;
       e.preventDefault();
       const jh = document.getElementById('joyHint');
       if (jh) jh.classList.add('off');
       B.hint = 0;
-      const p = localXY(e);
-      B.joy = { id: e.pointerId, ox: p.x, oy: p.y, x: p.x, y: p.y, dx: 0, dy: 0, t0: performance.now(), moved: 0 };
+      if (e.pointerId != null) { ptrs[e.pointerId] = { x: c.x, y: c.y }; ptrN++; }
       if (canvas.setPointerCapture && e.pointerId != null) { try { canvas.setPointerCapture(e.pointerId); } catch (err) { } }
+      if (ptrN >= 2) {
+        // 두 손가락 — 핀치 줌. 조이스틱은 취소한다.
+        B.joy = null;
+        const ids = Object.keys(ptrs);
+        const a = ptrs[ids[0]], b = ptrs[ids[1]];
+        pinch = { d0: Math.max(12, Math.hypot(a.x - b.x, a.y - b.y)), z0: CAM.z };
+        return;
+      }
+      const p = toWorld(c.x, c.y);
+      B.joy = { id: e.pointerId, ox: p.x, oy: p.y, sx: c.x, sy: c.y, x: p.x, y: p.y, dx: 0, dy: 0, t0: performance.now(), moved: 0 };
     };
     const move = function (e) {
-      if (!B || !B.joy || B.joy.id !== e.pointerId) return;
+      if (!B) return;
+      const c = canvasXY(e);
+      if (e.pointerId != null && ptrs[e.pointerId]) { ptrs[e.pointerId].x = c.x; ptrs[e.pointerId].y = c.y; }
+      if (pinch && ptrN >= 2) {
+        e.preventDefault();
+        const ids = Object.keys(ptrs);
+        const a = ptrs[ids[0]], b = ptrs[ids[1]];
+        const d = Math.max(12, Math.hypot(a.x - b.x, a.y - b.y));
+        CAM.z = clamp(pinch.z0 * (d / pinch.d0), Z_MIN, Z_MAX);
+        CAM.tz = CAM.z;
+        clampCam(); syncZoomHud();
+        return;
+      }
+      if (!B.joy || B.joy.id !== e.pointerId) return;
       e.preventDefault();
       const p = localXY(e);
       const j = B.joy;
-      const dx = p.x - j.ox, dy = p.y - j.oy;
+      const dx = (p.x - j.ox) * CAM.z, dy = (p.y - j.oy) * CAM.z;
       const d = Math.sqrt(dx * dx + dy * dy);
       j.moved = Math.max(j.moved, d);
       const rad = 44;
       const k = d > rad ? rad / d : 1;
-      j.x = j.ox + dx * k; j.y = j.oy + dy * k;
+      j.x = j.ox + dx * k / CAM.z; j.y = j.oy + dy * k / CAM.z;
       j.dx = d > 6 ? dx / Math.max(d, rad) : 0;
       j.dy = d > 6 ? dy / Math.max(d, rad) : 0;
+      j.sx = (j.x - CAM.x) * CAM.z + W / 2; j.sy = (j.y - CAM.y) * CAM.z + H / 2;
     };
     const up = function (e) {
-      if (!B || !B.joy || B.joy.id !== e.pointerId) return;
+      if (e && e.pointerId != null && ptrs[e.pointerId]) { delete ptrs[e.pointerId]; ptrN = Math.max(0, ptrN - 1); }
+      if (pinch && ptrN < 2) pinch = null;
+      if (!B || !B.joy || (e && B.joy.id !== e.pointerId)) return;
       const j = B.joy;
       const quick = performance.now() - j.t0 < 420;
       if (j.moved < 10 && quick) {
@@ -1470,6 +1685,11 @@
     canvas.addEventListener('pointermove', move, { passive: false });
     canvas.addEventListener('pointerup', up);
     canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('wheel', function (e) {
+      if (!B) return;
+      e.preventDefault();
+      setZoom(CAM.z * (e.deltaY > 0 ? 0.9 : 1.1));
+    }, { passive: false });
     window.addEventListener('keydown', function (e) {
       if (!B || B.over) return;
       const k = e.key.toLowerCase();
@@ -1478,6 +1698,10 @@
       else if (k === 'arrowup' || k === 'w') B.keys.up = 1;
       else if (k === 'arrowdown' || k === 's') B.keys.down = 1;
       else if (k === ' ') { Battle.rally(); e.preventDefault(); }
+      else if (k === '+' || k === '=') { Battle.zoomIn(); e.preventDefault(); }
+      else if (k === '-') { Battle.zoomOut(); e.preventDefault(); }
+      else if (k === 'q') { Battle.zoomOut(); }
+      else if (k === 'e') { Battle.zoomIn(); }
       if (k.indexOf('arrow') === 0) e.preventDefault();
     });
     window.addEventListener('keyup', function (e) {
@@ -1684,12 +1908,12 @@
     });
     a.bowRelease = 0.18;
     B.fx.push({ type: 'release', x: sx, y: sy, t: 0, life: .18, ang: Math.atan2(t.y - 12 - sy, t.x - sx), color: o.color || '#ffe8a3' });
-    if (GS.Sound) GS.Sound.bow((a.x / W - 0.5) * 1.4);
+    if (GS.Sound) GS.Sound.bow(panOf(a.x));
   }
 
   /* 무기별 타격 이펙트 — 궤적·충격파·마법진 (v10 확장) */
   function weaponFx(a, kind, tx, ty) {
-    if (GS.Sound) GS.Sound.slash(((a.x || 0) / W - 0.5) * 1.4);
+    if (GS.Sound) GS.Sound.slash(panOf(a.x || 0));
     const dir = (tx == null ? 1 : Math.sign(tx - a.x) || 1);
     const px = a.x + dir * 12;
     const py = a.y - (a.core ? 26 : 18);
@@ -1763,7 +1987,7 @@
     } else if (t.boss) {
       B.fx.push({ type: 'wave', x: t.x, y: t.y - sz(20), t: 0, life: .2, r: sz(14), w: 3.4, color: '#ffe9a8', rot: dx > 0 ? 0 : PI });
     }
-    if (GS.Sound) GS.Sound.hit(crit, (t.x / W - 0.5) * 1.4);
+    if (GS.Sound) GS.Sound.hit(crit, panOf(t.x));
     (t.minis || []).forEach(function (mm) { if (Math.random() < 0.35) mm.flash = 0.9; });
     if (t.hp <= 0) {
       t.hp = 0; t.alive = false; t.death = 0;
@@ -1839,10 +2063,12 @@
       for (let i = B.spawnQueue.length - 1; i >= 0; i--) {
         B.spawnQueue[i].t -= dt;
         if (B.spawnQueue[i].t <= 0) {
-          const e = makeEnemy(B.spawnQueue[i].g.type, B.spawnQueue[i].g.y);
+          const e = makeEnemy(B.spawnQueue[i].g.type, B.spawnQueue[i].g.y, B.spawnQueue[i].st);
           B.enemies.push(e);
           B.spawnQueue.splice(i, 1);
           if (e.boss) {
+            /* v11 — 보스 등장 연출: 카메라가 보스 쪽으로 잠시 시선을 돌린다 */
+            CAM.x = e.x - 60; CAM.hold = 2.2; clampCam();
             showMsg(e.name + ' 등장!', 1.5);
             if (GS.Sound) { GS.Sound.boss(); if (GS.Sound.playBgm) GS.Sound.playBgm('boss'); }
             document.getElementById('bossBar').hidden = false;
@@ -1854,9 +2080,11 @@
     commanderTick(dt);
     B.allies.forEach(function (a) { if (a !== B.goma) { if (a.alive) allyTick(a, dt); else a.death += dt; } });
     B.enemies.forEach(function (e) { if (e.alive) enemyTick(e, dt); else e.death += dt; });
-    separate(B.allies, sz(38));
-    separate(B.enemies, sz(29));
-    separate(B.allies, B.enemies, sz(29), true);
+    separate(B.allies, sz(34));
+    separate(B.enemies, sz(28));
+    separate(B.allies, B.enemies, sz(30), true);
+    contactTick(dt);
+    camTick(dt);
     tickAnims(dt);
     updateShots(dt);
     B.nums.forEach(function (n) { n.t += dt; n.y += n.vy * dt; n.vy += 62 * dt; });
@@ -1903,6 +2131,77 @@
       B.waveTimer -= dt;
       if (B.waveTimer <= 0) spawnWave(B.waveIndex + 1);
     }
+  }
+
+  /* ============================================================
+     v11 — 추적 카메라 · 국지 전력(밀고 당김) · 접촉 판정
+     ============================================================ */
+  function camTick(dt) {
+    if (Math.abs(CAM.tz - CAM.z) > 0.002) {
+      CAM.z += (CAM.tz - CAM.z) * (1 - Math.exp(-dt * 9));
+      if (Math.abs(CAM.tz - CAM.z) <= 0.002) CAM.z = CAM.tz;
+      clampCam();
+    }
+    if (CAM.hold > 0) { CAM.hold -= dt; clampCam(); return; }
+    const g = B.goma;
+    let tx = CAM.x, ty = CAM.y;
+    const out = CAM.z < 0.92;
+    if (out) {
+      // 전선 조망 — 아군 무리와 적군 선두의 중간을 본다
+      let ax = 0, an = 0, ex = 0, en = 0, exMin = 1e9;
+      for (let i = 0; i < B.allies.length; i++) { const a = B.allies[i]; if (a.alive) { ax += a.x; an++; } }
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (!e.alive) continue;
+        ex += e.x; en++; if (e.x < exMin) exMin = e.x;
+      }
+      ax = an ? ax / an : (g && g.alive ? g.x : WORLD.w * 0.2);
+      ex = en ? (ex / en * 0.45 + exMin * 0.55) : ax + 320;
+      tx = ax * 0.55 + ex * 0.45;
+      if (g && g.alive) tx = tx * 0.72 + g.x * 0.28;
+    } else if (g && g.alive) {
+      tx = g.x + clamp((g.vx || 0) * 0.5, -80, 80);
+      ty = g.y;
+    }
+    const kk = 1 - Math.exp(-dt * (out ? 3.0 : 6.0));
+    CAM.x += (tx - CAM.x) * kk;
+    CAM.y += (ty - CAM.y) * kk;
+    clampCam();
+  }
+
+  /* 0.18초마다 주변 아군/적군 수를 세어 각 부대의 '밀어붙이는 힘'을 정한다 */
+  function contactTick(dt) {
+    B.contactT = (B.contactT == null ? 0 : B.contactT) - dt;
+    if (B.contactT > 0) {
+      // 교전 여유값만 계속 감쇠
+      const dec = dt * 3.4;
+      B.allies.forEach(function (a) { a.engT = Math.max(0, (a.engT || 0) - dec); });
+      B.enemies.forEach(function (e) { if (e.alive) e.engT = Math.max(0, (e.engT || 0) - dec); });
+      return;
+    }
+    B.contactT = 0.18;
+    const R = sz(96), R2 = R * R;
+    const rate = 1 / 0.18;
+    const gather = function (u, mine, theirs, dir) {
+      let fr = 0, fo = 0, foe = null, fd = 1e9;
+      for (let i = 0; i < mine.length; i++) {
+        const m = mine[i]; if (!m.alive || m === u) continue;
+        const dx = m.x - u.x, dy = m.y - u.y;
+        if (dx * dx + dy * dy < R2) fr++;
+      }
+      for (let i = 0; i < theirs.length; i++) {
+        const t2 = theirs[i]; if (!t2.alive) continue;
+        const dx = t2.x - u.x, dy = t2.y - u.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R2) { fo++; if (d2 < fd) { fd = d2; foe = t2; } }
+      }
+      const tot = fr + fo;
+      const push = tot ? (fr - fo) / (tot + 1) * 1.7 : 0;
+      u.pressT = clamp(push, -1, 1) * dir;
+      u.engT = fo > 0 ? Math.min(1, (u.engT || 0) + rate) : Math.max(0, (u.engT || 0) - rate);
+      u.foe = fo > 0 ? foe : null;
+    };
+    B.allies.forEach(function (a) { if (a.alive) gather(a, B.allies, B.enemies, 1); });
+    B.enemies.forEach(function (e) { if (e.alive) gather(e, B.enemies, B.allies, -1); });
   }
 
   /* ---------------- 지휘관 (강고마) 직접 조종 ---------------- */
@@ -2003,6 +2302,8 @@
     list.forEach(function (u) {
       u.hit = Math.max(0, u.hit - dt);
       u.flash = Math.max(0, u.flash - dt * 12);
+      u.press = (u.press || 0) + ((u.pressT || 0) - (u.press || 0)) * Math.min(1, dt * 6);
+      if (!u.moving) u.vcur = (u.vcur || 0) * Math.max(0, 1 - dt * 9);
       if (u.bowRelease > 0) u.bowRelease = Math.max(0, u.bowRelease - dt);
       if (u.swingT > 0) {
         u.swingT -= dt;
@@ -2098,7 +2399,9 @@
     const dx = tx - u.x, dy = ty - u.y;
     const d = Math.sqrt(dx * dx + dy * dy);
     if (d < 2) return false;
-    const step = Math.min(speed * dt, d);
+    /* v11 — 부대도 살짝 가속/감속한다(즉각 출발·정지 대신) */
+    u.vcur = u.vcur == null ? speed : u.vcur + (speed - u.vcur) * Math.min(1, dt * 7);
+    const step = Math.min(Math.max(8, u.vcur) * dt, d);
     u.x += dx / d * step;
     u.y += dy / d * step;
     u.walk += dt * 12;
@@ -2140,11 +2443,12 @@
     }
     // 집결 중에는 지휘관 뒤 대형으로 따라붙는다
     if (rally) {
-      const idx = B.allies.indexOf(a);
-      const ang = a.homeY < B.goma.y ? -1 : 1;
-      const rank = 1 + (idx % 3);
-      const gx = B.goma.x - 22 - rank * 8;
-      const gy = B.goma.y + ang * (16 + rank * 10);
+      /* v11 — 집결 대형을 5열 × 2행으로 펼쳐 10부대가 한 점에 겹치지 않게 */
+      const idx = Math.max(0, B.allies.indexOf(a));
+      const side = a.homeY < B.goma.y ? -1 : 1;
+      const col = Math.floor(idx / 2), row = idx % 2;
+      const gx = B.goma.x - 34 - col * 17;
+      const gy = B.goma.y + side * (24 + row * 30);
       const d = Math.sqrt((gx - a.x) * (gx - a.x) + (gy - a.y) * (gy - a.y));
       if (!target || d > 26) {
         a.moving = stepTo(a, clamp(gx, field().x0 + 4, field().x1), clamp(gy, field().y0 + 10, field().y1), a.spd * (a.buffSpd || 1) * 1.35, dt);
@@ -2248,10 +2552,12 @@
     let target = pickTarget(e, B.allies, sz(185));
     e.pts = e.pts || routePts(e.route || ROUTES[1]);
     const wp = e.pts[e.wp];
+    /* v11 — 넓은 전장: 교전 전에는 방진 행군 속도(×1.9)로 빠르게 다가온다 */
+    const marchK = target ? 1 : 1.9;
     if (!target && wp) {
-      if (dist(e, wp) < 14) e.wp++;
+      if (dist(e, wp) < 16) e.wp++;
       else {
-        e.moving = stepTo(e, wp.x, wp.y, e.spd * 1.05, dt);
+        e.moving = stepTo(e, wp.x, wp.y, e.spd * 1.05 * marchK, dt);
         e.face = wp.x >= e.x ? 1 : -1;
         return;
       }
@@ -2259,7 +2565,7 @@
     if (!target) {
       // 아군 마지노선으로 진군
       const f = field();
-      e.moving = stepTo(e, f.x0 + 10, e.laneY || f.y0 + (f.y1 - f.y0) * 0.5, e.spd, dt);
+      e.moving = stepTo(e, f.x0 + 10, e.laneY || f.y0 + (f.y1 - f.y0) * 0.5, e.spd * marchK, dt);
       e.face = -1;
       return;
     }
@@ -2341,7 +2647,7 @@
       }
       if (hit) {
         damage(hit, s.dmg, false, s.color, s.from);
-        if (GS.Sound) GS.Sound.arrowHit((hit.x / W - 0.5) * 1.4);
+        if (GS.Sound) GS.Sound.arrowHit(panOf(hit.x));
         B.fx.push({ type: 'hitSpark', x: hit.x, y: hit.y - 18, t: 0, life: .3, color: s.color || '#fff3b0', ang: Math.atan2(ty - s.y0, tx - s.x0) });
         // 박힌 화살
         B.fx.push({
@@ -2378,53 +2684,198 @@
   function draw() {
     if (!ctx) return;
     const t = B.time;
+    // 저부하 판정은 '화면에 보이는' 병사만 센다(카메라 컬링 — v11)
     let load = 0;
-    for (let i = 0; i < B.allies.length; i++) load += (B.allies[i].minis || []).length;
-    for (let i = 0; i < B.enemies.length; i++) if (B.enemies[i].alive) load += (B.enemies[i].minis || []).length;
+    for (let i = 0; i < B.allies.length; i++) {
+      const a = B.allies[i];
+      if (a.alive && inView(a.x, a.y, 40)) load += (a.minis || []).length;
+    }
+    for (let i = 0; i < B.enemies.length; i++) {
+      const e = B.enemies[i];
+      if (e.alive && inView(e.x, e.y, 40)) load += (e.minis || []).length;
+    }
     QUALITY = load > LOW_Q_LIMIT ? 0.45 : 1;
     ctx.save();
+    ctx.fillStyle = '#0b0e15'; ctx.fillRect(0, 0, W, H);
     if (B.shake > 0.5) ctx.translate(rnd(-B.shake, B.shake) * 0.5, rnd(-B.shake, B.shake) * 0.4);
-    if (bgCanvas) ctx.drawImage(bgCanvas, 0, 0, W, H);
-    else { ctx.fillStyle = '#9fd8c0'; ctx.fillRect(0, 0, W, H); }
+
+    /* ---------- 전장(월드) 좌표계 ---------- */
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(CAM.z, CAM.z);
+    ctx.translate(-CAM.x, -CAM.y);
+
+    if (bgCanvas) ctx.drawImage(bgCanvas, 0, -WORLD.pad, WORLD.w, H + WORLD.pad * 2);
+    else { ctx.fillStyle = '#9fd8c0'; ctx.fillRect(0, 0, WORLD.w, H); }
     drawAmbient(t);
 
     // 바닥 표시 (목표 지점 · 집결 범위)
     drawGroundMarks(t);
 
-    const all = B.allies.filter(function (a) { return a.alive; }).concat(B.enemies.filter(function (e) { return e.alive; }));
+    const all = [];
+    for (let i = 0; i < B.allies.length; i++) { const a = B.allies[i]; if (a.alive && inView(a.x, a.y, 100)) all.push(a); }
+    for (let i = 0; i < B.enemies.length; i++) { const e = B.enemies[i]; if (e.alive && inView(e.x, e.y, 100)) all.push(e); }
     all.sort(function (p, q) { return p.y - q.y; });
     // 지휘관은 대군에 묻히지 않게 맨 마지막에 그린다
     all.forEach(function (u) { if (u === B.goma) return; u.side === 'ally' ? drawSquadAlly(u, t) : drawSquadEnemy(u, t); });
-    B.allies.forEach(function (a) { if (!a.alive && a.death < 1.6) drawDowned(a); });
-    if (B.goma && B.goma.alive) drawSquadAlly(B.goma, t);
+    B.allies.forEach(function (a) { if (!a.alive && a.death < 1.6 && inView(a.x, a.y, 80)) drawDowned(a); });
+    if (B.goma && B.goma.alive && inView(B.goma.x, B.goma.y, 140)) drawSquadAlly(B.goma, t);
     drawCommanderMarker(t);
-    drawEnvParticles(t);
-    B.shots.forEach(function (s) { drawShot(s); });
-    B.fx.forEach(function (f) { drawFx(f); });
+    drawFrontDust(t);
+    B.shots.forEach(function (s) {
+      const x = s.px == null ? s.tx : s.px, y = s.py == null ? s.ty : s.py;
+      if (inView(x, y, 90)) drawShot(s);
+    });
+    B.fx.forEach(function (f) { if (inView(f.x == null ? (f.x0 || 0) : f.x, f.y == null ? (f.y0 || 0) : f.y, 120)) drawFx(f); });
     B.nums.forEach(function (n) {
       const a = 1 - n.t / n.life;
+      // 데미지 숫자는 줌에 상관없이 화면에서 같은 크기로 보이게 역스케일
+      ctx.save();
+      ctx.translate(n.x, n.y);
+      ctx.scale(1 / CAM.z, 1 / CAM.z);
       ctx.globalAlpha = Math.min(1, a * 1.6);
       ctx.font = '700 ' + n.size + 'px "Jua", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = n.crit ? 6 : 3.2; ctx.strokeStyle = 'rgba(40,22,4,.82)';
-      ctx.strokeText(n.text, n.x, n.y);
+      ctx.strokeText(n.text, 0, 0);
       ctx.fillStyle = n.color;
-      ctx.fillText(n.text, n.x, n.y);
+      ctx.fillText(n.text, 0, 0);
       if (n.crit) {
         ctx.globalAlpha = Math.min(1, a * 1.2) * 0.85;
         ctx.font = '700 8px "Jua", sans-serif';
         ctx.fillStyle = '#fff6c8';
-        ctx.fillText('CRITICAL', n.x, n.y + 11);
+        ctx.fillText('CRITICAL', 0, 11);
       }
+      ctx.restore();
       ctx.globalAlpha = 1;
     });
     all.forEach(function (u) { if (u.bubble) drawBubble(u); });
+
+    ctx.restore();   // 월드 좌표계 끝
+
+    /* ---------- 화면 좌표계 ---------- */
+    drawEnvParticles(t);       // 대기 연출은 화면 전체에 (카메라와 무관)
+    drawMinimap(t);            // v11 — 전선 미니맵 · 세력 점유 바
     drawJoystick();
     if (B.flash > 0) {
       ctx.fillStyle = 'rgba(255,250,220,' + (B.flash * 0.5) + ')';
       ctx.fillRect(0, 0, W, H);
     }
     ctx.restore();
+  }
+
+  /* ============================================================
+     v11 — 전선 미니맵 (상단 가로 바): 부대 밀집도 · 점유 · 보이는 구간
+     ============================================================ */
+  const MM_BUCKETS = 72;
+  function drawMinimap(t) {
+    const r = minimapRect();
+    const N = MM_BUCKETS, bw = r.w / N;
+    const aB = MM_A, eB = MM_E;
+    for (let i = 0; i < N; i++) { aB[i] = 0; eB[i] = 0; }
+    const idx = function (x) { return clamp(Math.floor((x / WORLD.w) * N), 0, N - 1); };
+    let aN = 0, eN = 0;
+    for (let i = 0; i < B.allies.length; i++) { const a = B.allies[i]; if (!a.alive) continue; aB[idx(a.x)]++; aN++; }
+    for (let i = 0; i < B.enemies.length; i++) { const e = B.enemies[i]; if (!e.alive) continue; eB[idx(e.x)]++; eN++; }
+
+    ctx.save();
+    ctx.globalAlpha = 0.8;
+    ctx.fillStyle = 'rgba(7,10,16,.86)';
+    rr(r.x, r.y, r.w, r.h, 5); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(217,180,94,.42)'; ctx.lineWidth = 1;
+    rr(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 5); ctx.stroke();
+
+    // 1) 점유 바 — 어느 쪽이 그 구간을 쥐고 있는가
+    const sy = r.y + 3, sh = 3.4;
+    for (let i = 0; i < N; i++) {
+      const a = aB[i], e = eB[i];
+      const d = a - e;
+      if (!a && !e) continue;
+      ctx.globalAlpha = 0.35 + Math.min(0.55, Math.abs(d) * 0.16);
+      ctx.fillStyle = d > 0 ? '#5b9def' : d < 0 ? '#e4574d' : '#e8c46a';
+      ctx.fillRect(r.x + i * bw, sy, bw + 0.4, sh);
+    }
+    ctx.globalAlpha = 1;
+
+    // 2) 부대 점 — 위(적) / 아래(아군)
+    const eY = r.y + 8.4, aY = r.y + 13.4, ds = 2.6;
+    for (let i = 0; i < N; i++) {
+      if (eB[i]) {
+        ctx.globalAlpha = 0.42 + Math.min(0.55, eB[i] * 0.2);
+        ctx.fillStyle = '#ff6b62';
+        ctx.fillRect(r.x + i * bw + (bw - ds) / 2, eY, ds, 3);
+      }
+      if (aB[i]) {
+        ctx.globalAlpha = 0.42 + Math.min(0.55, aB[i] * 0.2);
+        ctx.fillStyle = '#79b8ff';
+        ctx.fillRect(r.x + i * bw + (bw - ds) / 2, aY, ds, 3);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // 3) 교전 지점 — 아군·적군이 맞붙은 구간
+    for (let i = 0; i < N; i++) {
+      if (!aB[i] || !eB[i]) continue;
+      const px = r.x + i * bw + bw / 2;
+      const pulse = 0.55 + 0.45 * Math.sin(t * 6 + i);
+      ctx.globalAlpha = 0.5 + 0.35 * pulse;
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(px, r.y + 4.6); ctx.lineTo(px, r.y + r.h - 2.4); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // 4) 보이는 구간 표시
+    const vw = viewW();
+    const vx = r.x + clamp((CAM.x - vw / 2) / WORLD.w, 0, 1) * r.w;
+    const vwPx = Math.max(6, Math.min(1, vw / WORLD.w) * r.w);
+    ctx.strokeStyle = 'rgba(255,255,255,.72)'; ctx.lineWidth = 1;
+    ctx.strokeRect(vx + 0.5, r.y + 2.5, vwPx - 1, r.h - 5);
+    ctx.fillStyle = 'rgba(255,255,255,.10)';
+    ctx.fillRect(vx + 0.5, r.y + 2.5, vwPx - 1, r.h - 5);
+
+    // 5) 숫자 — 남은 부대
+    ctx.font = '700 8px "Jua", sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(255,180,175,.95)'; ctx.fillText('적 ' + eN, r.x + 4, r.y + r.h + 6);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(160,205,255,.95)'; ctx.fillText('아군 ' + aN, r.x + r.w - 4, r.y + r.h + 6);
+    ctx.restore();
+  }
+  const MM_A = new Uint8Array(MM_BUCKETS), MM_E = new Uint8Array(MM_BUCKETS);
+
+  /* v11 — 교전선의 흙먼지 · 스파크 (프로시저럴, 할당 없음) */
+  function drawFrontDust(t) {
+    for (let i = 0; i < B.allies.length; i++) {
+      const a = B.allies[i];
+      const e = a.foe;
+      if (!a.alive || !(a.engT > 0.12) || !e || !e.alive) continue;
+      if (!inView(a.x, a.y, 160)) continue;
+      const mx = a.x * 0.55 + e.x * 0.45, my = (a.y + e.y) / 2;
+      const fade = Math.min(1, a.engT);
+      // 전선을 따라 낮게 깔리는 흙먼지 띠
+      for (let k = 0; k < 5; k++) {
+        const ph = (t * 1.25 + k * 0.22 + (a.ph || 0)) % 1;
+        ctx.globalAlpha = 0.44 * fade * (1 - ph * 0.9);
+        ctx.fillStyle = k % 2 ? 'rgba(232,218,186,1)' : 'rgba(200,184,152,1)';
+        ctx.beginPath();
+        ctx.ellipse(mx + Math.sin(t * 5 + k * 2.1 + (a.ph || 0)) * 18, my + 3 - ph * 16, 11 + ph * 19, 4.5 + ph * 7, 0, 0, TAU);
+        ctx.fill();
+      }
+      // 부딪히는 순간의 흰 불꽃
+      if (QUALITY >= 1 && Math.sin(t * 12.5 + (a.ph || 0) * 9) > 0.86) {
+        const sx = mx + Math.sin(t * 17 + i) * 10, sy = my - 8 + Math.cos(t * 13 + i) * 6;
+        const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, 9);
+        sg.addColorStop(0, 'rgba(255,255,240,.95)');
+        sg.addColorStop(1, 'rgba(255,226,150,0)');
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 9, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(sx - 6, sy - 3); ctx.lineTo(sx + 6, sy + 3);
+        ctx.moveTo(sx + 5, sy - 5); ctx.lineTo(sx - 5, sy + 5); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
   }
 
   /* 지휘관 표식 — 대군 속에서도 즉시 보이는 금색 화살표·오라 */
@@ -2709,25 +3160,64 @@
     const face = a.face || 1;
     const f = field();
     const src = a.minis || [];
-    kx = kx == null ? 1.05 : kx;
+    kx = kx == null ? 1.0 : kx;
     ky = ky == null ? 1 : ky;
     jit = jit == null ? 1 : jit;
     const key = kx + '|' + ky + '|' + jit;
     let arr = a._mio;
     if (!arr || a._mioN !== src.length || a._mioK !== key) {
-      arr = src.map(function (m, i) {
-        return { m: m, i: i, x: 0, y: a.y + m.oy * ds * ky + (jit ? (i % 3) * 1.6 : 0) };
-      });
-      arr.sort(function (p, q) { return p.y - q.y; });
+      arr = src.map(function (m, i) { return { m: m, i: i, x: 0, y: 0 }; });
+      arr.sort(function (p, q) { return (p.m.oy - q.m.oy) || (p.i - q.i); });
       a._mio = arr; a._mioN = src.length; a._mioK = key;
     }
+    const tt = B ? B.time : 0;
+    const press = a.press || 0;          // 전선에서 밀고 당기는 정도 (-1..1)
+    const eng = (a.engT || 0) > 0.04;     // 교전 중이면 방진이 일렁인다
     for (let k = 0; k < arr.length; k++) {
       const it = arr[k], m = it.m, i = it.i;
-      const x = a.x + m.ox * ds * face * kx + (jit ? (i % 2 ? 2.2 : -2.2) : 0);
+      // v11 — 병사마다 다른 위상. 군단 전체가 같은 프레임으로 움직이지 않는다.
+      const sway = eng ? Math.sin(tt * 6.2 + m.swayPh) * m.sway * (0.55 + Math.abs(press) * 0.7) : 0;
+      const rowPush = eng ? (m.col === 0 ? press * 5.6 + Math.sin(tt * 5.1 + m.swayPh) * 1.4 : m.col === 1 ? press * 2.2 : 0) : 0;
+      const jx = jit ? (i % 2 ? 1.4 : -1.4) * jit : 0;
+      const jy = jit ? ((i % 3) - 1) * 0.9 * jit : 0;
+      const x = a.x + (m.ox * kx + rowPush + jx) * ds * face + (eng ? sway * 0.4 * face : 0);
       it.x = clamp(x, f.x0 + 2, f.x1 - 2);
-      it.y = a.y + m.oy * ds * ky + (jit ? (i % 3) * 1.6 : 0);
+      it.y = a.y + m.oy * ky * ds + jy + (eng ? sway * 0.5 : 0);
     }
     return arr;
+  }
+
+  /* v11 — 부대 군기(깃발). 방진 뒤쪽에 세워 대군 속에서도 부대 단위가 읽힌다. */
+  function drawSquadFlag(u, ds, t, side) {
+    if (!u || u.boss) return;
+    const face = u.face || 1;
+    const px = u.x - face * 40 * ds;
+    const py = u.y + 3 * ds;
+    const ph = (u.ph || 0) + (u.minis && u.minis.length ? u.minis[0].swayPh * 0.2 : 0);
+    const wave = Math.sin(t * 3.2 + ph * 3);
+    const wave2 = Math.sin(t * 5.1 + ph * 4);
+    const h = (side === 'ally' ? 32 : 29) * ds;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(40,28,14,.9)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - h); ctx.stroke();
+    const col = side === 'ally' ? (u.core ? '#f2cc68' : '#6d9ae0') : '#c8433a';
+    ctx.fillStyle = col;
+    ctx.strokeStyle = 'rgba(24,18,10,.55)'; ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(px, py - h);
+    ctx.quadraticCurveTo(px + face * (10 + wave * 2), py - h + 1.5, px + face * (20 + wave * 3.4), py - h + 6 + wave2);
+    ctx.quadraticCurveTo(px + face * (10 + wave * 2), py - h + 11.5, px, py - h + 14);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(20,16,12,.25)';
+    ctx.beginPath();
+    ctx.moveTo(px, py - h + 12);
+    ctx.quadraticCurveTo(px + face * 5, py - h + 9, px, py - h);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = side === 'ally' ? 'rgba(40,30,8,.6)' : 'rgba(255,230,170,.8)';
+    ctx.beginPath(); ctx.arc(px + face * 9, py - h + 7, 1.8, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#e8c46a';
+    ctx.beginPath(); ctx.arc(px, py - h - 1.5, 1.7, 0, TAU); ctx.fill();
+    ctx.restore();
   }
 
   function heroRing(a, ds, color, w) {
@@ -2759,9 +3249,11 @@
     const hpx = heroHpx(a) * ds;
 
     // 병사들(뒤→앞)을 먼저, 지휘관(영웅)은 맨 위에 — 무리에 묻히지 않게
-    const items = miniOffsets(a, ds);
+    let items = miniOffsets(a, ds);
+    // v11 — 부대 군기: 방진 뒤쪽에 깃대를 세워 대군 속에서 부대 단위가 읽히게
+    drawSquadFlag(a, ds, t, 'ally');
     items.forEach(function (it) {
-      drawMiniSprite(a.miniCls, false, it.m, a, t, it.x, it.y, sz(26) * it.m.sc * ds, (a.face || 1) < 0);
+      drawMiniSprite(a.miniCls, false, it.m, a, t, it.x, it.y, sz(19) * it.m.sc * ds, (a.face || 1) < 0);
     });
     (function () {
       if (a.player) {
@@ -2917,11 +3409,12 @@
     const shake = e.hit > 0 ? Math.sin(t * 80) * 2.4 * (e.hit / 0.16) : 0;
     const d = e.death || 0;
     const deathP = e.alive ? 0 : clamp(d / 1.1, 0, 1);
-    const hpx = (e.boss ? (e.type === 'bossDragon' ? 66 : 62) : (e.wolf ? 30 : 27)) * SC() * (e.bossScale || 1) * ds;
+    const hpx = (e.boss ? (e.type === 'bossDragon' ? 58 : 54) : (e.wolf ? 25 : 23)) * SC() * (e.bossScale || 1) * ds;
 
     const items = miniOffsets(e, ds, 0.85, 0.9, 0);
+    drawSquadFlag(e, ds, t, 'enemy');
     items.forEach(function (it) {
-      drawMiniSprite(e.type, !!e.wolf, it.m, e, t, it.x, it.y, sz(e.wolf ? 28 : 25) * it.m.sc * ds, face < 0);
+      drawMiniSprite(e.type, !!e.wolf, it.m, e, t, it.x, it.y, sz(e.wolf ? 20 : 18) * it.m.sc * ds, face < 0);
     });
     (function () {
       if (e.boss) {
@@ -2956,7 +3449,9 @@
   /* --- 조이스틱 · 안내 --- */
   function drawJoystick() {
     if (!B.joy) return;
-    const j = B.joy;
+    const j0 = B.joy;
+    const s0 = toScreen(j0.ox, j0.oy), s1 = toScreen(j0.x, j0.y);
+    const j = { ox: s0.x, oy: s0.y, x: s1.x, y: s1.y, dx: j0.dx, dy: j0.dy };
     ctx.save();
     ctx.globalAlpha = 0.6;
     ctx.fillStyle = 'rgba(18,28,50,.62)';
@@ -3515,8 +4010,9 @@
     if (trail) miniTrail(trail.kind, x + lunge, y, hpx, face, trail.p);
   }
 
+  /* v11 — 유닛을 아담하게: 영웅 34/29, 병사·몬스터 19 내외로 줄여 대군 밀도를 높였다 */
   function heroHpx(u) {
-    return (u.core ? 44 : 36) * SC() * (u.bossScale || 1);
+    return (u.core ? 34 : 29) * SC() * (u.bossScale || 1);
   }
 
   /* ---------------- 체력바/말풍선 ---------------- */
@@ -3539,7 +4035,7 @@
     ctx.save();
     ctx.font = '11px "Jua", sans-serif';
     const tw = Math.min(168, ctx.measureText(txt).width + 16);
-    const x = clamp(u.x, tw / 2 + 4, W - tw / 2 - 4);
+    const x = clamp(u.x, tw / 2 + 4, WORLD.w - tw / 2 - 4);
     const y = Math.max(4, (u.badgeY != null ? u.badgeY : u.y - 46) - 28);
     ctx.fillStyle = 'rgba(255,253,243,.97)';
     ctx.strokeStyle = 'rgba(20,25,40,.75)';
@@ -3750,7 +4246,7 @@
     if (!B) return 0;
     const types = ['goblin', 'goblinBow', 'goblinBrute'];
     for (let i = 0; i < (n || 3); i++) {
-      B.enemies.push(makeEnemy(types[i % 3], yPct == null ? 0.2 + (i % 3) * 0.3 : yPct));
+      B.enemies.push(makeEnemy(types[i % 3], yPct == null ? 0.2 + (i % 3) * 0.3 : yPct, 0.5));
     }
     return B.enemies.length;
   };
@@ -3765,6 +4261,7 @@
     B.enemies.push(e);
     document.getElementById('bossBar').hidden = false;
     document.getElementById('bossName').textContent = e.name;
+    CAM.x = e.x - 60; CAM.hold = 2.4; clampCam();
     return B.enemies.length;
   };
 

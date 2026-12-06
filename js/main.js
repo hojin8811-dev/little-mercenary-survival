@@ -713,6 +713,11 @@
   $('#btnPotion').addEventListener('click', function () { Battle.potion(); });
   $('#btnAuto').addEventListener('click', function () { Battle.autoToggle(); });
   $('#btnSpeed').addEventListener('click', function () { Battle.speedToggle(); });
+  /* v11 — 전장 줌 토글 */
+  var _zi = document.getElementById('btnZoomIn');
+  if (_zi) _zi.addEventListener('click', function () { Battle.zoomIn(); });
+  var _zo = document.getElementById('btnZoomOut');
+  if (_zo) _zo.addEventListener('click', function () { Battle.zoomOut(); });
   var _rb = document.getElementById('btnRally');
   if (_rb) _rb.addEventListener('click', function () { Battle.rally(); });
   $('#btnPause').addEventListener('click', function () {

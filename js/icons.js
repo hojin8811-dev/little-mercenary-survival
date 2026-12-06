@@ -237,7 +237,15 @@
     expand: g('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#dfe6f5" stroke-width="2.1"/>' +
       '<path d="M9.4 9.4h5.2v5.2H9.4z" fill="#8fa0bd" opacity=".55"/>'),
     compress: g('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="#dfe6f5" stroke-width="2.1"/>' +
-      '<path d="M9.4 9.4h5.2v5.2H9.4z" fill="#8fa0bd" opacity=".55"/>')
+      '<path d="M9.4 9.4h5.2v5.2H9.4z" fill="#8fa0bd" opacity=".55"/>'),
+    /* ------ v11: 전장 줌 토글 ------ */
+    zoomIn: g('<circle cx="10.4" cy="10.4" r="6.2" fill="none" stroke="#dfe6f5" stroke-width="2"/>' +
+      '<path d="M15.2 15.2L21 21" stroke="#dfe6f5" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M7.4 10.4h6M10.4 7.4v6" stroke="#ffe3a1" stroke-width="1.6" stroke-linecap="round"/>'),
+    zoomOut: g('<circle cx="10.4" cy="10.4" r="6.2" fill="none" stroke="#dfe6f5" stroke-width="2"/>' +
+      '<path d="M15.2 15.2L21 21" stroke="#dfe6f5" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M7.4 10.4h6" stroke="#ffe3a1" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M4 4h6M4 4v6M20 4h-6M20 4v6M4 20h6M4 20v-6M20 20h-6M20 20v-6" stroke="#8fa0bd" stroke-width="1.2" fill="none" opacity=".8"/>')
   };
 
   GS.ICON = ICONS;

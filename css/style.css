@@ -808,6 +808,7 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 .hud-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 3px;
   min-width: 27px; height: 24px; padding: 0 5px; border-radius: 4px;
+  flex: 0 0 auto; white-space: nowrap;
   background: linear-gradient(180deg, #3b465c, #1a202c);
   border: 1px solid #05080d; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 1px 0 #04060a;
   color: #e6ddc8;
@@ -828,6 +829,16 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 .bb-track { flex: 1; min-width: 60px; max-width: 250px; height: 9px; border-radius: 5px; background: rgba(0,0,0,.65); overflow: hidden; border: 1px solid rgba(255,120,120,.35); box-shadow: inset 0 1px 3px rgba(0,0,0,.8); }
 .bb-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff8a6b, #c02626); transition: width .15s linear; box-shadow: 0 0 8px rgba(255,90,70,.6); }
 .bh-right { gap: 4px; margin-left: auto; }
+
+/* v11 — 전장 줌 토글 (우측 세로 스택) */
+.bt-zoom {
+  position: absolute; right: calc(6px + var(--sar)); top: calc(64px + var(--sat)); z-index: 7;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.bt-zoom .hud-btn { width: 27px; min-width: 27px; height: 27px; padding: 0; border-radius: 6px; }
+.bt-zoom .hud-btn .ico { font-size: 15px; }
+.bt-zoom .hud-btn.on { box-shadow: 0 0 10px rgba(255,216,115,.45), inset 0 1px 0 rgba(255,255,255,.2); }
+.bt-zoom .hud-btn:disabled { opacity: .42; }
 
 .joy-hint {
   position: absolute; left: calc(12px + var(--sal)); bottom: calc(9px + var(--sab)); z-index: 3;
