@@ -49,6 +49,14 @@
 - **오류 수집**: `window.__ERRS` — 최종 QA에서 콘솔 에러 0, pageerror 0, 4xx 0.
 - **검증 환경**: Playwright Chromium(`/workspace/.cache/pw-browsers/chromium-1255/chrome-linux64/chrome`), **`844×390`·`390×844`(세로 강제 가로), DPR 2**, 모바일 터치. (`PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers`, `LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu:/workspace/.cache/syslibs/lib/x86_64-linux-gnu`)
 
+### 1-2a'''. 라이브(v11) 검증 — 2026-12-06, 커밋 `6e8f20e`, Pages `built`, `/workspace/tmp/v11qa/live.py`
+
+- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=11` → **200**. 타이틀 표기 `v11 · LANDSCAPE`, 스크립트 7종 전부 `?v=11`, SW **controller true**·캐시 **`lms-v11`**(다른 캐시 없음).
+- **844×390 / 780×310**: 새 게임 → 프롤로그 건너뛰기 → 거점(문서 스크롤 = 뷰포트) → 전투 **아군 10부대 120명**(적 6부대 36병사). **FPS 61 / 60**(기본) · **60 조망(0.6)** · **61 근접(1.5)**.
+- 액션 프레임 **100/100 로드**, 스킬 컷인 「검도 머리치기 일섬」 img 1000, 보스 바 「고블린 두목」 + `#btnAuto` **24px·글자 15px(1줄)** — 양 해상도 정상.
+- 콘솔 에러 0 · pageerror 0 · 4xx 0 · requestfailed 0.
+- 라이브 캡처 `preview/v11/live/`: `live_title_*` · `live_town_*` · `live_battle_*` · `live_far_*` · `live_close_*` · `live_cutin_*` · `live_boss_*`.
+
 ### 1-1f. v11 로컬 검증 (2026-12-06 14:2x~15:4x, 844×390 · 780×310 · 740×300 · 390×844 DPR2, `/workspace/tmp/v11qa/`)
 
 **A. 넓은 전장·카메라·줌**
@@ -280,7 +288,7 @@
 | `js/sound.js` | ~19KB | Web Audio 합성 사운드 + **v8 BGM 엔진**(거점/전투/보스 루프, 스케줄러·크로스페이드) — `GS.Sound` |
 | `js/ui.js` | ~40KB | 화면 렌더, 카드, 오버레이, **2단 전투 준비**, 병영, 야영/암상인, 각인 3열 |
 | `js/battle.js` | ~190KB | Canvas 엔진 — 가로 스케일, 전장 배경/야영지/물결/파티클, 수관 텍스처, **v8 판석길·프리스케일 스프라이트 캐시**, **v10 액션 프레임(ANIM·poseOf·ax 앵커)**, **v11 넓은 월드·추적 카메라·줌·전선 미니맵·방진(FORM12/군기/`press`)·컬링**, 지휘관 조종/집결, 화살·화살비, 컷인, 사운드/BGM 훅 |
-| `preview/v11/*` | 10장 | **v11 검증 캡처** — `v11_march_*`(방진 행군·조망) `v11_battle_*` `v11_close_*` `v11_far_*`(844×390·780×310) · `v11_boss_844x390` · `v11_stress_844x390` |
+| `preview/v11/*` | 10장 | **v11 검증 캡처** — `v11_march_*`(방진 행군·조망) `v11_battle_*` `v11_close_*` `v11_far_*`(844×390·780×310) · `v11_boss_844x390` · `v11_stress_844x390` · 라이브 캡처 `preview/v11/live/` 13장 |
 | `js/main.js` | ~23KB | 부팅, **아이콘 주입**, 프롤로그, `data-act` 위임, 사운드 토글, 뒤로가기 가드(`GS.Guard`)·SW 등록 |
 | `assets/portraits/*.png` | 20장 | 오리지널 SD 캐릭터(320px 높이) — 영웅·병사·몬스터·보스 전부 이 그림 |
 | `assets/anim/*.webp` | 100장 | **v10 액션 프레임** — `{이름}_{idle|run1|run2|atk|hit}`. 타이트 크롭·같은 픽셀 스케일(합 3.9MB) |
