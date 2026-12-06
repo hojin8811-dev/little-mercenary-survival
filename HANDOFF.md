@@ -107,6 +107,18 @@
 
 **F. 캡처** — `preview/v9/` 29장: `v9_title_*`·`v9_town_*`·`v9_stages_*`·`v9_prep_*`·`v9_battle_*`·`v9_cutin_*` (844×390·780×310·740×300·800×275), `v9_town_fullscreen_fsbtn`, `v9_fstip_title_*`, `v9_portrait_gate/_title/_town` — 전부 눈으로 검수.
 
+### 1-2a'. 라이브(v9) 검증 — 2026-12-06 10:5x KST, 커밋 `9ca88f4`, Pages `built`, `/workspace/tmp/v9qa/live_v9.py`
+
+- `https://hojin8811-dev.github.io/little-mercenary-survival/?v=9` → **200**. 타이틀 표기 `v9 · LANDSCAPE`, 스크립트 7종 전부 `?v=9`, `manifest.webmanifest?v=9`, SW **active·controller** (스코프 라이브 루트).
+- **780×310**: 거점 `ov [] / out []`, `.tp-daily` 30px 표시, 문서 스크롤 780×310, HUD 전체화면 버튼 표시. `새로 시작` 클릭 → **`document.fullscreenElement` true**(전체화면 진입) → 프롤로그 → 거점.
+- **740×300**: 거점 `ov [] / out []`, daily 22px, 스크롤 740×300.
+- **844×390**: 거점 `ov [] / out []`, daily 38px, 스크롤 844×390. (380px 이상이라 안내 팁 미노출 — 의도대로)
+- **전투 준비**: 세 해상도 모두 `.ov-card` 넘침 **0**(카드 31~279 / 26~274 / 10~380).
+- **전투**: 캔버스 1560×620(780×310) · 1480×600(740×300) · 1688×780(844×390), `.bt-hud`·`.bt-actions`·`#btnBattleFs` 화면 안, **FPS 60**, `#sk1` 컷인 naturalWidth 1000 「검도 머리치기 일섬」.
+- **PWA 자원 200**: `css/style.css?v=9` · `js/main.js?v=9` · `js/icons.js?v=9` · `sw.js` · `manifest.webmanifest?v=9`(start `./?v=9`, landscape, display_override `fullscreen` 우선) · `assets/town_bg.webp` · `preview/v9/v9_town_780x310.png`.
+- 오류 **0** — 콘솔 에러 0 · pageerror 0 · 4xx 0 · requestfailed 0 (세 해상도 모두).
+- 라이브 캡처 `preview/v9/live/`: `live_title_*`·`live_town_*`·`live_stages_*`·`live_prep_*`·`live_battle_*`·`live_cutin_*` (780×310 · 844×390 · 740×300) + `live_v9.json`.
+
 ### 1-2a. 라이브(v8b) 검증 — 2026-12-06 10:0x KST, 커밋 `1ba2dae`, Pages `built`, `/workspace/tmp/v8bqa/live_v8b.py`
 
 - `https://hojin8811-dev.github.io/little-mercenary-survival/?v=8b` → **200**, Pages `built`(커밋 `1ba2dae`). 서빙 자원 `index.html`·`js/main.js?v=8b`·`js/battle.js?v=8b`·`css/style.css?v=8b`·`sw.js`·`manifest.webmanifest?v=8b` 모두 200, 스크립트 7종 전부 `?v=8b`.
