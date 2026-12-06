@@ -14,6 +14,68 @@
   const $ = function (s) { return document.querySelector(s); };
   const $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
+  /* ============================================================
+     가로 모드 강제 (v8b) — 「시작시 가로로 눕혔는데 시작안됨」 대응
+     · 자동 회전이 꺼진 기기(세로 고정)·인앱 웹뷰는 뷰포트가 portrait로 남아
+       #rotateGate가 화면을 영원히 덮는다. → [가로 모드로 시작] 버튼으로
+       ① 전체화면 + 방향 고정(Android Chrome)을 시도하고
+       ② 안 되면 body.force-landscape로 #app을 90도 돌려 그대로 플레이한다.
+     · #app 레이아웃 크기는 여전히 844×390 기준이므로 게임 좌표계는 그대로다.
+       (전장 캔버스 터치 좌표만 js/battle.js의 localXY가 회전을 풀어 준다)
+     ============================================================ */
+  const Rotate = {
+    forced: false,                                   // 사용자가 가로 모드를 고른 상태
+    on: function () { return document.body.classList.contains('force-landscape'); },
+    isPortrait: function () { return window.innerHeight > window.innerWidth; },
+    apply: function () {
+      if (!this.isPortrait() || this.on()) return false;
+      document.body.classList.add('force-landscape');
+      this.forced = true;
+      return true;
+    },
+    clear: function (forget) {
+      const had = this.on();
+      document.body.classList.remove('force-landscape');
+      if (forget) this.forced = false;
+      return had;
+    },
+    /* 실제 기기가 가로가 되면 강제 회전을 풀고, 세로로 돌아오면(고른 적이 있으면) 다시 건다 */
+    sync: function () {
+      if (this.isPortrait()) return this.forced ? this.apply() : false;
+      return this.clear(false);
+    },
+    lockOrientation: function () {
+      try {
+        if (screen.orientation && screen.orientation.lock && this.isPortrait()) {
+          const p = screen.orientation.lock('landscape');
+          if (p && p.catch) p.catch(function () { });
+        }
+      } catch (e) { }
+    },
+    /* 진짜 가로 전환 시도 — 실패해도 폴백은 이미 켜져 있다 */
+    lockNative: function () {
+      try {
+        const root = document.documentElement;
+        const req = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
+        if (req) {
+          const p = req.call(root);
+          if (p && p.then) p.then(function () { Rotate.lockOrientation(); }, function () { });
+        }
+      } catch (e) { }
+      this.lockOrientation();
+    },
+    /* 회전으로 레이아웃이 바뀌었으니 전장 캔버스를 다시 잡게 한다 */
+    refresh: function () { try { window.dispatchEvent(new Event('resize')); } catch (e) { } }
+  };
+  GS.Rotate = Rotate;
+
+  function syncRotate() {
+    if (Rotate.sync()) Rotate.refresh();
+  }
+  window.addEventListener('resize', syncRotate);
+  window.addEventListener('orientationchange', function () { setTimeout(syncRotate, 240); });
+
+
   /* ---------------- 프롤로그 ---------------- */
   const intro = { i: 0 };
   function showCut(i) {
@@ -602,6 +664,20 @@
     }
   }, { once: true });
 
+  /* [가로 모드로 시작] — 세로 화면에서도 바로 플레이 */
+  const forceBtn = document.getElementById('btnForceLandscape');
+  if (forceBtn) {
+    forceBtn.addEventListener('click', function () {
+      if (GS.Sound) { GS.Sound.unlock(); GS.Sound.click(); }
+      Rotate.forced = true;
+      Rotate.apply();            // ① 즉시 폴백 — 지금 화면을 90도 돌려 게임 표시
+      Rotate.refresh();
+      Rotate.lockNative();       // ② 가능하면 진짜 가로(전체화면 + 방향 고정)
+      // 기기가 실제로 가로가 되면 자동으로 강제 회전을 푼다
+      [140, 420, 900, 1700, 2800].forEach(function (ms) { setTimeout(syncRotate, ms); });
+    });
+  }
+
   /* ---------------- 부팅 ---------------- */
   if (GS.hydrateIcons) GS.hydrateIcons();
   bootTitle();
@@ -617,7 +693,7 @@
     const localHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if (location.protocol === 'https:' || localHost) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=7').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=8b').catch(function () {});
       });
     }
   }

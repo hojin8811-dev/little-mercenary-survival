@@ -134,7 +134,7 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
    타이틀 — 풀블리드 키 아트 + 우측 금장 로고
    ============================================================ */
 #scr-title { background: #070a10; }
-.title-hero { position: absolute; inset: 0; overflow: hidden; }
+.title-hero { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .title-bg { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; filter: saturate(1.06) contrast(1.04) brightness(.96); transform: scale(1.02); }
 .title-shade {
   position: absolute; inset: 0;
@@ -979,6 +979,8 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
   color: #f3e9d4;
 }
 @media (orientation: portrait) { #rotateGate { display: flex; } }
+/* v8b — 강제 가로 모드가 켜지면 안내는 즉시 숨긴다(미디어쿼리보다 우선) */
+body.force-landscape #rotateGate { display: none !important; }
 .rg-inner { max-width: 360px; }
 .rg-phone {
   position: relative; width: 84px; height: 138px; margin: 0 auto 22px; border-radius: 14px;
@@ -999,6 +1001,35 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
 .rg-inner p { font-size: 12.5px; line-height: 1.65; color: #c2b49a; }
 .rg-inner b { color: #ffd873; }
 
+/* ---------- v8b: [가로 모드로 시작] 버튼 ---------- */
+.rg-start {
+  display: flex; width: 100%; margin: 20px 0 9px; padding: 13px 16px; gap: 9px;
+  justify-content: center; align-items: center; border-radius: 9px;
+  box-shadow: 0 4px 0 #5c3b0c, 0 8px 20px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.rg-start b { font-size: 18px; letter-spacing: .05em; color: #2a1a04; text-shadow: 0 1px 0 rgba(255,244,200,.65); }
+.rg-start .ico { font-size: 20px; color: #2a1a04; }
+.rg-start:active { transform: translateY(2px); box-shadow: 0 2px 0 #5c3b0c, 0 4px 12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5); }
+.rg-note { font-size: 11.5px !important; line-height: 1.6 !important; color: #9c9080 !important; margin-top: 2px; }
+.rg-ver { display: inline-block; margin-top: 14px; font-size: 9.5px; letter-spacing: 1.4px; color: #7d7364; }
+
+/* ============================================================
+   v8b — 강제 가로 모드 (자동 회전이 꺼진 기기/웹뷰 대응)
+   #app(100dvh × 100dvw = 844×390 비율)을 90도 돌려 화면을 채운다.
+   레이아웃 크기는 그대로 844×390이므로 게임 좌표계는 손대지 않는다.
+   ============================================================ */
+body.force-landscape { justify-content: flex-start; }
+body.force-landscape #app {
+  position: fixed; top: 0; left: 0; z-index: 1;
+  width: 100vh; height: 100vw;
+  width: 100dvh; height: 100dvw;
+  max-width: none; max-height: none;
+  transform-origin: 0 0;
+  transform: rotate(90deg) translateY(-100%);
+}
+/* 회전 중에는 페이지 흔들림 금지 */
+body.force-landscape { overscroll-behavior: none; }
+
 /* ---------- 좁은/낮은 화면 보정 ---------- */
 @media (max-height: 340px) {
   .title-feats, .title-credit, .tp-daily { display: none; }
@@ -1008,7 +1039,9 @@ i[data-ico], span[data-ico], div[data-ico] { font-size: inherit; }
   .town-panel { height: 62px; }
   .town-cta { height: 54px; }
 }
-@media (max-width: 720px) {
+/* 좁은 '가로' 화면 보정 — 세로 강제 회전(force-landscape)에서는 뷰포트 폭이 390이라
+   이 블록이 걸리면 844 레이아웃이 깨진다. orientation:landscape로 한정한다. */
+@media (max-width: 720px) and (orientation: landscape) {
   .card-grid.three { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .stage-list { grid-template-columns: repeat(3, minmax(0,1fr)); }
   .three-col { grid-template-columns: 1fr 1fr; }

@@ -1,21 +1,22 @@
 # 인수인계 — 《꼬마용병생존기》 (`little-mercenary-survival`)
 
-> 기준 **v8 · 2026-12-06 · 라이브 `?v=8`**
+> 기준 **v8b · 2026-12-06 · 라이브 `?v=8b`** (가로 시작 긴급 핫픽스)
 > 저장소 `https://github.com/hojin8811-dev/little-mercenary-survival` · 브랜치 `main` = GitHub Pages 루트
-> 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=8`
-> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`~`preview/v7/`, **v8 캡처는 `preview/v8/`(로컬) · `preview/v8/live/`(라이브)**.
+> 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=8b`
+> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`~`preview/v7/`, **v8 캡처는 `preview/v8/`(로컬) · `preview/v8/live/`(라이브)**, **v8b 캡처는 `preview/v8b/`**.
 
 ---
 
 ## 1. 현재 상태 (실제로 확인한 값)
 
-- **버전 v8** — v7 비주얼 위의 **상용화 폴리싱**. ① 거점 우상단 랭크 방패 글자(B/A/S) 가독성 복구 ② 전장 중앙 판석길을 사각 타일 그리드에서 **길을 따라 흐르는 풍화 판석 띠**로 재작업 ③ **250명+ 대군전 FPS 2배**(사실상 16~17 → 31~35) ④ **Web Audio BGM**(거점/전투/보스 루프, 토글·제스처·탭 숨김 연동) ⑤ 전 화면 실기 전수조사. 게임 내용·세이브 구조는 v7과 동일(`v:2`).
-- **index.html 로드**: `css/style.css?v=8`, `js/data.js?v=8`, `js/icons.js?v=8`, `js/game.js?v=8`, `js/sound.js?v=8`, `js/ui.js?v=8`, `js/battle.js?v=8`, `js/main.js?v=8`. `<head>`에 `manifest.webmanifest?v=8`, 192/512 아이콘, `apple-touch-icon(180)`, `mobile-web-app-capable`, `theme-color #0a0c12`.
-- **PWA**: `manifest.webmanifest` — `orientation: "landscape"`, `start_url "./?v=8"`, `display standalone`, 스크린샷 2장(`preview/v8/v8_battle.png`·`preview/v8/v8_town.png`, 1688×780) + `sw.js`(**Network-First**, 프리캐시 `lms-v8`, `icons.js`·`town_bg.webp` 포함).
-- **가로 회전 안내**: `index.html`의 `#rotateGate` — CSS `@media (orientation: portrait)`에서만 `display:flex`. 844×390 가로에서는 `display:none`.
-- **세이브 키**: `little-mercenary-survival-save` (버전 `v:2` — v8에서 저장 구조 변경 없음). v1~v7 세이브 그대로 이어진다.
+- **버전 v8b** — **가로 시작 긴급 핫픽스**(12-06). 사용자 제보 「시작시 가로로 눕혔는데 시작안됨」. 자동 회전이 꺼진 기기·인앱 웹뷰에서는 뷰포트가 portrait로 남아 `#rotateGate`가 화면 전체를 덮고 **누를 버튼이 없어 게임에 진입할 수 없었다**. → ① `#rotateGate`에 **[가로 모드로 시작] 버튼(`#btnForceLandscape`)** 추가 ② 전체화면+방향고정 시도 실패 시 **`body.force-landscape`(90도 회전 폴백)** 으로 즉시 플레이 ③ 회전 상태의 캔버스 터치 좌표 역변환 ④ `v8b · LANDSCAPE` 표기. 게임 내용·세이브 구조는 v8과 동일(`v:2`).
+- **index.html 로드**: `css/style.css?v=8b`, `js/data.js?v=8b`, `js/icons.js?v=8b`, `js/game.js?v=8b`, `js/sound.js?v=8b`, `js/ui.js?v=8b`, `js/battle.js?v=8b`, `js/main.js?v=8b`. `<head>`에 `manifest.webmanifest?v=8b`, 192/512 아이콘, `apple-touch-icon(180)`, `mobile-web-app-capable`, `theme-color #0a0c12`.
+- **PWA**: `manifest.webmanifest` — `orientation: "landscape"`, `start_url "./?v=8b"`, `display standalone`, 스크린샷 2장(`preview/v8/v8_battle.png`·`preview/v8/v8_town.png`, 1688×780) + `sw.js`(**Network-First**, 프리캐시 `lms-v8b`, `icons.js`·`town_bg.webp` 포함).
+- **가로 회전 안내**: `#rotateGate` — `#app` **밖(</body> 직전)** 의 `position:fixed` 레이어. CSS `@media (orientation: portrait)`에서만 `display:flex`. 844×390 가로에서는 `display:none`. 안에 **[가로 모드로 시작] 버튼**이 있다(v8b).
+- **강제 가로 모드**(v8b): `body.force-landscape`일 때 `#app` = `position:fixed; width:100dvh; height:100dvw; transform-origin:0 0; transform: rotate(90deg) translateY(-100%)`. 레이아웃 크기는 그대로 844×390이라 게임 좌표계는 손대지 않고, **캔버스 터치 좌표만 `battle.js`의 `localXY()`가 역변환**한다. 실제 기기가 가로가 되면(`innerWidth > innerHeight`) 자동 해제되고, 세로로 돌아오면 사용자가 고른 적이 있을 때 다시 걸린다.
+- **세이브 키**: `little-mercenary-survival-save` (버전 `v:2` — v8b에서 저장 구조 변경 없음). v1~v8 세이브 그대로 이어진다.
 - **오류 수집**: `window.__ERRS` — 최종 QA에서 콘솔 에러 0, pageerror 0, 4xx 0.
-- **검증 환경**: Playwright Chromium(`/workspace/.cache/pw-browsers/chromium-1255/chrome-linux64/chrome`), **`844×390`, DPR 2**, 모바일 터치. (`PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers`, `LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu:/workspace/.cache/syslibs/lib/x86_64-linux-gnu`)
+- **검증 환경**: Playwright Chromium(`/workspace/.cache/pw-browsers/chromium-1255/chrome-linux64/chrome`), **`844×390`·`390×844`(세로 강제 가로), DPR 2**, 모바일 터치. (`PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers`, `LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu:/workspace/.cache/syslibs/lib/x86_64-linux-gnu`)
 
 ### 1-1. v7 로컬 검증 (2026-12-05, 844×390 DPR2, `/workspace/tmp/v7qa/final.py`)
 
@@ -56,6 +57,26 @@
 - **BGM 레벨 실측**(마스터 출력 analyser, 3초 창): 거점 RMS 0.0166 / 피크 0.105, 전투 RMS 0.0133 / 피크 0.142, 전투+효과음 피크 0.150 → BGM이 효과음 트랜지언트를 덮지 않는다. 음소거 시 오실레이터 생성 0(정지), 해제 시 원래 모드로 복귀.
 - 캡처: `preview/v8/v8_title.png`, `v8_town.png`, `v8_battle.png`, `v8_shop.png`, `v8_tavern.png`, `v8_forge.png`, `v8_prep.png`, `v8_cutin.png`, `v8_stress_fps.png`, `v8_rank_badge.png`(v7|v8 비교), `v8_stone_path.png`(v7|v8 비교) — 전부 눈으로 검수.
 
+### 1-1c. v8b 로컬 검증 (2026-12-06, `/workspace/tmp/v8bqa/qa_v8b.py` · `qa_v8b_edge.py` · `qa_v8b_pwa.py` · v8 전수 회귀 `qa_v8_regress.py`)
+
+**A. 세로 390×844 (강제 가로 폴백)** — DPR 2, 모바일 터치
+- 부팅: `#rotateGate` `display:flex` · z 300 · 390×844 전체 덮음, **버튼 `가로 모드로 시작` 336×48 (x27,y489) 화면 안**, 아이콘 SVG 59개.
+- 버튼 클릭 → `body.force-landscape` true · 게이트 `display:none` · `#app` **offset 844×390**, `transform: matrix(0,1,-1,0,390,0)`(= rotate 90° + translateY(-100%)) · `getBoundingClientRect` **0,0,390,844**(화면 전체) · 타이틀 화면 · `새로 시작` 버튼 화면 안 · 문서 스크롤 390×844(넘침 0).
+- 타이틀 → `새로 시작` → 프롤로그(`scr-intro`) → 건너뛰기 → **거점**(`scr-town`, 명패 6개, 출전 CTA 화면 안) → 모험 → 전투 준비 → 출전 → **전투**.
+- 전투: 캔버스 **1688×780(DPR2) / 레이아웃 844×390**, 집결·스킬 슬롯 화면 안, **FPS 60**.
+- **좌표 역변환**: 화면 정중앙 (clientX 195, clientY 422) 탭 → `B.cmd = (422, 195)` = 게임 좌표 정중앙 **정확히 일치**. 화면 아래로 90px 드래그 → `joy.dx=1 · dy=0`(게임 +x) → 지휘관 **x 333→453 (+120), y 198→201**(수직 낙차 없음).
+- **전체화면**: `requestFullscreen` 성공(headless Chromium은 `screen.orientation.lock` 미지원·`portrait-primary` 유지) → 강제 회전이 그대로 게임을 보여 줌.
+- **실제 가로 전환 시 자동 해제**: 뷰포트를 844×390으로 바꾸자 `force-landscape` 자동 해제 · `#app` 844×390 · 게이트 none(정상 가로). 다시 390×844로 돌리면 **재적용**(사용자가 고른 가로 모드 유지).
+- **API 없는 환경**(`Element.prototype.requestFullscreen` 삭제 + `screen.orientation` undefined): 강제 회전 정상 · 전투 진입 · **DOM 버튼 실제 클릭 hit-test** — 집결(쿨 14.7), `#sk1` 컷인 「검도 머리치기 일섬」, 일시정지 오버레이 → 재개 — 모두 정상, **에러 0**.
+- **작은 세로 360×640**(DPR 3): 게이트 버튼 316×48 (y388) 화면 안 · 강제 회전 `#app` 640×360 · 타이틀 화면 안 · 에러 0.
+
+**B. 가로 844×390 (기존 흐름 회귀)**
+- 게이트 none · `force-landscape` false · `#app` 844×390 · 스크롤 844×390 · 아이콘 59 · 타이틀 → 새로 시작 → 거점 → 전투 · 캔버스 1688×780(844×390) · 탭 (300,200) → `B.cmd (300,200)` · **FPS 60** · `#sk1` 컷인(naturalWidth 1000) · **에러 0**.
+
+**C. v8 전수 회귀**(`qa_v8_regress.py`, v8 QA 스위트 그대로) — 6개 시설 · 전투 준비 · 오버레이 6종 · 뒤로가기 가드 · 세이브/이어하기(gold 1234) · 740×360 리사이즈 · 테마 4종 FPS 60 · 일반 10부대 60 FPS · 대군전(적 157부대·병사 984) **41/38 FPS** · 콘솔 에러 0 · 4xx 0 · `__ERRS` 빈 배열 — **v8과 동일하게 통과**.
+
+**D. PWA** — `manifest.webmanifest?v=8b`(start_url `./?v=8b`, orientation landscape) · `sw.js`(SW `lms-v8b` active·controller) · `style.css?v=8b` · JS 7종 `?v=8b` · `title.jpg` · `town_bg.webp` · 아이콘 192 모두 **200**. 타이틀 표기 `v8b · LANDSCAPE`.
+
 ### 1-2. 라이브(v8) 검증 — 2026-12-06 09:2x KST, 커밋 `4e96c23`, Pages `built`, `/workspace/tmp/v8qa/live_v8.py`
 
 - `https://hojin8811-dev.github.io/little-mercenary-survival/?v=8` → **200**, Pages `built`(커밋 `4e96c23`). 서빙된 `js/battle.js?v=8` md5가 로컬과 일치 확인.
@@ -85,6 +106,7 @@
 
 | 커밋 | 날짜 | 내용 |
 | --- | --- | --- |
+| (v8b) | 12-06 | **가로 시작 긴급 핫픽스** — `#rotateGate`에 「가로 모드로 시작」 버튼, 전체화면+방향고정 시도 → 실패 시 `body.force-landscape` 90도 폴백으로 즉시 플레이, 회전 캔버스 터치 좌표 역변환(`localXY`), `(max-width:720px)` 미디어쿼리를 `orientation:landscape`로 한정, `title-hero` pointer-events:none, SW `lms-v8b`·`?v=8b` |
 | (v8) | 12-06 | **v8 상용화 폴리싱** — ① 랭크 방패 글자 가독성 복구(`.rank-badge::before` z-index:-1 + 아이보리 글자/그림자) ② 판석길 재작업(사각 타일 → 길을 따라 흐르는 풍화 판석 띠, 테마 톤 혼합·엇갈린 줄눈·빠진 판·이끼·자갈) ③ 대군전 FPS 2배(표시 크기별 1:1 프리스케일 스프라이트 캐시·회전 없는 고속 블릿·저부하 모드 틸트 생략·병사 배치 배열 재사용·사각 HP바, 16~17 → 31~35) ④ Web Audio BGM(거점·전투·보스 루프 + 스케줄러·크로스페이드·토글/제스처/탭숨김 연동) ⑤ 전 화면 전수조사 |
 | (v7) | 12-05 | **v7 탈웹게임 비주얼 대개편** — 커스텀 SVG 아이콘 70종(`js/icons.js`), 요새 마을 일러스트 로비(`town_bg.webp`)+건물 명패 6개, 타이틀 풀블리드+금장 로고 플레이트, 가죽/무쇠/금장 패널·버튼 일괄 재질감, 전투 플로팅 메탈 HUD+커스텀 스킬 슬롯, 수관 텍스처 개선, SW `lms-v7` |
 | (v6) | 12-05 | **v6 가로 전용 대개편** — 844×390 전 화면 재설계 + 회전 안내, 전장 배경(입체 나무·유적 판석·야영지 모닥불/군기·물결·테마 파티클·광원), 예비동작→런지 모션·0.08s 피격 플래시·금색 크리티컬/히트스톱·지휘관 금색 오라/마커, Web Audio 사운드(`js/sound.js`), 상단 32px 바 + 풀와이드 캔버스 + 플로팅 액션 HUD, PWA 가로 고정 |
@@ -102,8 +124,8 @@
 | --- | --- | --- |
 | `index.html` | ~21KB | 가로 화면 10개, **거점 로비 씬**, **플로팅 전투 HUD**, 컷인, 오버레이, **회전 안내**, PWA 메타 |
 | `css/style.css` | ~66KB | 전체 가로 스타일 — 가죽/무쇠/금장 질감, 거점 씬, 플로팅 HUD, 컷인, 회전 안내, **v8 랭크 방패 판독성** |
-| `manifest.webmanifest` | 2KB | PWA — standalone·**landscape**·`?v=6`·가로 스크린샷 |
-| `sw.js` | 2KB | Service Worker — Network-First + 프리캐시(`lms-v7`) |
+| `manifest.webmanifest` | 2KB | PWA — standalone·**landscape**·`?v=8b`·가로 스크린샷 |
+| `sw.js` | 2KB | Service Worker — Network-First + 프리캐시(`lms-v8b`) |
 | `assets/icons/*` | — | 1024 원본, 512/192 any+maskable, apple-touch 180 |
 | `js/icons.js` | ~28KB | **v7 신규** 커스텀 판타지 SVG 아이콘 70종 — `GS.ICON`, `GS.ic()`, `GS.hydrateIcons()` |
 | `js/data.js` | ~23KB | 코어 3인방·병과 7·적 10·스테이지 20·장비·상점·의뢰·랭크·프롤로그·스킬 + 진형 3·보급식 3·보스 파츠 4·야영 3·암상인 4 |
@@ -117,6 +139,7 @@
 | `assets/intro/cut1~4.jpg` | 4장 | 1200px 웹툰 컷 |
 | `assets/title.jpg` | 1장 | 타이틀 키 아트 (v7 풀블리드 배경) |
 | `assets/town_bg.webp` | 1장 | **v7 거점 요새 마을 일러스트** (1672×941) |
+| `preview/v8b/*` | 14장 | **v8b 검증 캡처** — `v8b_portrait_gate`(세로 안내+버튼) / `v8b_portrait_title`·`intro`·`town`·`battle`·`pause`(강제 가로) / `v8b_portrait_rotated_to_land`(실제 가로 전환) / `v8b_portrait_back` / `v8b_small_gate`·`small_title`(360×640) / `v8b_land_title`·`town`·`battle`·`cutin` |
 | `preview/v8/*` | 11장 | **v8 검증 캡처** — `v8_title/town/battle/shop/tavern/forge/prep/cutin/stress_fps` + 비교 이미지 `v8_rank_badge`(v7|v8), `v8_stone_path`(v7|v8) |
 | `preview/v7/*` | 8장 | v7 검증 캡처(타이틀·거점·전장·상점·주점·대장간·준비·컷인) |
 | `preview/v6/*` | 6장 | v6 검증 캡처(타이틀·거점·전장·이펙트·보스·컷인) |
@@ -261,12 +284,12 @@ settings: { auto: false, speed: 1 }   // auto는 전투 시작 시 항상 OFF(�
 ```bash
 cd /workspace/work-mercenary   # = 이 작업 폴더
 # index.html·sw.js·manifest의 ?v=·VER를 함께 올린 뒤
-git add -A && git commit -m "v7: ..." && git push origin main
+git add -A && git commit -m "v8b: ..." && git push origin main
 gh api repos/hojin8811-dev/little-mercenary-survival/pages --jq '.html_url,.status'
 ```
 
 - Pages는 `main` 루트에서 자동 빌드. 라이브 확인은 `?v=` 쿼리로 캐시를 피한다.
-- `sw.js` 프리캐시 목록을 바꾸면 `VER`(`lms-v7`)을 올린다. Network-First이므로 HTML·JS 갱신은 `VER`을 안 올려도 네트워크 우선으로 반영된다.
+- `sw.js` 프리캐시 목록을 바꾸면 `VER`(`lms-v8b`)을 올린다. Network-First이므로 HTML·JS 갱신은 `VER`을 안 올려도 네트워크 우선으로 반영된다.
 
 ## 12. 주의
 
@@ -290,4 +313,9 @@ gh api repos/hojin8811-dev/little-mercenary-survival/pages --jq '.html_url,.stat
 - **뒤로가기 가드**를 건드릴 때는 `GS.Guard.info()`로 `armed`가 항상 `true`인지 확인. popstate 처리 뒤 `arm()` 누락은 곧 페이지 이탈 버그.
 - **Service Worker**는 Network-First 유지.
 - 앱 아이콘은 `assets/icons/icon-1024.png` 원본에서 리사이즈한다(텍스트·테두리 금지, 강고마 얼굴·검·붉은 스카프). maskable은 안전영역 82%.
+- **회전 안내/강제 가로를 함부로 지우지 말 것 (v8b).** 사용자 제보(「가로로 눕혔는데 시작안됨」)의 원인이 `@media (orientation: portrait)` 게이트가 버튼 없이 화면을 덮는 것이었다. `#rotateGate`는 **`#app` 밖**에 두고(`fixed`가 `#app` 회전에 끌려가지 않게), 안의 `#btnForceLandscape`와 `main.js`의 `GS.Rotate`를 유지한다. 폴백 회전은 **CSS 한 곳**(`body.force-landscape #app`)에서만 결정하고, `battle.js`의 `localXY`가 `rotate(90deg) translateY(-100%)`의 역변환(`x=clientY-oy, y=ah-clientX-ox`)을 쓴다 — 회전 각도나 origin을 바꿔면 이 식도 같이 고쳐야 한다.
+- **회전 상태에서 `getBoundingClientRect()`를 레이아웃 크기로 쓰지 말 것.** 90° 돌면 AABB가 뒤바뀐다. `battle.js`의 `layoutBox()`(강제 가로일 때 `offsetWidth/offsetHeight`)를 통해서만 읽는다.
+- **`@media (max-width: 720px)` 블록은 `(orientation: landscape)` 조건이 필수(v8b).** 강제 가로에서는 뷰포트 폭이 390이라 이 블록이 844 레이아웃을 2열로 깨뜨린다.
+- **장식 레이어는 `pointer-events: none`.** `.title-hero`(안에 `.title-shade`·`.title-ember`)가 타이틀 버튼 클릭을 가리지 않게 유지한다.
+- `preview/v8b/` 캡처는 `390×844`(DPR2)와 `844×390`(DPR2) 두 가지를 함께 찍는다. 회전 안내 화면은 세로에서, 나머지는 강제 가로(세로 뷰포트) 상태로 찍으면 사용자가 실제로 보는 화면이 된다.
 - `preview/v8/` 캡처는 `844×390 DPR2`(1688×780)로 다시 찍는다. manifest 스크린샷 경로와 크기를 함께 맞출 것(현재 `preview/v8/v8_battle.png`·`v8_town.png`).

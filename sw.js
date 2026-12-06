@@ -3,19 +3,19 @@
    Network-First: 항상 네트워크를 먼저 보고, 실패하면 캐시로 폴백.
    (?v= 캐시버스터·HTML 업데이트가 절대 막히지 않게 하기 위함)
    ============================================================ */
-const VER = 'lms-v8';
+const VER = 'lms-v8b';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/style.css?v=8',
-  './js/data.js?v=8',
-  './js/icons.js?v=8',
-  './js/game.js?v=8',
-  './js/sound.js?v=8',
-  './js/ui.js?v=8',
-  './js/battle.js?v=8',
-  './js/main.js?v=8',
+  './css/style.css?v=8b',
+  './js/data.js?v=8b',
+  './js/icons.js?v=8b',
+  './js/game.js?v=8b',
+  './js/sound.js?v=8b',
+  './js/ui.js?v=8b',
+  './js/battle.js?v=8b',
+  './js/main.js?v=8b',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png',

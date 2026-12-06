@@ -1327,19 +1327,32 @@
     }
   }
 
+  /* v8b — body.force-landscape(90도 강제 회전) 중에는 getBoundingClientRect()가
+     회전된 AABB를 줄어든다. 레이아웃 크기는 offsetWidth/Height로 읽는다. */
+  function rotatedView() {
+    return !!(document.body && document.body.classList.contains('force-landscape'));
+  }
+  function layoutBox() {
+    if (rotatedView() && canvas && canvas.offsetWidth && canvas.offsetHeight) {
+      return { w: canvas.offsetWidth, h: canvas.offsetHeight };
+    }
+    const r = canvas.getBoundingClientRect();
+    return { w: r.width, h: r.height };
+  }
+
   function resize() {
     if (!canvas) return;
-    const r = canvas.getBoundingClientRect();
+    const r = layoutBox();
     DPR = Math.min(2, window.devicePixelRatio || 1);
-    W = Math.max(300, r.width); H = Math.max(300, r.height);
+    W = Math.max(300, r.w); H = Math.max(300, r.h);
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   window.addEventListener('resize', function () {
     if (!B || !canvas) return;
-    const r = canvas.getBoundingClientRect();
-    W = Math.max(300, r.width); H = Math.max(300, r.height);
+    const r = layoutBox();
+    W = Math.max(300, r.w); H = Math.max(300, r.h);
     DPR = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1389,7 +1402,25 @@
 
   /* ---------------- 입력 (지휘관 조종) ---------------- */
   let inputBound = false;
+  /* #app 기준 캔버스의 '회전 전' 레이아웃 원점 — offsetLeft/Top은 transform의 영향을 받지 않는다 */
+  function layoutOrigin(el) {
+    const app = document.getElementById('app');
+    let x = 0, y = 0, n = el;
+    while (n && n !== app) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return { x: x, y: y };
+  }
   function localXY(e) {
+    if (rotatedView()) {
+      /* #app = position:fixed 0,0 · transform-origin 0 0
+         · rotate(90deg) translateY(-100%)
+         ⇒ 화면(clientX, clientY) = (ah - y, x)
+         ⇒ 게임(x, y) = (clientY - ox, ah - clientX - oy)   [ah = #app 레이아웃 높이] */
+      const app = document.getElementById('app');
+      const ah = app.offsetHeight;
+      const o = layoutOrigin(canvas);
+      const bw = Math.max(1, canvas.offsetWidth), bh = Math.max(1, canvas.offsetHeight);
+      return { x: (e.clientY - o.y) * (W / bw), y: (ah - e.clientX - o.x) * (H / bh) };
+    }
     const r = canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
   }
