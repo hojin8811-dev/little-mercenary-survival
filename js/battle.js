@@ -1687,27 +1687,37 @@
     if (GS.Sound) GS.Sound.bow((a.x / W - 0.5) * 1.4);
   }
 
-  /* 무기별 타격 이펙트 */
+  /* 무기별 타격 이펙트 — 궤적·충격파·마법진 (v10 확장) */
   function weaponFx(a, kind, tx, ty) {
     if (GS.Sound) GS.Sound.slash(((a.x || 0) / W - 0.5) * 1.4);
     const dir = (tx == null ? 1 : Math.sign(tx - a.x) || 1);
     const px = a.x + dir * 12;
     const py = a.y - (a.core ? 26 : 18);
-    if (kind === 'mace' || kind === 'club' || kind === 'clubBig') {
+    const rot = dir > 0 ? 0 : PI;
+    if (kind === 'mace' || kind === 'club' || kind === 'clubBig' || kind === 'hammer') {
       B.fx.push({ type: 'shock', x: px + dir * 10, y: a.y, t: 0, life: .46, r: 22, color: '#ffe0a0' });
+      B.fx.push({ type: 'wave', x: px + dir * 16, y: py + 7, t: 0, life: .3, r: kind === 'clubBig' ? 27 : 20, w: 5.2, color: '#ffe6a8', rot: rot });
       for (let i = 0; i < 5; i++) spark(px + dir * 14 + rnd(-6, 6), a.y - 6 + rnd(-8, 8), '#ffe9b0');
     } else if (kind === 'spear' || kind === 'lance') {
       B.fx.push({ type: 'line', x0: px, y0: py, x1: px + dir * 44, y1: py + 3, t: 0, life: .22, color: '#fff6d0', w: 4.4 });
       B.fx.push({ type: 'muzzle', x: px + dir * 42, y: py + 3, t: 0, life: .22, r: 9.5, color: '#ffe9b0' });
+      B.fx.push({ type: 'wave', x: px + dir * 40, y: py + 3, t: 0, life: .2, r: 12, w: 3, color: '#fffdf0', rot: rot });
     } else if (kind === 'bow' || kind === 'crossbow' || kind === 'shortbow') {
       B.fx.push({ type: 'muzzle', x: a.x + dir * 10, y: a.y - (a.core ? 26 : 18), t: 0, life: .24, r: 12, color: '#fff3b0' });
       B.fx.push({ type: 'ring', x: a.x + dir * 10, y: a.y - (a.core ? 26 : 18), t: 0, life: .26, r: 15, color: '#ffe8a3' });
+      B.fx.push({ type: 'wave', x: a.x + dir * 10, y: a.y - (a.core ? 26 : 18), t: 0, life: .18, r: 13, w: 3, color: '#fff3c0', rot: rot });
     } else if (kind === 'staff' || kind === 'staffBig') {
       B.fx.push({ type: 'muzzle', x: a.x + dir * 9, y: a.y - (a.core ? 28 : 20), t: 0, life: .32, r: 13, color: '#9fe8ff' });
+      B.fx.push({ type: 'castRing', x: a.x, y: a.y, dy: (a.core ? 24 : 17), r: (a.core ? 20 : 15), t: 0, life: .42, color: '#b6f0ff', dir: dir });
+    } else if (kind === 'shield') {
+      B.fx.push({ type: 'wave', x: px + dir * 12, y: py, t: 0, life: .3, r: 22, w: 6, color: '#ffe8b0', rot: rot });
+      B.fx.push({ type: 'ring', x: px + dir * 12, y: py, t: 0, life: .34, r: 20, color: '#fff3c0', wide: 1 });
+      for (let i = 0; i < 4; i++) spark(px + dir * 16, py + rnd(-10, 10), '#fff6c8');
     } else {
       const rr2 = a.core ? 24 : 16;
       B.fx.push({ type: 'slash', x: px + dir * 10, y: py, r: rr2, t: 0, life: .3, color: '#ffffff', rot: dir > 0 ? 0.35 : -0.35, dir: dir });
       B.fx.push({ type: 'slash', x: px + dir * 6, y: py + 3, r: rr2 * 0.72, t: 0, life: .26, color: '#ffe9a8', rot: dir > 0 ? 0.55 : -0.55, dir: dir });
+      B.fx.push({ type: 'wave', x: px + dir * 12, y: py, t: 0, life: .2, r: rr2 * 0.9, w: 3.6, color: '#fffdf0', rot: rot });
     }
   }
 
@@ -1745,6 +1755,10 @@
       B.shake = Math.max(B.shake, 7);
       B.hitStop = Math.max(B.hitStop || 0, 0.045);
       B.fx.push({ type: 'hitSpark', x: t.x, y: t.y - sz(22), t: 0, life: .34, color: '#ffe28a', ang: rnd(-0.6, 0.6) });
+      B.fx.push({ type: 'wave', x: t.x, y: t.y - sz(18), t: 0, life: .26, r: sz(20), w: 5, color: '#ffe9a8', rot: dx > 0 ? 0 : PI });
+      for (let i = 0; i < 3; i++) B.fx.push({ type: 'dust', x: t.x + rnd(-8, 8), y: t.y + rnd(-2, 2), t: 0, life: .4, r: rnd(2.5, 5) });
+    } else if (t.boss) {
+      B.fx.push({ type: 'wave', x: t.x, y: t.y - sz(20), t: 0, life: .2, r: sz(14), w: 3.4, color: '#ffe9a8', rot: dx > 0 ? 0 : PI });
     }
     if (GS.Sound) GS.Sound.hit(crit, (t.x / W - 0.5) * 1.4);
     (t.minis || []).forEach(function (mm) { if (Math.random() < 0.35) mm.flash = 0.9; });
@@ -2176,6 +2190,7 @@
           if (!hurt.alive) return;
           B.shots.push({ type: 'heal', x: a.x, y: a.y - 26, tx: hurt.x, ty: hurt.y - 20, x0: a.x, y0: a.y - 26, t: 0, dur: .36, target: hurt, dmg: Math.round(a.atk * 3 + hurt.maxHp * 0.10), side: 'ally', color: '#8ff0bc', arc: 12, trail: [] });
           B.fx.push({ type: 'pillar', x: a.x, y: a.y, t: 0, life: .7, r: 14, color: '#8ff0bc' });
+          B.fx.push({ type: 'castRing', x: a.x, y: a.y, dy: 16, r: 15, t: 0, life: .5, color: '#a8f0c8', dir: 1 });
         });
       }
       return;
@@ -2723,14 +2738,17 @@
     const ds = depthScale(a.y);
     const moving = a.moving;
     const walk = a.walk || 0;
-    const bob = moving ? Math.abs(Math.sin(walk)) * sz(3.4) : Math.sin(t * 2.2 + (a.ph || 0)) * 0.7;
-    const tilt = (moving ? Math.sin(walk * 2) * 0.06 : 0) + (moving ? clamp((a.vx || 0) / Math.max(40, a.cmdSpd || 160), -1, 1) * 0.10 : 0);
+    const anim = hasAnim(a.artPath);
+    const bobBase = moving ? Math.abs(Math.sin(walk)) * sz(3.4) : Math.sin(t * 2.2 + (a.ph || 0)) * 0.7;
+    const bob = anim ? bobBase * 0.5 : bobBase;
+    const tiltBase = (moving ? Math.sin(walk * 2) * 0.06 : 0) + (moving ? clamp((a.vx || 0) / Math.max(40, a.cmdSpd || 160), -1, 1) * 0.10 : 0);
+    const tilt = anim ? tiltBase * 0.45 : tiltBase;
     const atk = a.swingT > 0 ? a.swing : 0;
     let windP = 0, punchP = 0;
     if (atk > 0) {
       if (atk < 0.28) windP = atk / 0.28; else punchP = Math.sin(((atk - 0.28) / 0.72) * PI);
     }
-    const lunge = (punchP * 12 - windP * 5) * SC() * (a.face || 1);
+    const lunge = (punchP * 12 - windP * 5) * SC() * (a.face || 1) * (anim ? 0.75 : 1);
     const atkTilt = (punchP * 0.10 - windP * 0.05) * (a.face || 1);
     const shake = a.hit > 0 ? Math.sin(t * 80) * 2.6 * (a.hit / 0.16) : 0;
     const d = a.death || 0;
@@ -2767,13 +2785,15 @@
       } else {
         heroRing(a, ds, a.core ? 'rgba(255,214,110,.75)' : 'rgba(150,205,255,.42)', a.core ? 1.7 : 1.1);
       }
-      artUnit(a.artPath, a.x + lunge + shake * 0.5, a.y, hpx, (a.face || 1) < 0, {
+      const pose = poseOf(a, atk, walk, !a.alive);
+      const kick = (a.bowRelease || 0) > 0 ? -(a.bowRelease / 0.18) * 2.6 * (a.face || 1) : 0;
+      artUnit(a.artPath, a.x + lunge + kick + shake * 0.5, a.y, hpx, (a.face || 1) < 0, {
         ds: ds, bob: bob, tilt: tilt + atkTilt, flash: a.flash,
         rot: -deathP * 1.25, alpha: 1 - deathP * 0.55, death: deathP,
-        dy: deathP * 3
+        dy: deathP * 3, pose: pose
       });
-      // 무기 궤적 잔상 (예비동작 후 힘찬 런지)
-      if (punchP > 0.35 && a.swingKind === 'greatsword') {
+      // 무기 궤적 잔상 (예비동작 후 힘찬 런지) — 액션 프레임이 있으면 그림에 궤적이 들어 있어 생략
+      if (!anim && punchP > 0.35 && a.swingKind === 'greatsword') {
         ctx.save();
         const hx = a.x + a.face * 16, hy = a.y - hpx * 0.55;
         ctx.translate(hx, hy); ctx.scale(a.face, 1);
@@ -2884,7 +2904,9 @@
     const ds = depthScale(e.y);
     const moving = e.moving;
     const walk = e.walk || 0;
-    const bob = moving ? Math.abs(Math.sin(walk)) * (e.boss ? 2.4 : 3) : Math.sin(t * 2 + 1) * 1.2;
+    const anim = hasAnim(e.img);
+    const bobBase = moving ? Math.abs(Math.sin(walk)) * (e.boss ? 2.4 : 3) : Math.sin(t * 2 + 1) * 1.2;
+    const bob = anim ? bobBase * 0.5 : bobBase;
     const tilt = moving ? Math.sin(walk * 2) * 0.04 : 0;
     const atk = e.swingT > 0 ? e.swing : 0;
     const face = e.face || -1;
@@ -2901,8 +2923,9 @@
     (function () {
       if (e.boss) {
         artUnit(e.img, e.x + lunge + shake * 0.5, e.y, hpx, face < 0, {
-          ds: ds, bob: bob, tilt: tilt, flash: e.flash,
-          rot: deathP * 1.2, alpha: 1 - deathP * 0.6, death: deathP, dy: deathP * 3
+          ds: ds, bob: bob, tilt: anim ? tilt * 0.4 : tilt, flash: e.flash,
+          rot: deathP * 1.2, alpha: 1 - deathP * 0.6, death: deathP, dy: deathP * 3,
+          pose: poseOf(e, atk, walk, !e.alive)
         });
       } else {
       drawMiniSprite(e.type, !!e.wolf, { swing: e.swingT > 0 ? e.swing : null, walkPh: 0, ph: 0.6, sc: 1 },
@@ -3084,6 +3107,40 @@
       ctx.strokeStyle = f.color || '#ffe0a0';
       ctx.lineWidth = 3.4 * (1 - p) + 0.8;
       ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * (0.4 + p * 1.5), f.r * (0.18 + p * 0.6) * (f.wide ? 1 : 0.5), 0, 0, TAU); ctx.stroke();
+    } else if (f.type === 'wave') {
+      // v10 — 무기 궤적이 지나간 자리의 충격 웨이브(달걀형 호)
+      ctx.translate(f.x, f.y);
+      ctx.rotate((f.rot || 0) + (f.spin || 0) * p);
+      ctx.scale(1, 0.78);
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = (1 - p) * 0.9;
+      ctx.strokeStyle = f.color || '#fff2c0';
+      ctx.lineWidth = (f.w || 5) * (1 - p) + 0.8;
+      ctx.beginPath(); ctx.arc(0, 0, (f.r || 18) * (0.55 + p * 1.35), -1.0, 1.0); ctx.stroke();
+      ctx.globalAlpha = (1 - p) * 0.55;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = (f.w || 5) * 0.5 * (1 - p) + 0.6;
+      ctx.beginPath(); ctx.arc(0, 0, (f.r || 18) * (0.55 + p * 1.15), -0.85, 0.85); ctx.stroke();
+    } else if (f.type === 'castRing') {
+      // v10 — 마법 시전진 (발밑에서 돌아가는 룬 링)
+      ctx.translate(f.x, f.y - (f.dy || 14));
+      ctx.scale(1, 0.42);
+      ctx.rotate(p * 2.6 * (f.dir || 1));
+      const rr = (f.r || 16) * (0.6 + p * 0.55);
+      ctx.globalAlpha = (1 - p) * 0.92;
+      ctx.strokeStyle = f.color || '#9fe8ff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, 0, rr, 0, TAU); ctx.stroke();
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(0, 0, rr * 0.66, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = (1 - p) * 0.75;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TAU;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * rr * 0.72, Math.sin(a) * rr * 0.72);
+        ctx.lineTo(Math.cos(a) * rr * 1.06, Math.sin(a) * rr * 1.06);
+        ctx.stroke();
+      }
     } else if (f.type === 'pillar') {
       ctx.globalAlpha = (1 - p) * 0.7;
       const grd = ctx.createLinearGradient(f.x, f.y - 70, f.x, f.y);
@@ -3191,6 +3248,49 @@
      예전에는 매 프레임 160px 스프라이트를 25~44px 로 축소해 그렸고(대군전에서 소프트웨어
      래스터라이저가 픽셀당 보간), 250+ 스프라이트에서 프레임 시간의 60% 이상을 먹었다.
      기기 픽셀 높이로 한 번만 축소해 두고 drawImage 를 1:1 로 쓰면 보간이 사라진다. */
+  /* ============================================================
+     v10 — 액션 프레임(달리기·공격·피격) 메타
+     assets/anim/{이름}_{idle|run1|run2|atk|hit}.webp
+     hk: 프레임 캔버스 높이 / 초상 높이 (몸 높이는 그대로, 무기 들어올린 만큼 캔버스가 큼)
+     sh: 몸통 폭 / 초상 높이 (그림자 가로 크기 — 캔버스 여백에 영향받지 않게)
+     ============================================================ */
+  const ANIM = {
+    goma: { sh: 0.8219, f: { idle:{h:1.0,ax:0.4033}, run1:{h:0.9094,ax:0.2222}, run2:{h:0.9031,ax:0.2691}, atk:{h:0.8406,ax:0.6028}, hit:{h:0.9062,ax:0.3364} } },
+    auden: { sh: 0.8213, f: { idle:{h:1.0,ax:0.5342}, run1:{h:0.9373,ax:0.64}, run2:{h:0.9436,ax:0.6154}, atk:{h:0.8809,ax:0.5859}, hit:{h:0.9122,ax:0.5502} } },
+    sophie: { sh: 0.8, f: { idle:{h:1.0,ax:0.4801}, run1:{h:0.9594,ax:0.7718}, run2:{h:0.9219,ax:0.6538}, atk:{h:0.9344,ax:0.4712}, hit:{h:0.8625,ax:0.5804} } },
+    infantry: { sh: 0.9469, f: { idle:{h:1.0,ax:0.5199}, run1:{h:0.9187,ax:0.4764}, run2:{h:0.9313,ax:0.4525}, atk:{h:0.8938,ax:0.5016}, hit:{h:0.8625,ax:0.4351} } },
+    spear: { sh: 0.8375, f: { idle:{h:1.0,ax:0.5285}, run1:{h:0.7812,ax:0.5116}, run2:{h:0.7625,ax:0.4344}, atk:{h:0.7562,ax:0.4048}, hit:{h:0.9375,ax:0.7551} } },
+    crossbow: { sh: 0.8531, f: { idle:{h:1.0,ax:0.3232}, run1:{h:0.975,ax:0.6285}, run2:{h:0.9844,ax:0.4979}, atk:{h:0.9969,ax:0.4597}, hit:{h:0.9156,ax:0.5322} } },
+    shield: { sh: 0.7875, f: { idle:{h:1.0,ax:0.5408}, run1:{h:0.9219,ax:0.6037}, run2:{h:0.9313,ax:0.6094}, atk:{h:0.8938,ax:0.5305}, hit:{h:0.8781,ax:0.56} } },
+    priest: { sh: 0.8711, f: { idle:{h:1.0,ax:0.4672}, run1:{h:0.9906,ax:0.5975}, run2:{h:0.9906,ax:0.6266}, atk:{h:1.4371,ax:0.5127}, hit:{h:0.9119,ax:0.48} } },
+    mage: { sh: 0.9156, f: { idle:{h:1.0,ax:0.4}, run1:{h:0.9375,ax:0.4487}, run2:{h:0.9313,ax:0.3586}, atk:{h:0.8844,ax:0.3287}, hit:{h:0.9,ax:0.257} } },
+    cavalry: { sh: 1.0594, f: { idle:{h:1.0,ax:0.5205}, run1:{h:0.75,ax:0.3916}, run2:{h:0.7375,ax:0.5825}, atk:{h:0.8,ax:0.3347}, hit:{h:0.7625,ax:0.6314} } },
+    goblin: { sh: 0.9313, f: { idle:{h:1.0,ax:0.4528}, run1:{h:1.0625,ax:0.4868}, run2:{h:1.0781,ax:0.5773}, atk:{h:1.4312,ax:0.4164}, hit:{h:0.9031,ax:0.6465} } },
+    goblinBow: { sh: 1.0125, f: { idle:{h:1.0,ax:0.4777}, run1:{h:0.95,ax:0.6122}, run2:{h:0.9219,ax:0.6364}, atk:{h:0.9531,ax:0.5402}, hit:{h:0.9563,ax:0.6211} } },
+    goblinBrute: { sh: 0.9375, f: { idle:{h:1.0,ax:0.5159}, run1:{h:0.9125,ax:0.5962}, run2:{h:0.9563,ax:0.5361}, atk:{h:1.3438,ax:0.4068}, hit:{h:0.9,ax:0.434} } },
+    wolf: { sh: 0.9844, f: { idle:{h:1.0,ax:0.5175}, run1:{h:0.9437,ax:0.2796}, run2:{h:0.9594,ax:0.4267}, atk:{h:0.8781,ax:0.4028}, hit:{h:0.8531,ax:0.4321} } },
+    wolfWhite: { sh: 0.8969, f: { idle:{h:1.0,ax:0.5}, run1:{h:0.9281,ax:0.5479}, run2:{h:0.9812,ax:0.5184}, atk:{h:0.9594,ax:0.5146}, hit:{h:0.9031,ax:0.4233} } },
+    wolfShaman: { sh: 0.8307, f: { idle:{h:1.0,ax:0.582}, run1:{h:0.9185,ax:0.578}, run2:{h:0.884,ax:0.5947}, atk:{h:1.0345,ax:0.5079}, hit:{h:0.9592,ax:0.461} } },
+    bossGoblin: { sh: 0.9062, f: { idle:{h:1.0,ax:0.5485}, run1:{h:0.95,ax:0.5429}, run2:{h:0.9437,ax:0.5591}, atk:{h:1.0188,ax:0.6838}, hit:{h:0.9125,ax:0.5102} } },
+    bossWolf: { sh: 0.9125, f: { idle:{h:1.0,ax:0.5734}, run1:{h:1.0344,ax:0.5321}, run2:{h:1.0063,ax:0.5811}, atk:{h:1.0063,ax:0.521}, hit:{h:0.9437,ax:0.5333} } },
+    bossGolem: { sh: 1.2375, f: { idle:{h:1.0,ax:0.4785}, run1:{h:1.0,ax:0.4909}, run2:{h:1.0,ax:0.6168}, atk:{h:1.2531,ax:0.5378}, hit:{h:0.9031,ax:0.5088} } },
+    bossDragon: { sh: 1.15, f: { idle:{h:1.0,ax:0.506}, run1:{h:1.0094,ax:0.5606}, run2:{h:1.0063,ax:0.4622}, atk:{h:0.9844,ax:0.4685}, hit:{h:1.0063,ax:0.4507} } }
+  };
+  const ANIM_POSES = ['idle', 'run1', 'run2', 'atk', 'hit'];
+  function animKey(p) {
+    const m = /([^/\\]+)\.(?:png|webp|jpg)$/i.exec(p || '');
+    return m ? m[1] : '';
+  }
+  function hasAnim(path) { return !!ANIM[animKey(path)]; }
+  /* 상태 → 프레임. 공격 > 피격 > 이동 > 대기 순 */
+  function poseOf(u, atk, walk, dead) {
+    if (dead) return 'hit';
+    if (atk > 0) return atk > 0.30 ? 'atk' : 'idle';
+    if (u && u.hit > 0.085) return 'hit';
+    if (u && u.moving) return Math.sin((walk || 0) * 1.6) > 0 ? 'run1' : 'run2';
+    return 'idle';
+  }
+
   const PRE = {};
   let PRE_N = 0;
   function preSprite(path, hDev, flip, white) {
@@ -3216,18 +3316,41 @@
     }
     c._cw = wDev / DPR; c._ch = hDev / DPR;
     PRE[key] = c; PRE_N++;
-    if (PRE_N > 900) { /* 안전 상한 — 오래된 것부터 비운다 */ Object.keys(PRE).slice(0, 300).forEach(function (k) { delete PRE[k]; }); PRE_N -= 300; }
+    if (PRE_N > 2600) { /* 안전 상한 — 오래된 것부터 비운다 (v10 액션 프레임으로 5배 사용) */ Object.keys(PRE).slice(0, 700).forEach(function (k) { delete PRE[k]; }); PRE_N -= 700; }
     return c;
   }
   function preDev(hpx) { return Math.max(4, Math.round(hpx * DPR / 2) * 2); }
 
   function artUnit(path, x, y, hpx, flip, o) {
     o = o || {};
+    // v10 — 상태(idle/move/attack/hit)별 액션 프레임 전환.
+    // 프레임은 초상과 같은 픽셀 스케일로 타이트 크롭되어 있고,
+    //   f[pose].h  = 프레임 높이 / 초상 높이  (그리기 높이 = hpx * h)
+    //   f[pose].ax = 몸의 정렬 기준 x 비율(발 접점) — 프레임마다 중심이 달라도 흔들리지 않게
+    //   sh        = 몸통 폭 / 초상 높이 (그림자 크기)
+    let ax = 0.5, hm = 1;
+    if (o.pose) {
+      const key = animKey(path);
+      const A = ANIM[key];
+      const F = A && A.f[o.pose];
+      if (F) {
+        const ap = 'assets/anim/' + key + '_' + o.pose + '.webp';
+        const a0 = img(ap);
+        // 프레임이 아직 로드되지 않았으면 초상화로 폴백(배틀 첫 프레임 깜박임 방지)
+        if (a0 && a0.ok) {
+          path = ap; hm = F.h; ax = F.ax;
+          if (o.shw == null) o.shw = hpx * A.sh;
+          if (window.__ANIMDBG) { window.__ANIMDBG[o.pose] = (window.__ANIMDBG[o.pose] || 0) + 1; window.__ANIMDBG.last = key + ':' + o.pose; }
+        }
+      }
+    }
+    if (flip) ax = 1 - ax;
     const s = img(path);
     const ds = o.ds || 1;
-    const h = hpx;
+    const h = hpx * hm;
     const aspect = s && s.ok ? (s.aspect || (s.el.width / Math.max(1, s.el.height))) : 0.8;
     const w = h * aspect;
+    const bw = o.shw == null ? w : o.shw;
     const lift = o.bob || 0;
     // 그림자 (바운스에 따라 신축) — 저부하 모드에서는 생략
     if (o.shadowAlpha === 0) { /* skip */ } else {
@@ -3235,7 +3358,7 @@
     ctx.globalAlpha = (o.shadowAlpha == null ? 0.24 : o.shadowAlpha) * (1 - (o.death || 0) * 0.7);
     ctx.fillStyle = '#1c2a1a';
     ctx.beginPath();
-    ctx.ellipse(x + (o.dx || 0) * 0.4, y + 1.5, Math.max(5, w * (0.34 - lift * 0.006)), Math.max(2.4, 3.4 * ds), 0, 0, TAU);
+    ctx.ellipse(x + (o.dx || 0) * 0.4, y + 1.5, Math.max(5, bw * (0.34 - lift * 0.006)), Math.max(2.4, 3.4 * ds), 0, 0, TAU);
     ctx.fill();
     ctx.restore();
     }
@@ -3247,7 +3370,7 @@
       ctx.restore();
       return;
     }
-    const hDev = preDev(hpx);
+    const hDev = preDev(h);
     const pre = preSprite(path, hDev, flip, false);
     const rot = (o.tilt || 0) + (o.rot || 0);
     const squash = !!(o.squash && o.squash !== 1);
@@ -3257,10 +3380,10 @@
       const px = Math.round((x + (o.dx || 0)) * DPR) / DPR;
       const py = Math.round((y - lift + (o.dy || 0)) * DPR) / DPR;
       ctx.globalAlpha = alpha;
-      ctx.drawImage(pre, px - pre._cw / 2, py - pre._ch, pre._cw, pre._ch);
+      ctx.drawImage(pre, px - pre._cw * ax, py - pre._ch, pre._cw, pre._ch);
       if (o.flash > 0.05) {
         const sil = preSprite(path, hDev, flip, true);
-        if (sil) { ctx.globalAlpha = Math.min(0.88, o.flash) * alpha; ctx.drawImage(sil, px - sil._cw / 2, py - sil._ch, sil._cw, sil._ch); }
+        if (sil) { ctx.globalAlpha = Math.min(0.88, o.flash) * alpha; ctx.drawImage(sil, px - sil._cw * ax, py - sil._ch, sil._cw, sil._ch); }
       }
       ctx.globalAlpha = 1;
       return;
@@ -3273,13 +3396,13 @@
     if (squash) ctx.scale(1 / o.squash, o.squash);
     if (!pre) ctx.scale(flip ? -1 : 1, 1);
     ctx.globalAlpha = alpha;
-    ctx.drawImage(draw, -dw / 2, -dh, dw, dh);
+    ctx.drawImage(draw, -dw * ax, -dh, dw, dh);
     if (o.flash > 0.05) {
       const sil = pre ? preSprite(path, hDev, flip, true) : silhouetteCv(path);
       if (sil) {
         ctx.globalAlpha = Math.min(0.88, o.flash) * alpha;
-        if (pre) ctx.drawImage(sil, -sil._cw / 2, -sil._ch, sil._cw, sil._ch);
-        else ctx.drawImage(sil, -w / 2, -h, w, h);
+        if (pre) ctx.drawImage(sil, -sil._cw * ax, -sil._ch, sil._cw, sil._ch);
+        else ctx.drawImage(sil, -w * ax, -h, w, h);
       }
     }
     ctx.restore();
@@ -3364,6 +3487,7 @@
     const face = flip ? -1 : 1;
     const moving = !!(u && u.moving);
     const wk = (m.walkPh || 0) + ((u && u.walk) || 0);
+    const anim = hasAnim(path);
     let bob = 0, tilt = 0, lunge = 0, trail = null;
     if (m.swing != null) {
       const s = clamp(m.swing, 0, 1);
@@ -3371,19 +3495,20 @@
       let wind = 0, punch = 0;
       if (s < 0.3) wind = s / 0.3;
       else punch = Math.sin(((s - 0.3) / 0.7) * PI);
-      lunge = (punch * 0.62 - wind * 0.2) * hpx * face;
+      lunge = (punch * 0.62 - wind * 0.2) * hpx * face * (anim ? 0.7 : 1);
       tilt = -(punch * 0.20 + wind * 0.06) * face;
-      bob = (-punch * 0.12 + wind * 0.02) * hpx;
-      if (punch > 0.42) trail = { kind: m.swingKind || (wolf ? 'bite' : 'sword'), p: punch };
+      bob = (-punch * 0.12 + wind * 0.02) * hpx * (anim ? 0.5 : 1);
+      if (punch > 0.42 && !anim) trail = { kind: m.swingKind || (wolf ? 'bite' : 'sword'), p: punch };
     } else if (moving) {
-      bob = Math.abs(Math.sin(wk)) * hpx * 0.17;
-      tilt = Math.sin(wk * 2) * 0.07 * face;
+      bob = Math.abs(Math.sin(wk)) * hpx * 0.17 * (anim ? 0.5 : 1);
+      tilt = Math.sin(wk * 2) * 0.07 * face * (anim ? 0.4 : 1);
     } else {
       bob = Math.sin(t * 2.1 + (m.ph || 0)) * hpx * 0.028;
     }
     miniRing(u, x, y, hpx);
+    const pose = poseOf(u, m.swing != null ? m.swing : 0, wk, u && !u.alive);
     // 대군전(저부하 모드)에서는 25px 병사의 4도 틸트를 생략하고 변환 없는 블릿으로 그린다
-    artUnit(path, x + lunge, y, hpx, flip, { bob: bob, tilt: QUALITY < 1 ? 0 : tilt, flash: m.flash || 0, shadowAlpha: QUALITY < 1 ? 0 : 0.2 });
+    artUnit(path, x + lunge, y, hpx, flip, { bob: bob, tilt: QUALITY < 1 ? 0 : tilt, flash: m.flash || 0, shadowAlpha: QUALITY < 1 ? 0 : 0.2, pose: pose });
     if (trail) miniTrail(trail.kind, x + lunge, y, hpx, face, trail.p);
   }
 
@@ -3602,6 +3727,10 @@
     return IMG[path];
   }
   function preloadArt() {
+    // v10 — 액션 프레임(달리기·공격·피격) 먼저
+    Object.keys(ANIM).forEach(function (n) {
+      ANIM_POSES.forEach(function (p) { img('assets/anim/' + n + '_' + p + '.webp'); });
+    });
     GS.CORE.forEach(function (c) { img(c.portrait); });
     Object.keys(GS.CLASSES).forEach(function (k) { img(GS.CLASSES[k].img); });
     Object.keys(GS.ENEMIES).forEach(function (k) { img(GS.ENEMIES[k].img); });

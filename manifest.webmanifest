@@ -5,7 +5,7 @@
   "description": "이세계 말년병장 용병단 실시간 난타전 RPG — 844×390 가로 전용 전장에서 지휘관 강고마를 직접 조종하세요.",
   "lang": "ko",
   "dir": "ltr",
-  "start_url": "./?v=9",
+  "start_url": "./?v=10",
   "scope": "./",
   "display": "standalone",
   "display_override": ["fullscreen", "standalone", "minimal-ui"],

@@ -1,6 +1,6 @@
 # ⚔️ 꼬마용병생존기 (Little Mercenary Survival)
 
-> **v9 모바일 실기 가로 최적화 + 전체화면 · 2026-12-06** · 라이브 **https://hojin8811-dev.github.io/little-mercenary-survival/?v=9**
+> **v10 전투 액션·모션 대개편 · 2026-12-06** · 라이브 **https://hojin8811-dev.github.io/little-mercenary-survival/?v=10**
 > 이세계로 환생한 말년병장이 B급 용병단을 차려 10부대 100명을 이끌고 몬스터 웨이브와 실시간으로 맞붙는 **844×390 가로 전용** 난타전 RPG.
 
 기획 **배호진** · 개발 **키링** · 100% 한국어 UI · HTML5 Canvas 60Hz · **844×390 가로 최적화**
@@ -16,9 +16,20 @@
 | 기술 | 빌드 없는 정적 HTML/CSS/JS. 전투는 Canvas 60Hz |
 | 사운드 | **Web Audio API 합성음**(외부 음원 없음) — 검·활·타격·나팔·팡파르·버튼 + **거점/전투/보스 BGM 루프(v8)** |
 | 저장 | `localStorage` 키 **`little-mercenary-survival-save`** — 자동 저장 (`v:2`, v1~v6 세이브 호환) |
-| 설치 | **홈 화면에 추가(PWA)** — `manifest.webmanifest`(orientation landscape) + `sw.js`(Network-First, `lms-v9`) |
+| 설치 | **홈 화면에 추가(PWA)** — `manifest.webmanifest`(orientation landscape) + `sw.js`(Network-First, `lms-v10`) |
 | 배포 | `main` 브랜치 루트 = GitHub Pages |
-| 라이브 | `https://hojin8811-dev.github.io/little-mercenary-survival/?v=9` |
+| 라이브 | `https://hojin8811-dev.github.io/little-mercenary-survival/?v=10` |
+
+## 1-0a. v10 — 전투 액션·모션 대개편 (2026-12-06)
+
+사용자 제보 **"아직도 전투씬이 그냥 그림들이 싸우는거 같음"** — 정지 초상 1장을 바운스/틸트만 하던 방식을 걷어냈습니다.
+
+1. **액션 프레임 자체 교체** — 코어 3인방·병과 7·몬스터 6·보스 4 = **20종에 달리기 두 보폭(run1/run2)·공격(atk)·피격(hit) 포즈**를 새로 그려 넣었습니다(`assets/anim/*.webp` 100장). 기존 초상을 같은 캐릭터·같은 SD 화풍으로 다시 그린 것이라 얼굴·색·비율이 이어집니다.
+2. **상태별 프레임 전환** — 걷기에는 두 보폭이 번갈아 나오고, 공격은 예비동작 뒤 크게 휘두르는 프레임으로, 맞으면 몸을 젖히는 프레임으로 바뀝니다. 프레임마다 발 접점을 맞춰 두어 움직임이 끊기지 않습니다.
+3. **타격감 풀세트** — 검·도끼 초승달 궤적, 창 직선 섬광, 방패 충격파, 몽둥이 타격 파장, 마법 시전진(회전 링), 활 발사 반동, 이동 흙먼지, 피격 흰 실루엣 + 넉백 + 스파크(크리티컬은 히트스톱·화면 흔들림).
+4. **성능 유지** — 1:1 프리스케일 캐시에 타이트 크롭 프레임을 물려 일반 전투 **60 FPS**, 대군전(아군 100 + 적 984병사) **30~32 FPS**(v8과 동급).
+- 검증: `preview/v10/` — 844×390·780×310 전투·보스 캡처, 전후 비교(`v10_compare_844x390`), 전 유닛 프레임 시트 2장. 콘솔 오류 0.
+- 프레임을 더 뽑거나 다른 유닛을 추가할 때는 `tools/anim/README.md`(초상 편집 → 마젠타 크로마키 → 5칸 슬라이스 → 발 앵커 → `ANIM` 표).
 
 ## 1-0. v9 — 실기 가로 최적화 + 주소창 없는 전체화면 (2026-12-06)
 
@@ -112,22 +123,25 @@ v6까지는 구조가 완성됐지만 화면이 **네모난 웹 카드 + 시스�
 ```
 index.html            껍데기 — 가로 화면 10개, 거점 로비 씬, 플로팅 전투 HUD, 컷인, 오버레이, 회전 안내, PWA 메타
 manifest.webmanifest  PWA 매니페스트 (standalone·landscape·start_url ?v=8b·v8 가로 스크린샷)
-sw.js                 Service Worker — Network-First + 앱 껍데기 프리캐시 (VER lms-v9)
+sw.js                 Service Worker — Network-First + 앱 껍데기 프리캐시 (VER lms-v10)
 css/style.css         전체 가로 UI — 가죽/무쇠/금장 질감, 거점 씬, 플로팅 전투 HUD
 js/icons.js           v7 커스텀 판타지 SVG 아이콘 70종 (GS.ICON / GS.ic / GS.hydrateIcons)
 js/data.js            세계관 데이터 — 코어 3인방, 병과 7, 적 10, 스테이지 20, 진형 3, 보급식 3, 보스 파츠 4, 야영 3
 js/game.js            상태·세이브(v:2)·성장·병영·진형·보급식·야영·각인
 js/sound.js           v6 Web Audio 합성 사운드 엔진 (GS.Sound)
 js/ui.js              화면 렌더링, 카드/모달, 2단 전투 준비, 병영, 야영, 마석 각인
-js/battle.js          Canvas 탑뷰 엔진 — v8 판석길·프리스케일 스프라이트 캐시, 지휘관 조종/집결, 화살/화살비, 컷인
+js/battle.js          Canvas 탑뷰 엔진 — v8 판석길·프리스케일 스프라이트 캐시, v10 액션 프레임(ANIM·poseOf), 지휘관 조종/집결, 화살/화살비, 컷인
 js/main.js            부팅, 아이콘 주입, 프롤로그, 입력 위임, 사운드 토글, 뒤로가기 가드(GS.Guard)·SW 등록
 assets/icons/         앱 아이콘 — 1024 원본, 512/192 any+maskable, apple-touch 180
 assets/portraits/     오리지널 SD 캐릭터 20종, 투명 PNG — 영웅·병사·몬스터·보스 전부 이 그림으로 그린다
+assets/anim/          v10 액션 프레임 100장(webp) — {이름}_{idle|run1|run2|atk|hit}, 전투는 항상 이 프레임으로 그린다
+tools/anim/           v10 프레임 파이프라인 — README·spec(프롬프트)·gen(스트립)·build_frames(크로마키/앵커/webp)
 assets/cutins/        스킬 컷인 일러스트 3종 (1000×667 WebP)
 assets/intro/         4컷 웹툰 일러스트 (JPG)
 assets/title.jpg      타이틀 키 아트 (v7 풀블리드 배경)
 assets/town_bg.webp   v7 거점 요새 마을 일러스트 (1672×941)
 preview/v1 … v6        버전별 검증 스크린샷
+preview/v10            v10 스크린샷 — 전투(844×390·780×310)·보스·대군전·전 유닛 프레임 시트 2장·v9|v10 전후 비교
 preview/v9            v9 스크린샷 — 4해상도(844×390·780×310·740×300·800×275) 타이틀/거점/모험/준비/전투/컷인 + 전체화면 HUD + 안내 팁 + 세로 강제 가로
 preview/v8b           v8b 스크린샷 — 세로 안내(+버튼)·강제 가로 타이틀/프롤로그/거점/전투/일시정지·가로 전환·360×640·가로 회귀
 preview/v8            v8 스크린샷 — 타이틀·거점·전장·상점·주점·대장간·준비·컷인·대군전 + v7|v8 비교 2장

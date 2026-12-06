@@ -1,23 +1,60 @@
 # 인수인계 — 《꼬마용병생존기》 (`little-mercenary-survival`)
 
-> 기준 **v9 · 2026-12-06 · 라이브 `?v=9`** (모바일 실기 가로 최적화 + 전체화면)
+> 기준 **v10 · 2026-12-06 · 라이브 `?v=10`** (전투 액션 프레임 대개편 — 달리기·공격·피격 모션)
 > 저장소 `https://github.com/hojin8811-dev/little-mercenary-survival` · 브랜치 `main` = GitHub Pages 루트
-> 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=9`
-> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`~`preview/v8b/`, **v9 캡처는 `preview/v9/`(로컬) · `preview/v9/live/`(라이브)**.
+> 라이브 `https://hojin8811-dev.github.io/little-mercenary-survival/?v=10`
+> 상세 소개는 `README.md`, 화면 캡처는 `preview/v1/`~`preview/v9/`, **v10 캡처는 `preview/v10/`**
+> 액션 프레임 파이프라인은 `tools/anim/`(README·spec·gen·build_frames).
+
+---
+
+## 0. v10 핵심 (먼저 읽기)
+
+- **정지 그림 1장 → 상태별 액션 프레임**으로 바뀌었다. 유닛은 `idle / run1 / run2 / atk / hit` 5프레임을 상태에 따라 바꿔 그린다.
+  - 대상: 코어 3(강고마·어든·소피) + 병과 7 + 몬스터 6 + 보스 4 = **20종 × 5포즈 = 100장** (`assets/anim/*.webp`, 3.9MB).
+  - `js/battle.js` 의 **`ANIM` 표**가 `{ sh, f:{ pose:{h, ax} } }` 를 들고 있고, `artUnit(path, x, y, hpx, flip, {pose})` 가 경로·높이·앵커를 바꾼다.
+  - `poseOf(u, atk, walk, dead)` — **공격 > 피격 > 이동 > 대기** 순으로 프레임 선택(이동은 `sin(walk*1.6)` 으로 run1/run2 교대).
+  - 프레임이 아직 로드되지 않았으면 **초상화로 자동 폴백**(첫 프레임 깜박임 없음).
+- **타격감**: 무기별 궤적(`slash`/`wave`), 충격파(`shock`), 창 섬광(`line`+`muzzle`), 방패 충격파, 마법 시전 링(`castRing`), 이동 먼지, 피격 흰 실루엣+넉백+스파크, 크리티컬 히트스톱 유지.
+- **성능**: `preSprite` 1:1 프리스케일 캐시 유지(상한 2600) · 일반 60 FPS · 대군전 30~32 FPS(v8 31~35와 동급).
+- **주의**: 프레임 파일은 **타이트 크롭 + 발 접점 앵커**다. `ANIM` 의 `h`/`ax` 를 손으로 고치지 말고 `tools/anim/build_frames.py` 로 다시 뽑아 표를 갱신한다.
 
 ---
 
 ## 1. 현재 상태 (실제로 확인한 값)
 
+- **버전 v10** — **전투 액션·모션 대개편**(12-06). 사용자가 “아직도 전투씬이 그냥 그림들이 싸우는거 같음”이라고 제보 → ① 20종 전 유닛에 **달리기·공격·피격 액션 프레임**(`assets/anim`, 100장) ② 상태별 프레임 전환 ③ 무기별 궤적·충격파·마법진·시전 링·피격 리액션 강화. 게임 규칙·세이브 구조·UI 레이아웃은 v9와 동일(`v:2`).
 - **버전 v9** — **모바일 실기 가로 최적화 + 주소창 없는 전체화면**(12-06). 사용자가 Android 인앱 브라우저(Custom Tab: 상단 주소창 + 시스템 바) 가로 스크린샷과 함께 "최적화", 이어서 **"주소창을 없애야지"**를 지시. → ① 거점을 **높이 밴드(flex) 레이아웃**으로 재구성해 **높이 260~390px 어느 구간에서도 명패·HUD·하단 패널 겹침 0** ② 낮은 화면에서도 `.tp-daily`(오늘의 할 일)를 한 줄로 유지 ③ 시작 버튼 제스처 안에서 `requestFullscreen({navigationUI:'hide'})` + `screen.orientation.lock('landscape')`, 거점·전투 HUD에 **전체화면 토글** ④ 주소창이 남는 브라우저에 **1회 닫기 가능한 전체화면 안내 팁** ⑤ 오버레이(준비·도움말·야영·암상인·배치·승패) 높이 압축으로 **스크롤 0**. 게임 내용·세이브 구조는 v8b와 동일(`v:2`).
-- **index.html 로드**: `css/style.css?v=9`, `js/data.js?v=9`, `js/icons.js?v=9`, `js/game.js?v=9`, `js/sound.js?v=9`, `js/ui.js?v=9`, `js/battle.js?v=9`, `js/main.js?v=9`. `<head>`에 `manifest.webmanifest?v=9`, 192/512 아이콘, `apple-touch-icon(180)`, `mobile-web-app-capable`, `theme-color #0a0c12`. 타이틀 표기 `v9 · LANDSCAPE`.
-- **PWA**: `manifest.webmanifest` — `orientation: "landscape"`, `start_url "./?v=9"`, `display standalone`(display_override에서 fullscreen 우선), 스크린샷 2장(`preview/v8/v8_battle.png`·`preview/v8/v8_town.png`, 1688×780) + `sw.js`(**Network-First**, 프리캐시 `lms-v9`, `icons.js`·`town_bg.webp` 포함).
+- **index.html 로드**: `css/style.css?v=10`, `js/data.js?v=10`, `js/icons.js?v=10`, `js/game.js?v=10`, `js/sound.js?v=10`, `js/ui.js?v=10`, `js/battle.js?v=10`, `js/main.js?v=10`. `<head>`에 `manifest.webmanifest?v=10`, 192/512 아이콘, `apple-touch-icon(180)`, `mobile-web-app-capable`, `theme-color #0a0c12`. 타이틀 표기 `v10 · LANDSCAPE`.
+- **PWA**: `manifest.webmanifest` — `orientation: "landscape"`, `start_url "./?v=10"`, `display standalone`(display_override에서 fullscreen 우선), 스크린샷 2장(`preview/v8/v8_battle.png`·`preview/v8/v8_town.png`, 1688×780) + `sw.js`(**Network-First**, 프리캐시 `lms-v10`, `icons.js`·`town_bg.webp` 포함). 액션 프레임(webp)은 프리캐시하지 않고 Network-First 런타임 캐시로 받는다.
 - **전체화면(v9)**: `js/main.js`의 `FS` — 시작 버튼(`#btnNew`·`#btnContinue`·`#btnAdventure`·`#btnForceLandscape`) 클릭 제스처에서 `FS.boost()` → `requestFullscreen({navigationUI:'hide'})`, 성공 시 `screen.orientation.lock('landscape')`. `#btnTownFs`(거점 HUD)·`#btnBattleFs`(전투 HUD)로 언제든 토글. **지원하지 않는 브라우저(`document.fullscreenEnabled === false`)·설치된 앱(standalone)에서는 버튼을 숨기고** 자동 시도도 하지 않는다. 아이콘은 `expand`/`compress`(v9 신규), 켜짐 상태는 금장 배경.
 - **가로 회전 안내**: `#rotateGate` — `#app` **밖(</body> 직전)** 의 `position:fixed` 레이어. CSS `@media (orientation: portrait)`에서만 `display:flex`. 844×390 가로에서는 `display:none`. 안에 **[가로 모드로 시작] 버튼**이 있다(v8b).
 - **강제 가로 모드**(v8b): `body.force-landscape`일 때 `#app` = `position:fixed; width:100dvh; height:100dvw; transform-origin:0 0; transform: rotate(90deg) translateY(-100%)`. 레이아웃 크기는 그대로 844×390이라 게임 좌표계는 손대지 않고, **캔버스 터치 좌표만 `battle.js`의 `localXY()`가 역변환**한다. 실제 기기가 가로가 되면(`innerWidth > innerHeight`) 자동 해제되고, 세로로 돌아오면 사용자가 고른 적이 있을 때 다시 걸린다.
 - **세이브 키**: `little-mercenary-survival-save` (버전 `v:2` — v8b에서 저장 구조 변경 없음). v1~v8 세이브 그대로 이어진다.
 - **오류 수집**: `window.__ERRS` — 최종 QA에서 콘솔 에러 0, pageerror 0, 4xx 0.
 - **검증 환경**: Playwright Chromium(`/workspace/.cache/pw-browsers/chromium-1255/chrome-linux64/chrome`), **`844×390`·`390×844`(세로 강제 가로), DPR 2**, 모바일 터치. (`PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers`, `LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu:/workspace/.cache/syslibs/lib/x86_64-linux-gnu`)
+
+### 1-1e. v10 로컬 검증 (2026-12-06 11:0x~11:4x, 844×390 · 780×310 DPR2, `/workspace/tmp/v10qa/qa.py` · `reg.py` · `reg2.py` · `strip2.py`)
+
+**A. 액션 프레임**
+- 20종 × 5포즈 = **100장** `assets/anim/*.webp` (합 3.9MB). `preloadArt()` 가 타이틀(부팅 350ms 후)·전투 시작에 모두 미리 받는다.
+- 프레임 전환 실측(전투 1.2초간 artUnit 호출 집계): **idle 2,429 · run1 1,280 · run2 1,295 · atk 471** — 상태별 전환 정상.
+- 미로딩 프레임은 초상화 폴백(`a0.ok` 검사) — 전투 시작 순간 깜빡임 없음. 로드 실패 0.
+- 프레임 검수 시트: `preview/v10/v10_frames_heroes_soldiers.png`, `v10_frames_monsters_bosses.png` (엔진 `_rig.art` 로 직접 그린 것) · 전후 비교 `v10_compare_844x390.png`(v9 worktree vs v10 같은 스테이지 5, 4.2초).
+
+**B. 전투 (**양 해상도 동일**)**
+- 캔버스 1688×780(844×390) / 1560×620(780×310), HUD·집결·스킬 4칸·물약 모두 화면 안(밖으로 나간 요소 0), 문서 스크롤 = 뷰포트.
+- **FPS 60** (일반 전투·보스전 모두), `#sk1` 컷인 naturalWidth 1000, 보스 바 「고블린 두목」 표시.
+- 콘솔 에러 0 · pageerror 0 · 4xx 0 · requestfailed 0.
+- 대군전(아군 **10부대 100명** + 적 **164부대 984병사**): **32 / 30 / 31 FPS** — v8 기록(31~35)과 동급(회귀 없음). 일반 10부대 전투는 60 FPS.
+- 캡처: `preview/v10/v10_battle_844x390.png`, `v10_battle_780x310.png`, `v10_boss_844x390.png`, `v10_stress_844x390.png`.
+
+**C. 화면 회귀 (v9 기능 그대로)**
+- 거점(844×390·780×310): 명패 6·HUD·패널·출전 **겹침 0 · 화면 밖 0**, 문서 스크롤 = 뷰포트, 아이콘 SVG 63개.
+- 6개 시설: 활성 화면 `scrollWidth/Height == clientWidth/Height`, **화면 밖 요소 0**(스크롤 컨테이너 내부 제외 — v9 QA와 같은 판정).
+- 전투 준비·도움말·야영·암상인·부대배치·승리·패배: `scrollHeight - clientHeight = 0`.
+- 세이브/이어하기: `gold 1234` 저장 → 새로고침 → `이어하기` 노출 → 클릭 시 `scr-town` + gold 1234. 뒤로가기 가드 `armed: true` + 토스트 “한 번 더 누르면 종료됩니다”.
+- PWA: `manifest.webmanifest?v=10` · `sw.js` · `css/style.css?v=10` · `js/battle.js?v=10` · `js/main.js?v=10` · `assets/anim/goma_atk.webp` · `bossDragon_hit.webp` 모두 **200**, SW 캐시 이름 **`lms-v10`**.
 
 ### 1-1. v7 로컬 검증 (2026-12-05, 844×390 DPR2, `/workspace/tmp/v7qa/final.py`)
 
@@ -159,7 +196,7 @@
 
 | 커밋 | 날짜 | 내용 |
 | --- | --- | --- |
-| (v9) | 12-06 | **모바일 실기 가로 최적화 + 전체화면** — ① 거점을 높이 밴드(flex) 레이아웃으로 재구성(`.town-stage/.town-rails/.trail/.town-foot`, 명패 절대 % 배치 폐지) → 높이 260~390 겹침 0 ② 낮은 화면 3단계 컴팩트 변수(`--th-h/--ts-h/--tp-h`) + `.tp-daily` 유지 ③ 시작 제스처에서 `requestFullscreen({navigationUI:'hide'})`+방향 고정, 거점/전투 HUD 전체화면 토글(`expand`/`compress` 아이콘) ④ 1회 닫기 가능한 전체화면 안내 팁(`lms-fs-tip-v9`) ⑤ 오버레이 컴팩트(≤384/≤344)로 전투 준비·도움말·야영·암상인·배치·승패 스크롤 0 ⑥ safe-area 보강(거점/전투 HUD/오버레이/회전 안내/타이틀) |
+| (v10) | 12-06 | **전투 액션·모션 대개편** — ① 20종(코어3·병과7·몬스터6·보스4) 전 유닛에 **달리기 2보폭·공격·피격 프레임**(`assets/anim`, 100장 webp) 생성, 초상 편집 → 마젠타 크로마키 → 5칸 슬라이스 → 발 접점 앵커 정렬 파이프라인(`tools/anim/`) ② `js/battle.js` `ANIM` 표 + `poseOf()` 로 상태별 프레임 전환 ③ 무기별 추적·충격파 `wave`·시전 링 `castRing`·창 섬광·방패 충격파·원거리 발사 반동 ④ `preSprite` 캐시를 타이트 크롭으로 되돌려 대군전 30~32 FPS 유지 | — ① 거점을 높이 밴드(flex) 레이아웃으로 재구성(`.town-stage/.town-rails/.trail/.town-foot`, 명패 절대 % 배치 폐지) → 높이 260~390 겹침 0 ② 낮은 화면 3단계 컴팩트 변수(`--th-h/--ts-h/--tp-h`) + `.tp-daily` 유지 ③ 시작 제스처에서 `requestFullscreen({navigationUI:'hide'})`+방향 고정, 거점/전투 HUD 전체화면 토글(`expand`/`compress` 아이콘) ④ 1회 닫기 가능한 전체화면 안내 팁(`lms-fs-tip-v9`) ⑤ 오버레이 컴팩트(≤384/≤344)로 전투 준비·도움말·야영·암상인·배치·승패 스크롤 0 ⑥ safe-area 보강(거점/전투 HUD/오버레이/회전 안내/타이틀) |
 | (v8b) | 12-06 | **가로 시작 긴급 핫픽스** — `#rotateGate`에 「가로 모드로 시작」 버튼, 전체화면+방향고정 시도 → 실패 시 `body.force-landscape` 90도 폴백으로 즉시 플레이, 회전 캔버스 터치 좌표 역변환(`localXY`), `(max-width:720px)` 미디어쿼리를 `orientation:landscape`로 한정, `title-hero` pointer-events:none, SW `lms-v8b`·`?v=8b` |
 | (v8) | 12-06 | **v8 상용화 폴리싱** — ① 랭크 방패 글자 가독성 복구(`.rank-badge::before` z-index:-1 + 아이보리 글자/그림자) ② 판석길 재작업(사각 타일 → 길을 따라 흐르는 풍화 판석 띠, 테마 톤 혼합·엇갈린 줄눈·빠진 판·이끼·자갈) ③ 대군전 FPS 2배(표시 크기별 1:1 프리스케일 스프라이트 캐시·회전 없는 고속 블릿·저부하 모드 틸트 생략·병사 배치 배열 재사용·사각 HP바, 16~17 → 31~35) ④ Web Audio BGM(거점·전투·보스 루프 + 스케줄러·크로스페이드·토글/제스처/탭숨김 연동) ⑤ 전 화면 전수조사 |
 | (v7) | 12-05 | **v7 탈웹게임 비주얼 대개편** — 커스텀 SVG 아이콘 70종(`js/icons.js`), 요새 마을 일러스트 로비(`town_bg.webp`)+건물 명패 6개, 타이틀 풀블리드+금장 로고 플레이트, 가죽/무쇠/금장 패널·버튼 일괄 재질감, 전투 플로팅 메탈 HUD+커스텀 스킬 슬롯, 수관 텍스처 개선, SW `lms-v7` |
@@ -186,15 +223,18 @@
 | `js/game.js` | ~28KB | 상태/세이브(`v:2`)·스탯·고용/편성/훈련·병영·진형·보급식·야영·각인 API |
 | `js/sound.js` | ~19KB | Web Audio 합성 사운드 + **v8 BGM 엔진**(거점/전투/보스 루프, 스케줄러·크로스페이드) — `GS.Sound` |
 | `js/ui.js` | ~40KB | 화면 렌더, 카드, 오버레이, **2단 전투 준비**, 병영, 야영/암상인, 각인 3열 |
-| `js/battle.js` | ~161KB | Canvas 엔진 — 가로 스케일, 전장 배경/야영지/물결/파티클, 수관 텍스처, **v8 판석길·프리스케일 스프라이트 캐시**, 지휘관 조종/집결, 화살·화살비, 컷인, 사운드/BGM 훅 |
+| `js/battle.js` | ~170KB | Canvas 엔진 — 가로 스케일, 전장 배경/야영지/물결/파티클, 수관 텍스처, **v8 판석길·프리스케일 스프라이트 캐시**, **v10 액션 프레임(ANIM·poseOf·ax 앵커)**, 지휘관 조종/집결, 화살·화살비, 컷인, 사운드/BGM 훅 |
 | `js/main.js` | ~23KB | 부팅, **아이콘 주입**, 프롤로그, `data-act` 위임, 사운드 토글, 뒤로가기 가드(`GS.Guard`)·SW 등록 |
 | `assets/portraits/*.png` | 20장 | 오리지널 SD 캐릭터(320px 높이) — 영웅·병사·몬스터·보스 전부 이 그림 |
+| `assets/anim/*.webp` | 100장 | **v10 액션 프레임** — `{이름}_{idle|run1|run2|atk|hit}`. 타이트 크롭·같은 픽셀 스케일(합 3.9MB) |
+| `tools/anim/*` | 4개 | **v10 프레임 파이프라인** — `README.md`(절차·주의) · `spec.py`(캐릭터별 5포즈 프롬프트) · `gen.py`(스트립 생성) · `build_frames.py`(크로마키·슬라이스·앵커·webp) |
 | `assets/cutins/*.webp` | 3장 | 강고마·어든·소피 스킬 컷인(1000×667) |
 | `assets/intro/cut1~4.jpg` | 4장 | 1200px 웹툰 컷 |
 | `assets/title.jpg` | 1장 | 타이틀 키 아트 (v7 풀블리드 배경) |
 | `assets/town_bg.webp` | 1장 | **v7 거점 요새 마을 일러스트** (1672×941) |
 | `preview/v8b/*` | 14장 | **v8b 검증 캡처** — `v8b_portrait_gate`(세로 안내+버튼) / `v8b_portrait_title`·`intro`·`town`·`battle`·`pause`(강제 가로) / `v8b_portrait_rotated_to_land`(실제 가로 전환) / `v8b_portrait_back` / `v8b_small_gate`·`small_title`(360×640) / `v8b_land_title`·`town`·`battle`·`cutin` |
 | `preview/v8/*` | 11장 | **v8 검증 캡처** — `v8_title/town/battle/shop/tavern/forge/prep/cutin/stress_fps` + 비교 이미지 `v8_rank_badge`(v7|v8), `v8_stone_path`(v7|v8) |
+| `preview/v10/*` | 7장 | **v10 검증 캡처** — `v10_battle_844x390`·`v10_battle_780x310`·`v10_boss_844x390`·`v10_stress_844x390`·`v10_frames_heroes_soldiers`·`v10_frames_monsters_bosses`·`v10_compare_844x390`(v9|v10 전후) |
 | `preview/v9/*` | 29장 | **v9 검증 캡처** — 844×390·880×350·800×275·780×310·740×300 타이틀/거점/모험/준비/전투/컷인, `v9_town_fullscreen_fsbtn`, `v9_fstip_title_*`, `v9_portrait_gate/_title/_town` |
 | `preview/v7/*` | 8장 | v7 검증 캡처(타이틀·거점·전장·상점·주점·대장간·준비·컷인) |
 | `preview/v6/*` | 6장 | v6 검증 캡처(타이틀·거점·전장·이펙트·보스·컷인) |
@@ -224,6 +264,11 @@
 - 아군 대열 `FORM10`은 `makeMinis`에서 `SC()`를 곱해 저장. 지휘관 뒤 3열, 부대당 정확히 10명.
 - 그리는 순서: 부대 y정렬 → 부대 안 병사 뒤→앞 → 영웅. **지휘관(강고마)은 전체 유닛 중 맨 마지막에 다시 그린다**(대군에 묻히지 않게).
 - **모션**: 이동 시 `bob = |sin(walk)|·sz(3.4)`, 틸트(진행 방향 + 공격). 공격은 `swing` 0→1을 **예비동작(0~0.3, 뒤로 당김) → 런지(0.3~1, sin)** 으로 해석. 병사·몬스터 `drawMiniSprite` 안에서 `miniTrail`(검 호·창 선·활 섬광·늑대 이빨)를 그린다.
+- **v10 액션 프레임**: `artUnit(path, x, y, hpx, flip, {pose})` 에 `pose` 를 주면 `ANIM[animKey(path)]` 를 보고 `assets/anim/{이름}_{pose}.webp` 로 바뀌다.
+  - `f[pose].h` = 프레임 높이 / 초상 높이 → `h = hpx * h`, `f[pose].ax` = **발 접점 x 비율** → 가로 앵커(`drawImage` x = `x - cw*ax`). `sh` = 몸통 폭/초상 높이 → 그림자 가로 크기.
+  - `poseOf(u, atk, walk, dead)`: 죽었거나 `hit > 0.085` → `hit`, `atk > 0.3` → `atk`(0~0.3 은 idle 로 예비동작), 이동 중 → `sin(walk*1.6)` 부호로 `run1`/`run2`, 나머지 `idle`.
+  - 프레임이 있으면 **bob· 틸트·런지를 반으로 줄이고**(그림에 이미 동작이 있음) `miniTrail`·대검 궤적 오버레이를 생략해 궤적이 두 번 겹치지 않게 했다.
+  - 프레임이 아직 로드되지 않은 유닛은 초상화로 그리다가 로드되면 자동으로 프레임으로 넘어간다(오류·깜빡임 없음).
 - **타격**: `damage()` — `flash=1`(감쇠 `dt*12` ≈ 0.083초 하얀 실루엣), `hit=0.15`, 넉백 `sz(13)`(크리 `sz(30)`), 스파크, 크리티컬은 `hitStop 0.045` + 셰이크 7 + 금색 `★ 데미지`(size `sz(21)`, `CRITICAL`). 병사 일부에도 flash를 준다.
 - **지휘관 표식**: `drawCommanderMarker` — 머리 위 금색 아래 화살표 + 발밑 금색 오라 링. `drawSquadAlly`의 player 분기에도 방향 화살표 오라가 있다.
 - **v8 프리스케일 스프라이트**: `artUnit`은 이제 `preSprite(path, hDev, flip, white)` 캐시를 쓴다. 160px 원본을 **기기 픽셀 높이(2px 단위 버킷)** 로 한 번만 축소해 두고, 그리기는 회전·찍힘이 없으면 변환 없이 기기 픽셀 1:1 블릿(`ctx.drawImage(pre, round(x), round(y))`)이다. 피격 흰 실루엣도 같은 캐시(white=true)로 뽑는다. 캐시는 `PRE`(키 `path|hDev|flip|white`), 900개를 넘으면 오래된 것부터 비운다.
@@ -323,8 +368,9 @@ settings: { auto: false, speed: 1 }   // auto는 전투 시작 시 항상 OFF(�
 ```
 - 별도 키: `localStorage['lms-sound']` = `'0'`(음소거) / `'1'`, `localStorage['lms-fs-tip-v9']` = `'off'`(전체화면 안내 다시 보지 않기).
 
-## 10. v10에서 이어갈 것 (우선순위 제안)
+## 10. v11에서 이어갈 것 (우선순위 제안)
 
+0. **액션 프레임 확장** — 영웅·보스에 공격 2타 프레임(올려베기/내려찍기), 피격 정지 프레임 추가, 병사 다듬기(방폐/창 수직 각도), 테마별 색 변주. `tools/anim/spec.py` 에 포즈를 추가하면 된다(프레임 1장당 webp ~40KB).
 1. **조종 손맛 확장** — 강고마 회피/구르기, 대시 쿨, 길게 눌러 강공격, 자동 조준 보조.
 2. **집결 응용** — 부대별 개별 집결(1~10부대), 진형 유지 전진, 집결 중 공격력 버프.
 3. **21~50 스테이지** — 언데드 지하묘지·바위산, 속성 상성, 신규 몬스터.
@@ -357,6 +403,8 @@ gh api repos/hojin8811-dev/little-mercenary-survival/pages --jq '.html_url,.stat
 - 일러스트는 전부 이 프로젝트에서 새로 생성한 오리지널이다. 새 몬스터·보스·컷인도 같은 화풍(굵은 외곽선 SD)으로 생성해 넣는다.
 - **가로 전용**이다. 새 화면을 추가하면 844×390에서 잘리지 않는지, `scrollWidth <= 844`인지, 주요 버튼이 390px 안에 있는지 확인한다. 세로 대응은 회전 안내만.
 - **유닛은 전부 `assets/portraits/*.png`를 쓴다.** 도형으로 병사를 새로 그리지 말 것(v5에서 `chibiBody` 계열 삭제).
+- **전투 중 그림은 `assets/anim/*.webp`(v10).** `artUnit` 에 `pose` 를 넘기는 것만으로 상태 전환이 된다. 새 유닛을 추가하면 `tools/anim` 파이프라인으로 프레임을 뽑고 `ANIM` 표에 `{sh, f:{...}}` 를 넣는다 — 표에 없으면 초상화만으로 그렸다(v9) 동작. `h`/`ax` 는 반드시 스크립트 출력값을 쓸 것(손보정하면 발이 뚝뚝 끊긴다).
+- **프레임 webp 는 100장·3.9MB** — `preloadArt()` 가 타이틀에서 미리 받는다. 프레임을 더 늘릴 때는 `preSprite` 캐시 상한(2600)과 모바일 첫 로딩을 같이 보라.
 - **스프라이트 캐시** — `img()`가 로드되면 `buildSprite()`가 160px 높이 캔버스를 만든다. 새 초상 경로는 `preloadArt()`에 넣는다.
 - **Canvas path 주의**: `roundRect`/`arc`는 `beginPath()` 없이 쓰면 이전 경로에 이어 붙는다. 도형마다 `beginPath()`.
 - 적이 화면 밖에서 멈춰 교착되지 않도록 인내심(7초) 로직이 있다.

@@ -833,6 +833,8 @@
   showCut(0);
   UI.show('scr-title', { noStack: true });
   setTimeout(function () { FsTip.show(); }, 1100);   // v9 — 주소창 남는 브라우저 1회 안내
+  // v10 — 전투 액션 프레임(달리기·공격·피격)을 타이틀에서 미리 받아 둔다(첫 전투 깜박임 방지)
+  if (Battle.preloadArt) setTimeout(function () { try { Battle.preloadArt(); } catch (e) { } }, 350);
   if (GS.Sound && GS.Sound.playBgm) GS.Sound.playBgm('town');   // v8 거점 BGM (첫 제스처에서 재생)
   Guard.init();          // 뒤로가기 가드 — 히스토리 한 칸 확보
 
@@ -841,7 +843,7 @@
     const localHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if (location.protocol === 'https:' || localHost) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=9').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=10').catch(function () {});
       });
     }
   }
